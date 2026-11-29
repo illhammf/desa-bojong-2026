@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\StatusPermohonan as S;
+use App\Filament\Admin\Resources\LogAktivitasResource;
 use App\Filament\Admin\Pages\LaporanPage;
 use App\Filament\Admin\Pages\PengaturanSitusPage;
 use App\Filament\Admin\Widgets\PermohonanTerbaruWidget;
@@ -139,8 +140,7 @@ it('permohonan terbaru menampilkan tombol Periksa hanya bagi petugas', function 
 // ------------------------------------------------------------ Log Aktivitas
 
 it('halaman Log Aktivitas hanya dapat dibuka Super Admin (FR-49)', function (string $peran, int $status) {
-    $resource = config('filament-logger.activity_resource');
-    $alamat = $resource::getUrl('index', panel: 'admin');
+    $alamat = LogAktivitasResource::getUrl('index', panel: 'admin');
 
     $this->actingAs(Skenario::user($peran))->get($alamat)->assertStatus($status);
 })->with([

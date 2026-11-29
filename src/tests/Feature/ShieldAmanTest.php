@@ -18,7 +18,7 @@ it('mengecualikan resource yang aturannya terkunci di kode dari generator Shield
     expect(config('filament-shield.exclude.resources'))
         ->toContain('PermohonanResource')
         ->toContain('JenisLayananResource')
-        ->toContain('ActivityResource');
+        ->toContain('LogAktivitasResource');
 });
 
 it('tidak membuat izin halaman dan widget, aksesnya dijaga pemeriksaan role', function () {
