@@ -14,7 +14,7 @@ class JenisLayanan extends Model
 
     protected $table = 'jenis_layanan';
 
-    protected $fillable = ['kode', 'nama_layanan', 'deskripsi', 'estimasi_waktu', 'aktif'];
+    protected $fillable = ['kode', 'nama_layanan', 'kategori', 'deskripsi', 'estimasi_waktu', 'aktif'];
 
     protected $casts = [
         'aktif' => 'boolean',

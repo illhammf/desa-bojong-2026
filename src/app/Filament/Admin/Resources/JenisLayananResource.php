@@ -56,6 +56,11 @@ class JenisLayananResource extends Resource
                             ->label('Nama Layanan')
                             ->required()
                             ->maxLength(100),
+                        Forms\Components\TextInput::make('kategori')
+                            ->label('Kategori')
+                            ->maxLength(50)
+                            ->datalist(fn (): array => JenisLayanan::query()->whereNotNull('kategori')->distinct()->orderBy('kategori')->pluck('kategori')->all())
+                            ->helperText('Mengelompokkan layanan pada halaman publik. Pilih yang sudah ada atau ketik kategori baru.'),
                         Forms\Components\Textarea::make('deskripsi')
                             ->label('Deskripsi')
                             ->rows(3)
@@ -88,6 +93,13 @@ class JenisLayananResource extends Resource
                     ->label('Nama Layanan')
                     ->searchable()
                     ->wrap(),
+                Tables\Columns\TextColumn::make('kategori')
+                    ->label('Kategori')
+                    ->badge()
+                    ->color('gray')
+                    ->placeholder('-')
+                    ->sortable()
+                    ->toggleable(),
                 Tables\Columns\TextColumn::make('estimasi_waktu')
                     ->label('Estimasi')
                     ->placeholder('-'),
@@ -104,6 +116,9 @@ class JenisLayananResource extends Resource
                     ->boolean(),
             ])
             ->filters([
+                Tables\Filters\SelectFilter::make('kategori')
+                    ->label('Kategori')
+                    ->options(fn (): array => JenisLayanan::query()->whereNotNull('kategori')->distinct()->orderBy('kategori')->pluck('kategori', 'kategori')->all()),
                 Tables\Filters\TernaryFilter::make('aktif')
                     ->label('Status Layanan')
                     ->trueLabel('Aktif')
