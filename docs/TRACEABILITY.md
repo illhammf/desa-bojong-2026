@@ -54,7 +54,7 @@
 | FR-46 | Super Admin kelola akun Administrator | ✅ | `UiAkunTest` (Super Admin membuat Administrator; Administrator tidak bisa), `HakAksesTest` |
 | FR-47 | Kelola peran dan permission | 🟡 | Halaman Peran Shield, uji browser. Peran inti: `PeranIntiTest`. |
 | FR-48 | Beri dan cabut peran Admin/Super Admin | ✅ | `HakAksesTest` |
-| FR-49 | Super Admin melihat log aktivitas | ✅ | `UiHalamanKhususTest` (halaman log: 200 Super Admin, 403 selainnya), `LogAktivitasPolicy`: `AuditTest`, `KondisiStartupTest` |
+| FR-49 | Super Admin melihat log aktivitas | ✅ | `LogAktivitasTest` (daftar, pelaku, filter kategori/peristiwa/tanggal, hanya-baca, tertutup bagi selain Super Admin), `UiHalamanKhususTest` (200/403), `LogAktivitasPolicy`: `AuditTest`, `KondisiStartupTest` |
 | FR-50 | Minimal satu Super Admin aktif | ✅ | `HakAksesTest` |
 | FR-51 | Catat aktivitas penting | ✅ | `AuditTest`. Log tidak dapat diubah/dihapus siapa pun, walau Super Admin memegang seluruh permission: `KondisiStartupTest`. |
 
@@ -68,7 +68,7 @@
 | BR-05 | ✅ | `AlurStatusTest`, `PanelAksesTest` |
 | BR-06..11 | ✅ | `PengajuanTest` |
 | BR-12..18 | ✅ | `AlurStatusTest`, `PengajuanTest` |
-| BR-19..23 | 🟡 | Alur: `AlurStatusTest`. "Tidak ada unduhan surat" belum ada tesnya. |
+| BR-19..23 | 🧩 | Sistem tidak membuat atau menyediakan unduhan surat: `TanpaSuratTest` (rute, kolom basis data, aksi petugas). Diproses hanya setelah semua dokumen Sesuai dan Siap Diambil hanya oleh Petugas: `AlurStatusTest`. Teks "surat diambil langsung di Balai Desa Bojong" pada halaman status masyarakat menunggu Blade. |
 | BR-24..28 | ✅ | Kunci asing (migration), `AuditTest`, `AlurStatusTest` |
 | BR-29 | ✅ | `HakAksesTest` |
 | BR-30 | ✅ | `HakAksesTest`, `KebijakanAkunTest` |
