@@ -141,9 +141,21 @@ chown -R www-data:www-data "$APP_DIR/storage" "$APP_DIR/bootstrap/cache"
 echo "🗃️ Running migrations..."
 php artisan migrate --force
 
-# Step 8: Run custom project init command
-echo "🚀 Running project:init..."
-php artisan project:init || true
+# Step 8: Inisialisasi data.
+# project:init menjalankan migrate:fresh (MENGHAPUS SELURUH DATA) lalu seeder data contoh. Ia hanya boleh berjalan
+# pada lingkungan lokal DAN bila basis data benar-benar kosong (jumlah akun terbaca persis 0). Pada kondisi lain,
+# termasuk bila jumlah akun gagal dibaca, yang dijalankan cukup project:update (migrate + shield:generate) dan
+# data TIDAK dihapus. Untuk mengosongkan dan mengisi ulang data lokal secara sengaja: php artisan project:init
+APP_ENV_NILAI=$(grep '^APP_ENV=' "$ENV_FILE" | cut -d '=' -f2- | tr -d "\"' \r")
+JUMLAH_AKUN=$(php artisan tinker --execute='echo \Illuminate\Support\Facades\Schema::hasTable("users") ? \Illuminate\Support\Facades\DB::table("users")->count() : 0;' 2>/dev/null | tr -d '[:space:]' || true)
+
+if [ "$APP_ENV_NILAI" = "local" ] && [ "$JUMLAH_AKUN" = "0" ]; then
+  echo "🌱 Lokal dan basis data kosong: menjalankan project:init (migrate:fresh + seeder)..."
+  php artisan project:init || true
+else
+  echo "🛡️ Data dipertahankan (APP_ENV=${APP_ENV_NILAI:-?}, akun=${JUMLAH_AKUN:-?}): menjalankan project:update (migrate + shield:generate)..."
+  php artisan project:update || true
+fi
 
 # Step 9: Create storage symbolic link
 echo "🔗 Creating storage link..."
