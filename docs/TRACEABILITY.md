@@ -52,7 +52,7 @@
 | FR-44 | Rekap per layanan atau status | ✅ | `PanelAksesTest` |
 | FR-45 | Super Admin menjalankan fungsi Administrator | ✅ | `HakAksesTest`, `PanelAksesTest` |
 | FR-46 | Super Admin kelola akun Administrator | ✅ | `UiAkunTest` (Super Admin membuat Administrator; Administrator tidak bisa), `HakAksesTest` |
-| FR-47 | Kelola peran dan permission | 🟡 | Halaman Peran Shield, uji browser. Peran inti: `PeranIntiTest`. |
+| FR-47 | Kelola peran dan permission | ✅ | Uji penerimaan manual di panel (2026-11-30): peran inti tidak dapat dihapus atau diganti namanya, peran biasa dapat dibuat, diubah, dan dihapus; `PeranIntiTest` untuk aturan di kode. Catatan UX: pesan penolakan dan notifikasi keberhasilan pada halaman Peran belum tampil (perbaikan terjadwal). |
 | FR-48 | Beri dan cabut peran Admin/Super Admin | ✅ | `HakAksesTest` |
 | FR-49 | Super Admin melihat log aktivitas | ✅ | `LogAktivitasTest` (daftar, pelaku, filter kategori/peristiwa/tanggal, hanya-baca, tertutup bagi selain Super Admin), `UiHalamanKhususTest` (200/403), `LogAktivitasPolicy`: `AuditTest`, `KondisiStartupTest` |
 | FR-50 | Minimal satu Super Admin aktif | ✅ | `HakAksesTest` |
