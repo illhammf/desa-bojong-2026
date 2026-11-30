@@ -9,6 +9,7 @@ Dokumen terkait di folder `docs/`:
 | `TRACEABILITY.md` | Setiap kebutuhan BRD (FR, BR, NFR) terhadap kode dan bukti pengujiannya |
 | `PROGRESS.md` | Catatan pengerjaan dan keputusan, untuk melanjutkan pekerjaan di sesi berikutnya |
 | BRD, PRD, SRS (PDF) | Dokumen kebutuhan dan perancangan |
+| `tangkapan-layar/` | Tangkapan layar panel pengelola per peran (menggantikan wireframe PRD bagian 8.13 sampai 8.21) |
 
 ## 1. Ringkasan sistem
 
@@ -79,6 +80,7 @@ Jalankan dari folder proyek. `dca` pada catatan pengembang adalah singkatan `doc
 | Cadangan dan uji pemulihan | `scripts/cadangkan.sh` dan `scripts/uji-pemulihan.sh` (lihat `PEMULIHAN.md`) |
 | Memeriksa konsistensi status dan riwayat | `docker compose exec php php artisan app:periksa-konsistensi` |
 | Memeriksa kesiapan produksi | `docker compose exec php php artisan app:periksa-produksi` |
+| Menyiapkan basis data produksi yang masih kosong | `docker compose exec php php artisan app:siapkan-produksi` (sekali, interaktif) |
 | Mengosongkan dan mengisi ulang data lokal dengan sengaja | `docker compose exec php php artisan project:init` (MENGHAPUS SELURUH DATA) |
 | Memeriksa kerentanan dependensi | `docker compose exec php composer audit` |
 
@@ -93,7 +95,7 @@ Aturan bisnis ditempatkan pada lapisan service dan kebijakan, bukan pada tampila
 | Service | `app/Services` | `AlurStatusService` (satu-satunya pintu perubahan status), `PengajuanService` (pengajuan dan perbaikan), `PenggunaService` (aturan akun dan peran), `RegistrasiService`, `AutentikasiService` |
 | Kebijakan | `app/Policies` | `AkunPolicy`, `KelolaLayananPolicy`, `PersyaratanPolicy`, `AksesPermohonanPolicy`, `LogAktivitasPolicy` |
 | Panel pengelola | `app/Filament/Admin` | Resource (`PermohonanResource`, `JenisLayananResource`, `UserResource`, `LogAktivitasResource`), halaman (Dashboard, Laporan, Pengaturan Situs), dan widget |
-| Pendukung | `app/Http`, `app/Listeners`, `app/Console` | `DokumenController` (menyajikan dokumen), `PastikanAkunAktif` (middleware), `CatatAutentikasi` (log masuk dan keluar), perintah `app:periksa-konsistensi` dan `app:periksa-produksi` |
+| Pendukung | `app/Http`, `app/Listeners`, `app/Console`, `app/Support` | `DokumenController` (menyajikan dokumen), `PastikanAkunAktif` (middleware), `CatatAutentikasi` (log masuk dan keluar), perintah `app:periksa-konsistensi`, `app:periksa-produksi`, dan `app:siapkan-produksi`, serta `PelindungPeranInti` (pesan penolakan hapus peran inti pada panel) |
 | Data awal | `database/seeders` | Peran, izin, akun demo, 20 layanan beserta persyaratan, pengaturan situs, dan permohonan contoh (khusus lokal) |
 
 ## 6. Aturan bisnis yang paling penting
@@ -104,7 +106,7 @@ Aturan bisnis ditempatkan pada lapisan service dan kebijakan, bukan pada tampila
 - Nomor pengajuan berbentuk `REG-[KODE]-[TAHUN]-[URUT]`, unik, dengan urutan per tahun.
 - NIK terdiri atas 16 digit dan unik. Satu akun memiliki satu peran.
 - Berkas: PDF, JPG, JPEG, atau PNG, maksimum 5 MB, disimpan pada disk privat dengan nama acak. Hanya pemilik permohonan dan Petugas yang dapat membukanya.
-- Empat peran inti tidak dapat dihapus atau diganti namanya. Super Admin aktif minimal satu (BR-30 sampai BR-32).
+- Empat peran inti tidak dapat dihapus atau diganti namanya (model menolak, dan panel menampilkan pesannya lewat `PelindungPeranInti`). Super Admin aktif minimal satu (BR-30 sampai BR-32).
 - Log aktivitas hanya dapat dilihat Super Admin dan tidak dapat diubah atau dihapus siapa pun.
 
 ## 7. Konten yang dapat diubah tanpa mengubah kode (NFR-24)
@@ -143,7 +145,7 @@ Nilai bawaan pengembangan **tidak boleh** dipakai di produksi. Jalankan `php art
 - Pengguna basis data khusus dengan kata sandi kuat, bukan `root` dan bukan nilai bawaan boilerplate. Jangan membuka port basis data ke luar (pemetaan `13306:3306` pada `docker-compose.yml` hanya untuk pengembangan).
 - Hapus akun demo.
 - Pasang dependensi tanpa paket pengembangan (`composer install --no-dev --optimize-autoloader`). Entrypoint bawaan memasang paket pengembangan juga.
-- `project:init` tidak berjalan di produksi (dijaga entrypoint), sehingga basis data produksi awalnya kosong. Pengisian data acuan (peran, izin, layanan, persyaratan, pengaturan situs) dan pembuatan Super Admin pertama belum otomatis: lihat bagian Langkah Berikutnya pada `PROGRESS.md`.
+- `project:init` tidak berjalan di produksi (dijaga entrypoint), sehingga basis data produksi awalnya kosong. Siapkan dengan `docker compose exec php php artisan migrate --force`, lalu `docker compose exec php php artisan app:siapkan-produksi` (jalankan tanpa opsi `-T` agar kata sandi dapat diketik). Perintah ini mengisi data acuan (peran, izin, 20 layanan, persyaratan, pengaturan situs) tanpa akun demo dan membuat Super Admin pertama dengan kata sandi kuat. Ia menolak berjalan bila sudah ada satu pun akun.
 - Jadwalkan `scripts/cadangkan.sh` dan uji pemulihan secara berkala.
 - Tidak ada pekerja antrean yang dijalankan. Bila kelak ada fitur yang memakai antrean, pekerja perlu ditambahkan.
 
@@ -160,3 +162,4 @@ Cabang utama `main`. Pesan commit berawalan jenis perubahan: `feat`, `fix`, `ref
 | Generator Shield menimpa kebijakan dan memberi izin berlebih saat startup | Kebijakan penting berbasis peran di kode, dinamai khusus, didaftarkan eksplisit, dan diuji pada kondisi startup |
 | `docker compose exec` menelan masukan loop pada skrip bash | Selalu beri `</dev/null` atau baca loop lewat descriptor terpisah |
 | Tempelan blok besar ke terminal zsh dengan fitur otomatis merusak kode | Simpan blok besar lewat editor, atau matikan `DISABLE_MAGIC_FUNCTIONS` di zsh, lalu periksa dengan md5 |
+| Pesan penolakan hapus atau ganti nama peran inti tidak pernah tampil (galat berkunci `name`, sedangkan kolom formulir bernama `data.name`) | Uji penerimaan manual di panel menangkap hal yang lolos dari tes otomatis. Tes kini memeriksa pesan yang benar-benar terkirim ke pengguna, bukan hanya bahwa penolakan terjadi |

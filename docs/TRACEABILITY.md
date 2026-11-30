@@ -25,7 +25,7 @@
 | FR-17 | Daftar permohonan masuk (petugas) | ✅ | `PanelAksesTest` (akses), uji browser (filter dan tab) |
 | FR-18 | Rincian permohonan, isian, dokumen | ✅ | `PanelAksesTest` (detail, relation manager) |
 | FR-19 | Status Dalam Pemeriksaan | ✅ | `AlurStatusTest` |
-| FR-20 | Catat hasil verifikasi | 🟡 | Dokumen: tombol Sesuai/Tidak Sesuai teruji lewat antarmuka, dan tersembunyi bagi administrator (`UiPermohonanTest`). Kesesuaian data isian diputuskan lewat tombol Proses atau Minta Perbaikan. Perlu keputusan. |
+| FR-20 | Catat hasil verifikasi | ✅ | Keputusan produk A (2026-11-30): hasil verifikasi dokumen dicatat per dokumen (Sesuai atau Tidak Sesuai) dan Diproses hanya setelah seluruhnya Sesuai (`UiPermohonanTest`, `AlurStatusTest`); kesesuaian data isian dicatat sebagai keputusan petugas (Minta Perbaikan dengan catatan wajib, atau lanjut Diproses) pada riwayat status. Verifikasi per isian menjadi pengembangan v1.1. |
 | FR-21 | Perlu Perbaikan + keterangan | ✅ | `AlurStatusTest` (catatan wajib) |
 | FR-22 | Periksa ulang hasil perbaikan | ✅ | `PengajuanTest` (dokumen pengganti kembali Belum Diperiksa) |
 | FR-23 | Status Diproses setelah sesuai | ✅ | `AlurStatusTest` (diblokir bila dokumen belum Sesuai) |
@@ -52,7 +52,7 @@
 | FR-44 | Rekap per layanan atau status | ✅ | `PanelAksesTest` |
 | FR-45 | Super Admin menjalankan fungsi Administrator | ✅ | `HakAksesTest`, `PanelAksesTest` |
 | FR-46 | Super Admin kelola akun Administrator | ✅ | `UiAkunTest` (Super Admin membuat Administrator; Administrator tidak bisa), `HakAksesTest` |
-| FR-47 | Kelola peran dan permission | ✅ | Uji penerimaan manual di panel (2026-11-30): peran inti tidak dapat dihapus atau diganti namanya, peran biasa dapat dibuat, diubah, dan dihapus; `PeranIntiTest` untuk aturan di kode. Catatan UX: pesan penolakan dan notifikasi keberhasilan pada halaman Peran belum tampil (perbaikan terjadwal). |
+| FR-47 | Kelola peran dan permission | ✅ | Peran inti tidak dapat dihapus atau diganti namanya, peran biasa dapat dibuat, diubah, dan dihapus: `PeranIntiTest` (aturan di model), `PeranUiTest` (pesan penolakan dan notifikasi benar-benar sampai ke pengguna), dan uji penerimaan manual di browser (2026-11-30). |
 | FR-48 | Beri dan cabut peran Admin/Super Admin | ✅ | `HakAksesTest` |
 | FR-49 | Super Admin melihat log aktivitas | ✅ | `LogAktivitasTest` (daftar, pelaku, filter kategori/peristiwa/tanggal, hanya-baca, tertutup bagi selain Super Admin), `UiHalamanKhususTest` (200/403), `LogAktivitasPolicy`: `AuditTest`, `KondisiStartupTest` |
 | FR-50 | Minimal satu Super Admin aktif | ✅ | `HakAksesTest` |
