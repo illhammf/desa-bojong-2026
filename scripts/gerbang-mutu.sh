@@ -55,6 +55,22 @@ fi
 ok ".env, cadangan, dump, dan sertifikat tidak terlacak"
 
 # ---------------------------------------------------------------------------
+langkah "Entrypoint tidak menghapus data saat kontainer menyala"
+if [ -f php/docker-entrypoint.sh ]; then
+  PELANGGARAN="$(awk '
+    /APP_ENV_NILAI" = "local"/ && /JUMLAH_AKUN" = "0"/ { penjaga = NR }
+    /^[[:space:]]*php artisan project:init/ { if (penjaga == 0 || NR - penjaga > 6) print NR ": " $0 }
+  ' php/docker-entrypoint.sh)"
+  if [ -n "$PELANGGARAN" ]; then
+    printf '%s\n' "$PELANGGARAN" | sed 's/^/                baris /'
+    berhenti "project:init (migrate:fresh) dipanggil tanpa penjaga APP_ENV=local dan akun=0: setiap start akan menghapus seluruh data"
+  fi
+  ok "project:init hanya berjalan di lokal saat basis data kosong"
+else
+  perhatian "php/docker-entrypoint.sh tidak ditemukan, pemeriksaan dilewati"
+fi
+
+# ---------------------------------------------------------------------------
 langkah "Sintaks seluruh berkas PHP"
 dk sh -c 'out=$(find app database routes config tests -name "*.php" -print0 | xargs -0 -n1 php -l 2>&1 | grep -v "^No syntax errors"); if [ -z "$out" ]; then echo "sintaks OK"; else echo "$out"; exit 1; fi' > "$LOG/lint.log" 2>&1 \
   || { head -n 10 "$LOG/lint.log" | sed 's/^/                /'; berhenti "ada galat sintaks PHP"; }
