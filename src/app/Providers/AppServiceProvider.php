@@ -12,6 +12,7 @@ use App\Policies\KelolaLayananPolicy;
 use App\Policies\PersyaratanPolicy;
 use App\Policies\LogAktivitasPolicy;
 use App\Services\PenggunaService;
+use App\Support\PelindungPeranInti;
 use Filament\Actions\MountableAction;
 use Filament\Notifications\Livewire\Notifications;
 use Filament\Notifications\Notification;
@@ -50,9 +51,10 @@ class AppServiceProvider extends ServiceProvider
         // Menghapus atau mengganti namanya akan merusak sistem, jadi dilarang dari mana pun.
         Role::deleting(function (Role $role) {
             if (in_array($role->name, array_keys(PenggunaService::LABEL), true)) {
-                throw ValidationException::withMessages([
-                    'name' => "Peran {$role->name} adalah peran inti sistem dan tidak dapat dihapus.",
-                ]);
+                $pesan = "Peran {$role->name} adalah peran inti sistem dan tidak dapat dihapus.";
+
+                // Kunci ganda: 'name' untuk pemanggil non-antarmuka, 'data.name' agar tampil pada kolom Nama formulir Filament.
+                throw ValidationException::withMessages(['name' => $pesan, 'data.name' => $pesan]);
             }
         });
 
@@ -60,11 +62,14 @@ class AppServiceProvider extends ServiceProvider
             $asli = (string) $role->getOriginal('name');
 
             if ($role->isDirty('name') && in_array($asli, array_keys(PenggunaService::LABEL), true)) {
-                throw ValidationException::withMessages([
-                    'name' => "Nama peran {$asli} adalah peran inti sistem dan tidak dapat diubah.",
-                ]);
+                $pesan = "Nama peran {$asli} adalah peran inti sistem dan tidak dapat diubah.";
+
+                throw ValidationException::withMessages(['name' => $pesan, 'data.name' => $pesan]);
             }
         });
+
+        // Penolakan hapus peran inti pada panel ditampilkan sebagai notifikasi (aksi dibatalkan lebih dulu).
+        PelindungPeranInti::daftarkan();
         Page::formActionsAlignment(Alignment::Right);
         Notifications::alignment(Alignment::End);
         Notifications::verticalAlignment(VerticalAlignment::End);
