@@ -29,9 +29,18 @@ Built with ❤️ using Laravel, Docker, WSL & Filament
 
 ## 📖 Tentang Project
 
-**desa-bojong** merupakan aplikasi berbasis Laravel yang dibuat menggunakan **Ilham Boilerplate 2026**.
+**Sistem Pelayanan Administrasi Desa Bojong** adalah aplikasi web untuk Balai Desa Bojong (Kabupaten Tangerang). Warga mengajukan permohonan surat secara daring, mengunggah dokumen persyaratan, dan memantau statusnya; petugas desa memeriksa dan memperbarui status. Sistem **tidak menerbitkan surat**: surat disiapkan dan diambil langsung di balai desa.
 
-Project ini sudah dikonfigurasi dengan berbagai kebutuhan modern untuk pengembangan aplikasi web.
+Dibangun dengan Laravel 12, Filament 3, Livewire 3, MariaDB, dan Docker, dari **Ilham Boilerplate 2026**.
+
+### 📚 Dokumentasi
+
+- [`docs/PANDUAN.md`](docs/PANDUAN.md): cara menjalankan, arsitektur, aturan bisnis, pengujian, menuju produksi
+- [`docs/PEMULIHAN.md`](docs/PEMULIHAN.md): pencadangan dan pemulihan
+- [`docs/TRACEABILITY.md`](docs/TRACEABILITY.md): kebutuhan BRD terhadap kode dan bukti
+- [`docs/PROGRESS.md`](docs/PROGRESS.md): catatan pengerjaan dan langkah berikutnya
+
+Sebelum commit jalankan `scripts/gerbang-mutu.sh --cepat`.
 
 ---
 

@@ -92,9 +92,9 @@
 | NFR-18 | Pencadangan dan pemulihan | ✅ | `scripts/uji-pemulihan.sh` di MariaDB sungguhan: 19 dari 19 tabel identik (jumlah baris + checksum), 11 berkas identik (SHA-256), aplikasi lolos pada data pulihan. Skrip: `cadangkan.sh`, `pulihkan.sh`. Panduan: `docs/PEMULIHAN.md`. |
 | NFR-19 | Pesan gangguan tanpa rincian teknis | ✅ | `HalamanGalatTest` (403/404/419/429/500/503 berbahasa Indonesia; galat sistem tanpa rincian teknis saat debug mati). Di produksi pastikan lewat `dca app:periksa-produksi` (`ProduksiTest`). |
 | NFR-20..22 | Kompatibilitas peramban dan layar | 🧩 | Menunggu Blade. |
-| NFR-23 | Pemisahan tanggung jawab | 🟡 | Service/policy terpisah. Tidak diuji otomatis. |
+| NFR-23 | Pemisahan tanggung jawab | ✅ | Bukti struktural, bukan tes otomatis: aturan bisnis berada pada lapisan Service dan Kebijakan yang terpisah dari tampilan (panel Filament hanya memanggilnya), diuraikan pada `docs/PANDUAN.md` bagian 5; tiap lapisan memiliki tes sendiri. |
 | NFR-24 | Layanan dan persyaratan tanpa ubah kode | ✅ | `PengajuanTest` (isian ditambah admin), `SeederTest` |
-| NFR-25 | Dokumentasi cara menjalankan | ❌ | Baru `docs/PROGRESS.md`. README belum. |
+| NFR-25 | Dokumentasi cara menjalankan | ✅ | `docs/PANDUAN.md` (menjalankan, arsitektur, pengujian, produksi), `README.md`, `docs/PEMULIHAN.md`. Disarankan diuji oleh rekan pada mesin yang bersih. |
 | NFR-26 | Git | ✅ | Repo GitHub. |
 | NFR-27 | Referensi valid | ✅ | Kunci asing + `PengajuanTest` |
 | NFR-28 | Nomor unik | ✅ | Indeks unik + `PengajuanTest` |
