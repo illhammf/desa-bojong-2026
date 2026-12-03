@@ -14,7 +14,11 @@ class BerandaPublikController extends Controller
         $tampilan = TampilanSitus::saatIni();
         $layananUnggulan = JenisLayanan::aktif()->with(['persyaratan' => fn ($q) => $q->aktif()])
             ->orderBy('id')->limit(6)->get();
+        $kategoriLayanan = JenisLayanan::aktif()->select('kategori')->orderBy('kategori')->get()
+            ->groupBy(fn ($item) => $item->kategori ?: 'Layanan Umum')
+            ->map(fn ($items) => $items->count());
+        $jumlahLayanan = $kategoriLayanan->sum();
 
-        return view('publik.beranda', compact('tampilan', 'layananUnggulan'));
+        return view('publik.beranda', compact('tampilan', 'layananUnggulan', 'kategoriLayanan', 'jumlahLayanan'));
     }
 }

@@ -6,17 +6,27 @@ use App\Http\Controllers\Controller;
 use App\Models\JenisLayanan;
 use App\Support\TampilanSitus;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class JenisLayananController extends Controller
 {
-    public function daftar(): View
+    public function daftar(Request $request): View
     {
         $tampilan = TampilanSitus::saatIni();
+        $cari = $request->query('q');
+        $cari = is_string($cari) ? mb_substr(trim($cari), 0, 100) : '';
         $layanan = JenisLayanan::aktif()->with(['persyaratan' => fn ($q) => $q->aktif()])
+            ->when($cari !== '', function ($query) use ($cari) {
+                $query->where(function ($q) use ($cari) {
+                    $q->where('nama_layanan', 'like', "%{$cari}%")
+                        ->orWhere('kategori', 'like', "%{$cari}%")
+                        ->orWhere('deskripsi', 'like', "%{$cari}%");
+                });
+            })
             ->orderBy('kategori')->orderBy('id')->get()->groupBy(fn ($item) => $item->kategori ?: 'Layanan Umum');
 
-        return view('publik.layanan.daftar', compact('tampilan', 'layanan'));
+        return view('publik.layanan.daftar', compact('tampilan', 'layanan', 'cari'));
     }
 
     public function detail(string $slug): View

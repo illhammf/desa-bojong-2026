@@ -5,12 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $judulHalaman !== '' ? $judulHalaman . ' | ' : '' }}{{ $situs->nama_situs }}</title>
     @if ($deskripsiHalaman)<meta name="description" content="{{ $deskripsiHalaman }}">@endif
+    <script>
+        (() => {
+            try {
+                const simpanan = localStorage.getItem('tema-publik');
+                const pilihan = simpanan || (matchMedia('(prefers-color-scheme: dark)').matches ? 'gelap' : 'terang');
+                document.documentElement.dataset.tema = pilihan === 'gelap' ? 'gelap' : 'terang';
+            } catch (_) {
+                document.documentElement.dataset.tema = 'terang';
+            }
+        })();
+    </script>
     <link rel="stylesheet" href="{{ asset('css/publik.css') }}?v={{ file_exists(public_path('css/publik.css')) ? filemtime(public_path('css/publik.css')) : 1 }}">
 </head>
 <body>
     <div class="super-header">
-        {{ $situs->tagline ?: 'Portal Resmi Pelayanan Masyarakat Desa Bojong' }}
-        @if ($situs->ringkasJam() !== '') <span aria-hidden="true"> · </span>Jam Layanan: {{ $situs->ringkasJam() }}@endif
+        <span>{{ $situs->tagline ?: 'Portal Resmi Pelayanan Masyarakat Desa Bojong' }}</span>
+        <span class="super-header-lokasi">{{ $situs->nama_instansi }}</span>
     </div>
 
     <header class="header-utama">
@@ -25,10 +36,12 @@
             </a>
             <nav class="nav-utama" aria-label="Navigasi utama">
                 <a href="{{ route('beranda.publik') }}" @class(['aktif' => $halamanAktif === 'beranda'])>Beranda</a>
+                <a href="{{ route('profil') }}" @class(['aktif' => $halamanAktif === 'profil'])>Profil Desa</a>
                 <a href="{{ route('layanan.daftar') }}" @class(['aktif' => $halamanAktif === 'layanan'])>Layanan</a>
                 <a href="{{ route('status') }}" @class(['aktif' => $halamanAktif === 'status'])>Cek Status</a>
             </nav>
             <div class="aksi-header">
+                <button type="button" class="tombol-tema" data-tema-toggle aria-label="Aktifkan mode gelap" aria-pressed="false"><span class="tema-ikon" aria-hidden="true">☾</span><span data-tema-label>Gelap</span></button>
                 @auth
                     <a href="{{ route('beranda') }}" class="tombol-sekunder-kecil">Dashboard</a>
                     <form method="POST" action="{{ route('keluar') }}">@csrf<button type="submit" class="tombol-primer-kecil">Keluar</button></form>
@@ -39,7 +52,8 @@
             <button type="button" class="tombol-hamburger" aria-label="Buka menu" aria-expanded="false" aria-controls="nav-mobile"><span></span><span></span><span></span></button>
         </div>
         <nav class="nav-mobile tersembunyi" id="nav-mobile" aria-label="Navigasi seluler" inert>
-            <a href="{{ route('beranda.publik') }}">Beranda</a><a href="{{ route('layanan.daftar') }}">Layanan</a><a href="{{ route('status') }}">Cek Status</a>
+            <a href="{{ route('beranda.publik') }}">Beranda</a><a href="{{ route('profil') }}">Profil Desa</a><a href="{{ route('layanan.daftar') }}">Layanan</a><a href="{{ route('status') }}">Cek Status</a>
+            <button type="button" class="tombol-tema tema-seluler" data-tema-toggle aria-label="Aktifkan mode gelap" aria-pressed="false"><span class="tema-ikon" aria-hidden="true">☾</span><span data-tema-label>Mode gelap</span></button>
             @auth<a href="{{ route('beranda') }}">Dashboard</a><form method="POST" action="{{ route('keluar') }}">@csrf<button type="submit">Keluar</button></form>@else<a href="{{ route('login') }}">Masuk</a>@endauth
         </nav>
     </header>

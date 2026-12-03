@@ -4,7 +4,7 @@
     $kelasKategori = \Illuminate\Support\Str::slug($kategori);
     $slug = \App\Http\Controllers\Publik\JenisLayananController::slug($layanan);
 @endphp
-<article class="kartu-layanan">
+<article class="kartu-layanan" data-kata-layanan="{{ mb_strtolower($layanan->nama_layanan.' '.$kategori.' '.$layanan->deskripsi) }}">
     <div class="kartu-layanan-atas"><span class="ikon-layanan" aria-hidden="true">{{ match (true) { str_contains(mb_strtolower($kategori), 'penduduk') => '♧', str_contains(mb_strtolower($kategori), 'keluarga') => '♡', str_contains(mb_strtolower($kategori), 'usaha') => '▣', default => '▤' } }}</span><span class="badge-kategori badge-{{ $kelasKategori }}">{{ $kategori }}</span></div>
     <h3><a href="{{ route('layanan.detail', $slug) }}">{{ $layanan->nama_layanan }}</a></h3>
     @if ($layanan->deskripsi)<p class="kartu-deskripsi">{{ \Illuminate\Support\Str::limit($layanan->deskripsi, 110) }}</p>@endif

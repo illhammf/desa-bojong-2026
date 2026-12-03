@@ -19,6 +19,7 @@ Livewire::setScriptRoute(function ($handle) {
 / END
 */
 Route::get('/', [\App\Http\Controllers\Publik\BerandaPublikController::class, 'tampilkan'])->name('beranda.publik');
+Route::get('/profil', \App\Http\Controllers\Publik\ProfilDesaController::class)->name('profil');
 Route::get('/layanan', [\App\Http\Controllers\Publik\JenisLayananController::class, 'daftar'])->name('layanan.daftar');
 Route::get('/layanan/{slug}', [\App\Http\Controllers\Publik\JenisLayananController::class, 'detail'])->name('layanan.detail');
 

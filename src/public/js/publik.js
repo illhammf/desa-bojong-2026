@@ -40,6 +40,50 @@
         });
     }
 
+    var tema = document.documentElement.dataset.tema === 'gelap' ? 'gelap' : 'terang';
+    var tombolTema = document.querySelectorAll('[data-tema-toggle]');
+    var terapkanTema = function (pilihan) {
+        tema = pilihan === 'gelap' ? 'gelap' : 'terang';
+        document.documentElement.dataset.tema = tema;
+        tombolTema.forEach(function (tombol) {
+            var gelap = tema === 'gelap';
+            tombol.setAttribute('aria-pressed', String(gelap));
+            tombol.setAttribute('aria-label', gelap ? 'Aktifkan mode terang' : 'Aktifkan mode gelap');
+            var ikon = tombol.querySelector('.tema-ikon');
+            var label = tombol.querySelector('[data-tema-label]');
+            if (ikon) { ikon.textContent = gelap ? '☀' : '☾'; }
+            if (label) { label.textContent = gelap ? 'Terang' : (tombol.classList.contains('tema-seluler') ? 'Mode gelap' : 'Gelap'); }
+        });
+    };
+    tombolTema.forEach(function (tombol) {
+        tombol.addEventListener('click', function () {
+            var berikutnya = tema === 'gelap' ? 'terang' : 'gelap';
+            terapkanTema(berikutnya);
+            try { localStorage.setItem('tema-publik', berikutnya); } catch (e) { /* mode aktif tetap berlaku sampai halaman ditutup */ }
+        });
+    });
+    terapkanTema(tema);
+
+    var kurangiGerak = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if ('IntersectionObserver' in window && !kurangiGerak) {
+        var elemenAnimasi = document.querySelectorAll('.akses-cepat-item, .kartu-layanan, .alur-publik > li, .profil-langkah > li, .jam-grid > div');
+        if (elemenAnimasi.length) {
+            document.documentElement.classList.add('animasi-gulir-aktif');
+            var pengamat = new IntersectionObserver(function (perubahan, observer) {
+                perubahan.forEach(function (item) {
+                    if (item.isIntersecting) {
+                        item.target.classList.add('terlihat');
+                        observer.unobserve(item.target);
+                    }
+                });
+            }, { rootMargin: '0px 0px -36px 0px', threshold: 0.08 });
+            elemenAnimasi.forEach(function (elemen, indeks) {
+                elemen.style.setProperty('--jeda-masuk', (indeks % 4) * 65 + 'ms');
+                pengamat.observe(elemen);
+            });
+        }
+    }
+
     document.querySelectorAll('[data-form-pengajuan]').forEach(function (form) {
         var wajib = Array.prototype.slice.call(form.querySelectorAll('[required]:not([type="hidden"])'));
         var hitung = form.querySelector('[data-progress-count]');
