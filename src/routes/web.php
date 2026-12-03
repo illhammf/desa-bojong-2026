@@ -49,6 +49,7 @@ Route::get('/layanan/{slug}', [\App\Http\Controllers\Publik\JenisLayananControll
 Route::middleware(['auth', \App\Http\Middleware\PastikanAkunAktif::class])->group(function () {
     Route::get('/permohonan', [\App\Http\Controllers\Publik\PermohonanWargaController::class, 'index'])->name('permohonan.index');
     Route::match(['get', 'post'], '/permohonan/buat/{layanan}', [\App\Http\Controllers\Publik\PermohonanWargaController::class, 'buat'])->name('permohonan.buat');
+    Route::get('/permohonan/{permohonan}/berhasil', [\App\Http\Controllers\Publik\PermohonanWargaController::class, 'berhasil'])->name('permohonan.berhasil');
     Route::get('/permohonan/{permohonan}', [\App\Http\Controllers\Publik\PermohonanWargaController::class, 'tampil'])->name('permohonan.tampil');
     Route::match(['get', 'post'], '/permohonan/{permohonan}/perbaiki', [\App\Http\Controllers\Publik\PermohonanWargaController::class, 'perbaiki'])->name('permohonan.perbaiki');
 });

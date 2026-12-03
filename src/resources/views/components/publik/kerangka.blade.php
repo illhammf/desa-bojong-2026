@@ -3,7 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $judulHalaman !== '' ? $judulHalaman . ' | ' : '' }}{{ $situs->nama_situs }}</title>
+    <meta name="theme-color" content="#3b1f5e">
+    <title>{{ $judulHalaman !== '' ? $judulHalaman . ' | ' : '' }}{{ $situs->nama_situs ?: 'Pemerintah Desa Bojong' }}</title>
     @if ($deskripsiHalaman)<meta name="description" content="{{ $deskripsiHalaman }}">@endif
     <script>
         (() => {
@@ -16,61 +17,267 @@
             }
         })();
     </script>
+    <link rel="preload" href="{{ asset('fonts/plus-jakarta-sans/plus-jakarta-sans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('css/publik.css') }}?v={{ file_exists(public_path('css/publik.css')) ? filemtime(public_path('css/publik.css')) : 1 }}">
 </head>
 <body>
+    <a class="lewati-konten" href="#konten-utama">Lewati ke konten utama</a>
     <div class="progres-halaman" aria-hidden="true"><span data-progres-gulir></span></div>
-    <div class="super-header">
-        <span>{{ $situs->tagline ?: 'Portal Resmi Pelayanan Masyarakat Desa Bojong' }}</span>
-        <span class="super-header-lokasi">{{ $situs->nama_instansi }}</span>
+
+    @php
+        $namaInstansi = $situs->nama_instansi ?: 'Pemerintah Desa Bojong';
+        $nomorWhatsapp = preg_replace('/\D/', '', (string) $situs->whatsapp);
+        if (str_starts_with($nomorWhatsapp, '0')) {
+            $nomorWhatsapp = '62' . substr($nomorWhatsapp, 1);
+        } elseif ($nomorWhatsapp !== '' && ! str_starts_with($nomorWhatsapp, '62')) {
+            $nomorWhatsapp = '62' . $nomorWhatsapp;
+        }
+        $tautanPeta = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode(($situs->alamat_kantor ?: 'Balai Desa Bojong, Cikupa, Tangerang') . ' ' . ($situs->kode_pos ?: ''));
+        $inisialPengguna = auth()->check() ? mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) : '';
+    @endphp
+
+    <div class="bilah-atas">
+        <div class="wadah bilah-atas-dalam">
+            <p class="bilah-atas-kiri"><x-publik.ikon nama="perisai" :ukuran="14" /> <span>Portal resmi {{ $namaInstansi }}</span></p>
+            @guest
+                <a class="bilah-masuk" href="{{ route('login') }}">Masuk <x-publik.ikon nama="panah-kanan" :ukuran="12" /></a>
+            @endguest
+            <div class="bilah-atas-kanan">
+                @if ($situs->ringkasJam())
+                    <span class="bilah-info"><x-publik.ikon nama="jam" :ukuran="14" /> {{ $situs->ringkasJam() }}</span>
+                @endif
+                @if ($situs->email)
+                    <a class="bilah-info" href="mailto:{{ $situs->email }}"><x-publik.ikon nama="surat" :ukuran="14" /> {{ $situs->email }}</a>
+                @endif
+                @if ($situs->telepon)
+                    <a class="bilah-info" href="tel:{{ preg_replace('/[^0-9+]/', '', $situs->telepon) }}"><x-publik.ikon nama="telepon" :ukuran="14" /> {{ $situs->telepon }}</a>
+                @endif
+            </div>
+        </div>
     </div>
 
-    <header class="header-utama">
-        <div class="container header-isi">
-            <a class="logo-situs" href="{{ route('beranda.publik') }}" aria-label="Beranda {{ $situs->nama_instansi }}">
-                @if ($situs->logoUrl())
-                    <img class="logo" src="{{ $situs->logoUrl() }}" alt="Lambang {{ $situs->nama_instansi }}">
-                @else
-                    <span class="logo-inisial" aria-hidden="true">{{ mb_strtoupper(mb_substr($situs->nama_instansi ?: 'D', 0, 1)) }}</span>
-                @endif
-                <span class="brand-teks"><strong class="nama-situs">{{ $situs->nama_instansi }}</strong><small class="slogan-situs">{{ $situs->tagline }}</small></span>
+    <header class="kepala-situs" data-kepala>
+        <div class="wadah kepala-dalam">
+            <a class="merek" href="{{ route('beranda.publik') }}" aria-label="Beranda {{ $namaInstansi }}">
+                <x-publik.lambang :situs="$situs" :ukuran="52" />
+                <span class="merek-teks">
+                    <strong>{{ $namaInstansi }}</strong>
+                    <small>Kecamatan Cikupa &middot; Kabupaten Tangerang</small>
+                </span>
             </a>
+
             <nav class="nav-utama" aria-label="Navigasi utama">
-                <a href="{{ route('beranda.publik') }}" @class(['aktif' => $halamanAktif === 'beranda'])>Beranda</a>
-                <a href="{{ route('profil') }}" @class(['aktif' => $halamanAktif === 'profil'])>Profil Desa</a>
-                <a href="{{ route('layanan.daftar') }}" @class(['aktif' => $halamanAktif === 'layanan'])>Layanan</a>
-                <a href="{{ route('status') }}" @class(['aktif' => $halamanAktif === 'status'])>Cek Status</a>
+                <a href="{{ route('beranda.publik') }}" @class(['aktif' => $halamanAktif === 'beranda']) @if($halamanAktif === 'beranda') aria-current="page" @endif>Beranda</a>
+                <a href="{{ route('profil') }}" @class(['aktif' => $halamanAktif === 'profil']) @if($halamanAktif === 'profil') aria-current="page" @endif>Profil Desa</a>
+                <a href="{{ route('layanan.daftar') }}" @class(['aktif' => $halamanAktif === 'layanan']) @if($halamanAktif === 'layanan') aria-current="page" @endif>Layanan</a>
+                <div class="nav-dropdown" data-dropdown>
+                    <button type="button" class="nav-dropdown-tombol" data-dropdown-tombol aria-expanded="false" aria-haspopup="true">
+                        Informasi <x-publik.ikon nama="panah-bawah" :ukuran="14" />
+                    </button>
+                    <div class="nav-dropdown-panel" data-dropdown-panel>
+                        <a href="{{ route('profil') }}#alur-layanan"><x-publik.ikon nama="daftar" :ukuran="17" /><span>Alur pelayanan</span></a>
+                        <a href="{{ route('profil') }}#jam-layanan"><x-publik.ikon nama="jam" :ukuran="17" /><span>Jam layanan</span></a>
+                        <a href="{{ route('profil') }}#bantuan"><x-publik.ikon nama="bantuan" :ukuran="17" /><span>Pusat bantuan</span></a>
+                        <a href="{{ route('profil') }}#lokasi"><x-publik.ikon nama="peta" :ukuran="17" /><span>Lokasi balai desa</span></a>
+                    </div>
+                </div>
+                <a href="{{ route('status') }}" @class(['aktif' => $halamanAktif === 'status']) @if($halamanAktif === 'status') aria-current="page" @endif>Cek Status</a>
             </nav>
-            <div class="aksi-header">
-                <button type="button" class="tombol-tema" data-tema-toggle aria-label="Aktifkan mode gelap" aria-pressed="false"><span class="tema-ikon" aria-hidden="true">☾</span><span data-tema-label>Gelap</span></button>
+
+            <div class="aksi-kepala">
+                <button type="button" class="tombol-ikon" data-buka-cari aria-label="Cari layanan" title="Cari layanan (tekan /)">
+                    <x-publik.ikon nama="cari" :ukuran="19" />
+                </button>
+                <button type="button" class="tombol-ikon tombol-tema" data-tema-toggle aria-label="Aktifkan mode gelap" aria-pressed="false" title="Ganti tema">
+                    <span class="tema-ikon-gelap"><x-publik.ikon nama="bulan" :ukuran="18" /></span>
+                    <span class="tema-ikon-terang"><x-publik.ikon nama="matahari" :ukuran="18" /></span>
+                </button>
+
                 @auth
-                    <a href="{{ route('beranda') }}" class="tombol-sekunder-kecil">Dashboard</a>
-                    <form method="POST" action="{{ route('keluar') }}">@csrf<button type="submit" class="tombol-primer-kecil">Keluar</button></form>
+                    <div class="menu-pengguna" data-dropdown>
+                        <button type="button" class="tombol-akun" data-dropdown-tombol aria-expanded="false" aria-haspopup="true">
+                            <span class="avatar-inisial" aria-hidden="true">{{ $inisialPengguna }}</span>
+                            <span class="tombol-akun-teks"><small>Masuk sebagai</small><strong>{{ auth()->user()->name }}</strong></span>
+                            <x-publik.ikon nama="panah-bawah" :ukuran="14" />
+                        </button>
+                        <div class="menu-pengguna-panel" data-dropdown-panel>
+                            <a href="{{ route('beranda') }}"><x-publik.ikon nama="beranda" :ukuran="17" /><span>Dashboard</span></a>
+                            @if (auth()->user()->hasRole('masyarakat'))
+                                <a href="{{ route('permohonan.index') }}"><x-publik.ikon nama="dokumen" :ukuran="17" /><span>Permohonan saya</span></a>
+                            @endif
+                            <a href="{{ route('layanan.daftar') }}"><x-publik.ikon nama="layanan" :ukuran="17" /><span>Katalog layanan</span></a>
+                            <form method="POST" action="{{ route('keluar') }}" data-form-keluar>
+                                @csrf
+                                <button type="submit"><x-publik.ikon nama="keluar" :ukuran="17" /><span>Keluar</span></button>
+                            </form>
+                        </div>
+                    </div>
                 @else
-                    <a href="{{ route('login') }}" class="tombol-primer-kecil">Masuk</a>
+                    <a class="tombol tombol-utama tombol-kecil tombol-masuk" href="{{ route('login') }}">
+                        <x-publik.ikon nama="pengguna" :ukuran="17" /> Masuk
+                    </a>
                 @endauth
+
+                <button type="button" class="tombol-menu tombol-hamburger" data-menu-toggle aria-label="Buka menu" aria-expanded="false" aria-controls="laci-menu">
+                    <span></span><span></span><span></span>
+                </button>
             </div>
-            <button type="button" class="tombol-hamburger" aria-label="Buka menu" aria-expanded="false" aria-controls="nav-mobile"><span></span><span></span><span></span></button>
         </div>
-        <nav class="nav-mobile tersembunyi" id="nav-mobile" aria-label="Navigasi seluler" inert>
-            <a href="{{ route('beranda.publik') }}">Beranda</a><a href="{{ route('profil') }}">Profil Desa</a><a href="{{ route('layanan.daftar') }}">Layanan</a><a href="{{ route('status') }}">Cek Status</a>
-            <button type="button" class="tombol-tema tema-seluler" data-tema-toggle aria-label="Aktifkan mode gelap" aria-pressed="false"><span class="tema-ikon" aria-hidden="true">☾</span><span data-tema-label>Mode gelap</span></button>
-            @auth<a href="{{ route('beranda') }}">Dashboard</a><form method="POST" action="{{ route('keluar') }}">@csrf<button type="submit">Keluar</button></form>@else<a href="{{ route('login') }}">Masuk</a>@endauth
-        </nav>
     </header>
 
-    <h1 class="sr-only">{{ $judulHalaman }}</h1>
-    <main class="kontainer utama">{{ $slot }}</main>
-
-    <footer class="footer">
-        <div class="kontainer footer-kolom">
-            <div><h3>{{ $situs->nama_instansi }}</h3>@if ($situs->alamat_kantor)<p>{{ $situs->alamat_kantor }}</p>@endif @if ($situs->kode_pos)<p>Kode Pos {{ $situs->kode_pos }}</p>@endif</div>
-            <div><h3>Jam Layanan &amp; Pengambilan</h3><ul>@foreach ($situs->jam() as [$hari, $waktu])<li><strong>{{ $hari }}</strong>@if ($waktu !== ''): {{ $waktu }}@endif</li>@endforeach</ul></div>
-            <div><h3>Kontak &amp; Informasi</h3><ul>@if ($situs->telepon)<li>Telepon: {{ $situs->telepon }}</li>@endif @if ($situs->whatsapp)<li>WhatsApp: {{ $situs->whatsapp }}</li>@endif @if ($situs->email)<li>Email: <a href="mailto:{{ $situs->email }}">{{ $situs->email }}</a></li>@endif</ul></div>
+    <div class="nav-cepat" aria-label="Navigasi layanan cepat">
+        <div class="wadah nav-cepat-dalam">
+            <span class="nav-cepat-label"><x-publik.ikon nama="layanan" :ukuran="15" /> Layanan cepat</span>
+            <div class="nav-cepat-tautan">
+                @foreach (array_slice($kategori, 0, 4) as $kategoriItem)
+                    <a href="{{ route('layanan.daftar', ['kategori' => $kategoriItem]) }}">{{ $kategoriItem }}</a>
+                @endforeach
+                <a class="nav-cepat-semua" href="{{ route('layanan.daftar') }}">Semua layanan <x-publik.ikon nama="panah-kanan" :ukuran="14" /></a>
+            </div>
         </div>
-        <div class="footer-bawah"><div class="kontainer">&copy; {{ date('Y') }} {{ $situs->teks_footer }}</div></div>
+    </div>
+
+    <main id="konten-utama" tabindex="-1">{{ $slot }}</main>
+
+    <footer class="kaki-situs">
+        <div class="wadah kaki-atas">
+            <div class="kaki-merek">
+                <a class="merek merek-kaki" href="{{ route('beranda.publik') }}">
+                    <x-publik.lambang :situs="$situs" :ukuran="48" />
+                    <span class="merek-teks"><strong>{{ $namaInstansi }}</strong><small>Kecamatan Cikupa &middot; Kabupaten Tangerang</small></span>
+                </a>
+                <p>{{ $situs->teks_footer ?: 'Portal pelayanan administrasi masyarakat Desa Bojong.' }}</p>
+                @if ($situs->alamat_kantor)
+                    <address><x-publik.ikon nama="lokasi" :ukuran="15" /> {{ $situs->alamat_kantor }}@if ($situs->kode_pos) &middot; {{ $situs->kode_pos }}@endif</address>
+                @endif
+            </div>
+            <div class="kaki-kolom">
+                <h2>Layanan</h2>
+                <ul>
+                    <li><a href="{{ route('layanan.daftar') }}">Semua layanan</a></li>
+                    @foreach (array_slice($kategori, 0, 3) as $kategoriItem)
+                        <li><a href="{{ route('layanan.daftar', ['kategori' => $kategoriItem]) }}">{{ $kategoriItem }}</a></li>
+                    @endforeach
+                    <li><a href="{{ route('status') }}">Cek status permohonan</a></li>
+                </ul>
+            </div>
+            <div class="kaki-kolom">
+                <h2>Informasi</h2>
+                <ul>
+                    <li><a href="{{ route('profil') }}">Profil desa</a></li>
+                    <li><a href="{{ route('profil') }}#alur-layanan">Alur pelayanan</a></li>
+                    <li><a href="{{ route('profil') }}#jam-layanan">Jam layanan</a></li>
+                    <li><a href="{{ route('profil') }}#bantuan">Pusat bantuan</a></li>
+                    <li><a href="{{ route('profil') }}#lokasi">Lokasi balai desa</a></li>
+                </ul>
+            </div>
+            <div class="kaki-kolom kaki-kontak">
+                <h2>Kontak</h2>
+                <ul>
+                    @if ($situs->telepon)<li><a href="tel:{{ preg_replace('/[^0-9+]/', '', $situs->telepon) }}"><x-publik.ikon nama="telepon" :ukuran="16" /> {{ $situs->telepon }}</a></li>@endif
+                    @if ($situs->whatsapp)<li><a href="https://wa.me/{{ $nomorWhatsapp }}" target="_blank" rel="noopener"><x-publik.ikon nama="whatsapp" :ukuran="16" /> {{ $situs->whatsapp }}</a></li>@endif
+                    @if ($situs->email)<li><a href="mailto:{{ $situs->email }}"><x-publik.ikon nama="surat" :ukuran="16" /> {{ $situs->email }}</a></li>@endif
+                    <li><a href="{{ $tautanPeta }}" target="_blank" rel="noopener"><x-publik.ikon nama="peta" :ukuran="16" /> Buka peta lokasi</a></li>
+                </ul>
+                <p class="kaki-catatan">Surat resmi diambil langsung di Balai Desa dengan tanda tangan basah dan stempel desa.</p>
+            </div>
+        </div>
+        <div class="kaki-bawah">
+            <div class="wadah kaki-bawah-dalam">
+                <p>&copy; {{ date('Y') }} {{ $namaInstansi }}. Hak cipta dilindungi undang-undang.</p>
+                <p><a href="{{ route('profil') }}#maklumat">Maklumat pelayanan</a> <span aria-hidden="true">&middot;</span> <a href="{{ route('profil') }}#bantuan">Bantuan warga</a></p>
+            </div>
+        </div>
     </footer>
-    <button type="button" class="tombol-kembali-atas" data-kembali-atas aria-label="Kembali ke bagian atas" title="Kembali ke atas" hidden><span aria-hidden="true">↑</span></button>
+
+    <div class="latar-panel" data-latar-cari hidden></div>
+    <section class="panel-cari" data-panel-cari aria-label="Pencarian layanan" aria-hidden="true" inert hidden>
+        <div class="wadah panel-cari-dalam">
+            <div class="panel-cari-kepala">
+                <p class="eyebrow">Cari layanan administrasi</p>
+                <button type="button" class="tombol-ikon" data-tutup-cari aria-label="Tutup pencarian"><x-publik.ikon nama="tutup" :ukuran="20" /></button>
+            </div>
+            <form class="cari-besar" method="GET" action="{{ route('layanan.daftar') }}" role="search">
+                <x-publik.ikon nama="cari" :ukuran="22" />
+                <label class="sr-only" for="cari-global">Cari layanan</label>
+                <input id="cari-global" type="search" name="q" maxlength="100" placeholder="Ketik nama layanan, kategori, atau kata kunci…" autocomplete="off" data-cari-input>
+                <button type="submit" class="tombol tombol-utama">Cari <x-publik.ikon nama="panah-kanan" :ukuran="16" /></button>
+            </form>
+            <div class="cari-saran">
+                <span>Pencarian populer</span>
+                <a href="{{ route('layanan.daftar', ['q' => 'domisili']) }}">Surat domisili</a>
+                <a href="{{ route('layanan.daftar', ['q' => 'usaha']) }}">Surat usaha</a>
+                <a href="{{ route('layanan.daftar', ['q' => 'tidak mampu']) }}">SKTM</a>
+                <a href="{{ route('layanan.daftar', ['q' => 'kelahiran']) }}">Pengantar kelahiran</a>
+                <a href="{{ route('layanan.daftar') }}">Semua layanan</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="latar-laci" data-latar-laci hidden></div>
+    <aside class="laci-menu" id="laci-menu" data-laci aria-label="Menu seluler" aria-hidden="true" inert>
+        <div class="laci-kepala">
+            <a class="merek" href="{{ route('beranda.publik') }}">
+                <x-publik.lambang :situs="$situs" :ukuran="42" />
+                <span class="merek-teks"><strong>{{ $namaInstansi }}</strong><small>Portal pelayanan warga</small></span>
+            </a>
+            <button type="button" class="tombol-ikon" data-tutup-menu aria-label="Tutup menu"><x-publik.ikon nama="tutup" :ukuran="20" /></button>
+        </div>
+        <nav class="laci-nav" aria-label="Navigasi seluler">
+            <a href="{{ route('beranda.publik') }}"><x-publik.ikon nama="beranda" :ukuran="18" /> Beranda</a>
+            <a href="{{ route('profil') }}"><x-publik.ikon nama="profil" :ukuran="18" /> Profil Desa</a>
+            <a href="{{ route('layanan.daftar') }}"><x-publik.ikon nama="layanan" :ukuran="18" /> Layanan</a>
+            <a href="{{ route('status') }}"><x-publik.ikon nama="status" :ukuran="18" /> Cek Status</a>
+        </nav>
+        <div class="laci-bagian">
+            <p class="laci-label">Kategori layanan</p>
+            <div class="laci-kategori">
+                @foreach (array_slice($kategori, 0, 4) as $kategoriItem)
+                    <a href="{{ route('layanan.daftar', ['kategori' => $kategoriItem]) }}">{{ $kategoriItem }}</a>
+                @endforeach
+            </div>
+        </div>
+        <div class="laci-bagian">
+            <p class="laci-label">Informasi</p>
+            <a class="laci-tautan-kecil" href="{{ route('profil') }}#alur-layanan">Alur pelayanan</a>
+            <a class="laci-tautan-kecil" href="{{ route('profil') }}#jam-layanan">Jam layanan</a>
+            <a class="laci-tautan-kecil" href="{{ route('profil') }}#bantuan">Pusat bantuan</a>
+        </div>
+        <div class="laci-aksi">
+            @auth
+                <a class="tombol tombol-utama" href="{{ route('beranda') }}">Buka ruang warga <x-publik.ikon nama="panah-kanan" :ukuran="16" /></a>
+                <form method="POST" action="{{ route('keluar') }}" data-form-keluar>
+                    @csrf
+                    <button type="submit" class="tombol tombol-garis">Keluar</button>
+                </form>
+            @else
+                <a class="tombol tombol-utama" href="{{ route('login') }}">Masuk ke akun warga <x-publik.ikon nama="panah-kanan" :ukuran="16" /></a>
+                <a class="tombol tombol-garis" href="{{ route('daftar') }}">Daftar akun baru</a>
+            @endauth
+            <button type="button" class="tombol tombol-garis" data-tema-toggle aria-label="Ganti tema" aria-pressed="false">
+                <span class="tema-ikon-gelap"><x-publik.ikon nama="bulan" :ukuran="17" /> Mode gelap</span>
+                <span class="tema-ikon-terang"><x-publik.ikon nama="matahari" :ukuran="17" /> Mode terang</span>
+            </button>
+        </div>
+        @if ($situs->email)
+            <p class="laci-kontak"><x-publik.ikon nama="surat" :ukuran="15" /> {{ $situs->email }}</p>
+        @endif
+    </aside>
+
+    <dialog class="dialog-keluar" data-dialog-keluar aria-labelledby="judul-dialog-keluar">
+        <div class="dialog-isi">
+            <span class="dialog-ikon"><x-publik.ikon nama="keluar" :ukuran="24" /></span>
+            <h2 id="judul-dialog-keluar">Keluar dari akun?</h2>
+            <p>Anda akan keluar dari ruang warga. Pengajuan yang sudah tersimpan tetap aman dan dapat dilihat kembali setelah masuk.</p>
+            <div class="dialog-aksi">
+                <button type="button" class="tombol tombol-garis" data-batal-keluar>Batal</button>
+                <button type="button" class="tombol tombol-utama" data-lanjut-keluar>Ya, keluar</button>
+            </div>
+        </div>
+    </dialog>
+
+    <button type="button" class="tombol-kembali-atas" data-kembali-atas aria-label="Kembali ke bagian atas" title="Kembali ke atas" hidden><x-publik.ikon nama="panah-atas" :ukuran="20" /></button>
+
     <script src="{{ asset('js/publik.js') }}?v={{ file_exists(public_path('js/publik.js')) ? filemtime(public_path('js/publik.js')) : 1 }}" defer></script>
 </body>
 </html>

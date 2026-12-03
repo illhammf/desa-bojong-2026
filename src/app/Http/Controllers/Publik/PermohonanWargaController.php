@@ -29,14 +29,23 @@ class PermohonanWargaController extends Controller
         $status = $request->query('status');
         validator(['status' => $status], ['status' => ['nullable', 'string', Rule::in(array_column(StatusPermohonan::cases(), 'value'))]])->validate();
 
+        $cari = $request->query('q');
+        $cari = is_string($cari) ? mb_substr(trim($cari), 0, 80) : '';
+
         $dasar = Permohonan::milik($warga);
         $jumlahPerStatus = (clone $dasar)->selectRaw('status, count(*) as jumlah')->groupBy('status')->pluck('jumlah', 'status');
         $permohonan = (clone $dasar)->with('layanan')
             ->when($status, fn ($q) => $q->where('status', $status))
+            ->when($cari !== '', function ($query) use ($cari) {
+                $query->where(function ($q) use ($cari) {
+                    $q->where('nomor_permohonan', 'like', "%{$cari}%")
+                        ->orWhereHas('layanan', fn ($layanan) => $layanan->where('nama_layanan', 'like', "%{$cari}%"));
+                });
+            })
             ->orderByDesc('tanggal_pengajuan')->orderByDesc('id')->paginate(8)->withQueryString();
         $tampilan = TampilanSitus::saatIni();
 
-        return view('publik.permohonan.index', compact('warga', 'permohonan', 'jumlahPerStatus', 'status', 'tampilan'));
+        return view('publik.permohonan.index', compact('warga', 'permohonan', 'jumlahPerStatus', 'status', 'tampilan', 'cari'));
     }
 
     public function buat(JenisLayanan $layanan, Request $request, PengajuanService $pengajuan): View|RedirectResponse
@@ -63,8 +72,8 @@ class PermohonanWargaController extends Controller
                 throw ValidationException::withMessages(['form' => $e->getMessage()]);
             }
 
-            return redirect()->route('permohonan.tampil', $permohonan)
-                ->with('status', 'Permohonan berhasil dikirim. Simpan nomor pengajuan untuk memantau prosesnya.');
+            return redirect()->route('permohonan.berhasil', $permohonan)
+                ->with('pengajuan_baru', true);
         }
 
         $tampilan = TampilanSitus::saatIni();
@@ -72,6 +81,16 @@ class PermohonanWargaController extends Controller
         $tipeIsian = TipePersyaratan::Isian;
 
         return view('publik.permohonan.buat', compact('warga', 'layanan', 'tampilan', 'token', 'tipeIsian'));
+    }
+
+    public function berhasil(Permohonan $permohonan, Request $request): View
+    {
+        $this->pastikanWarga($request->user());
+        Gate::authorize('view', $permohonan);
+        $permohonan->load(['layanan', 'dokumen']);
+        $tampilan = TampilanSitus::saatIni();
+
+        return view('publik.permohonan.berhasil', compact('permohonan', 'tampilan'));
     }
 
     public function tampil(Permohonan $permohonan, Request $request): View

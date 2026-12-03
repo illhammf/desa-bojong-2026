@@ -1,245 +1,522 @@
-// Peningkatan bertahap: seluruh halaman tetap berfungsi tanpa berkas ini.
-(function () {
-    document.querySelectorAll('[data-lihat-sandi]').forEach(function (tombol) {
-        tombol.addEventListener('click', function () {
-            var isian = document.getElementById(tombol.getAttribute('data-lihat-sandi'));
-            if (isian === null) { return; }
-            var tampil = isian.type === 'password';
-            isian.type = tampil ? 'text' : 'password';
-            tombol.textContent = tampil ? 'Sembunyikan' : 'Lihat';
-        });
-    });
+/* ==========================================================================
+   Portal Pelayanan Desa Bojong — interaksi publik
+   Tanpa dependensi. Semua halaman tetap berfungsi bila JavaScript mati.
+   ========================================================================== */
+(() => {
+    'use strict';
 
-    var nik = document.querySelector('[data-nik]');
-    var hitung = document.querySelector('[data-nik-hitung]');
-    if (nik) {
-        var perbarui = function () {
-            nik.value = nik.value.replace(/\D/g, '').slice(0, 16);
-            if (hitung) { hitung.textContent = nik.value.length + ' / 16 Digit'; }
-        };
-        nik.addEventListener('input', perbarui);
-        perbarui();
-    }
+    const akar = document.documentElement;
+    const tubuh = document.body;
+    const pilih = (sasaran, konteks = document) => konteks.querySelector(sasaran);
+    const pilihSemua = (sasaran, konteks = document) => Array.from(konteks.querySelectorAll(sasaran));
+    const gerakDikurangi = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const layarLebar = window.matchMedia('(min-width: 1000px)');
 
-    var hamburger = document.querySelector('.tombol-hamburger');
-    var navMobile = document.getElementById('nav-mobile');
-    if (hamburger && navMobile) {
-        hamburger.addEventListener('click', function () {
-            var terbuka = hamburger.getAttribute('aria-expanded') !== 'true';
-            hamburger.setAttribute('aria-expanded', String(terbuka));
-            hamburger.setAttribute('aria-label', terbuka ? 'Tutup menu' : 'Buka menu');
-            navMobile.classList.toggle('tersembunyi', !terbuka);
-            navMobile.classList.toggle('terbuka', terbuka);
-            navMobile.inert = !terbuka;
-        });
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape' && hamburger.getAttribute('aria-expanded') === 'true') {
-                hamburger.click();
-                hamburger.focus();
+    const fokusTanpaGulir = (elemen) => {
+        if (!elemen) return;
+        try { elemen.focus({ preventScroll: true }); } catch (_) { elemen.focus(); }
+    };
+
+    const kunciFokus = (wadah) => {
+        const dapatDifokus = pilihSemua('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])', wadah)
+            .filter((el) => el.offsetParent !== null || el === document.activeElement);
+
+        if (dapatDifokus.length === 0) return () => {};
+
+        const pertama = dapatDifokus[0];
+        const terakhir = dapatDifokus[dapatDifokus.length - 1];
+
+        const penjaga = (peristiwa) => {
+            if (peristiwa.key !== 'Tab') return;
+            if (peristiwa.shiftKey && document.activeElement === pertama) {
+                peristiwa.preventDefault();
+                terakhir.focus();
+            } else if (!peristiwa.shiftKey && document.activeElement === terakhir) {
+                peristiwa.preventDefault();
+                pertama.focus();
             }
-        });
-        navMobile.addEventListener('click', (event) => {
-            if (event.target.closest('a')) hamburger.click();
-        });
-        document.addEventListener('click', (event) => {
-            if (hamburger.getAttribute('aria-expanded') === 'true' && !event.target.closest('.header-utama')) hamburger.click();
-        });
-    }
+        };
 
-    var tema = document.documentElement.dataset.tema === 'gelap' ? 'gelap' : 'terang';
-    var tombolTema = document.querySelectorAll('[data-tema-toggle]');
-    var terapkanTema = function (pilihan) {
-        tema = pilihan === 'gelap' ? 'gelap' : 'terang';
-        document.documentElement.dataset.tema = tema;
-        tombolTema.forEach(function (tombol) {
-            var gelap = tema === 'gelap';
+        wadah.addEventListener('keydown', penjaga);
+        return () => wadah.removeEventListener('keydown', penjaga);
+    };
+
+    /* Tema ------------------------------------------------------------------ */
+    const tombolTema = pilihSemua('[data-tema-toggle]');
+    const temaAwal = akar.dataset.tema === 'gelap' ? 'gelap' : 'terang';
+
+    const terapkanTema = (tema) => {
+        const gelap = tema === 'gelap';
+        akar.dataset.tema = gelap ? 'gelap' : 'terang';
+
+        tombolTema.forEach((tombol) => {
             tombol.setAttribute('aria-pressed', String(gelap));
             tombol.setAttribute('aria-label', gelap ? 'Aktifkan mode terang' : 'Aktifkan mode gelap');
-            var ikon = tombol.querySelector('.tema-ikon');
-            var label = tombol.querySelector('[data-tema-label]');
-            if (ikon) { ikon.textContent = gelap ? '☀' : '☾'; }
-            if (label) { label.textContent = gelap ? 'Terang' : (tombol.classList.contains('tema-seluler') ? 'Mode gelap' : 'Gelap'); }
+            tombol.setAttribute('title', gelap ? 'Mode terang' : 'Mode gelap');
         });
     };
-    tombolTema.forEach(function (tombol) {
-        tombol.addEventListener('click', function () {
-            var berikutnya = tema === 'gelap' ? 'terang' : 'gelap';
+
+    terapkanTema(temaAwal);
+
+    tombolTema.forEach((tombol) => {
+        tombol.addEventListener('click', () => {
+            const berikutnya = akar.dataset.tema === 'gelap' ? 'terang' : 'gelap';
             terapkanTema(berikutnya);
-            try { localStorage.setItem('tema-publik', berikutnya); } catch (e) { /* mode aktif tetap berlaku sampai halaman ditutup */ }
+            try { localStorage.setItem('tema-publik', berikutnya); } catch (_) { /* abaikan */ }
         });
     });
-    terapkanTema(tema);
 
-    document.querySelectorAll('[data-form-pengajuan]').forEach(function (form) {
-        var wajib = Array.prototype.slice.call(form.querySelectorAll('[required]:not([type="hidden"])'));
-        var hitung = form.querySelector('[data-progress-count]');
-        var persen = form.querySelector('[data-progress-percent]');
-        var bar = form.querySelector('[data-progress-bar]');
-        var progress = form.querySelector('.progres-isian');
+    /* Panel pencarian ------------------------------------------------------- */
+    const panelCari = pilih('[data-panel-cari]');
+    const latarCari = pilih('[data-latar-cari]');
+    const inputCari = pilih('[data-cari-input]');
+    let lepasFokusCari = null;
 
-        var perbaruiKelengkapan = function () {
-            if (!hitung) { return; }
+    const bukaCari = () => {
+        if (!panelCari) return;
+        panelCari.hidden = false;
+        panelCari.removeAttribute('inert');
+        panelCari.setAttribute('aria-hidden', 'false');
+        panelCari.classList.add('terbuka');
+        if (latarCari) latarCari.hidden = false;
+        tubuh.classList.add('tanpa-gulir');
+        lepasFokusCari = kunciFokus(panelCari);
+        window.setTimeout(() => fokusTanpaGulir(inputCari), 120);
+    };
+
+    const tutupCari = (kembalikanFokus = true) => {
+        if (!panelCari || panelCari.hidden) return;
+        panelCari.classList.remove('terbuka');
+        panelCari.setAttribute('aria-hidden', 'true');
+        panelCari.setAttribute('inert', '');
+        if (latarCari) latarCari.hidden = true;
+        tubuh.classList.remove('tanpa-gulir');
+        lepasFokusCari?.();
+        lepasFokusCari = null;
+        if (kembalikanFokus) fokusTanpaGulir(pilih('[data-buka-cari]'));
+        window.setTimeout(() => { if (panelCari.getAttribute('aria-hidden') === 'true') panelCari.hidden = true; }, 260);
+    };
+
+    pilihSemua('[data-buka-cari]').forEach((tombol) => tombol.addEventListener('click', bukaCari));
+    pilihSemua('[data-tutup-cari]').forEach((tombol) => tombol.addEventListener('click', () => tutupCari()));
+    latarCari?.addEventListener('click', () => tutupCari());
+
+    /* Laci menu ------------------------------------------------------------- */
+    const laci = pilih('[data-laci]');
+    const latarLaci = pilih('[data-latar-laci]');
+    const tombolMenu = pilih('[data-menu-toggle]');
+    let lepasFokusLaci = null;
+
+    const aturMenu = (buka) => {
+        if (!laci || !tombolMenu) return;
+        tombolMenu.setAttribute('aria-expanded', String(buka));
+        tombolMenu.setAttribute('aria-label', buka ? 'Tutup menu' : 'Buka menu');
+        laci.classList.toggle('terbuka', buka);
+        laci.setAttribute('aria-hidden', String(!buka));
+        if (buka) laci.removeAttribute('inert'); else laci.setAttribute('inert', '');
+        if (latarLaci) latarLaci.hidden = !buka;
+        tubuh.classList.toggle('tanpa-gulir', buka);
+        if (buka) {
+            lepasFokusLaci = kunciFokus(laci);
+            window.setTimeout(() => fokusTanpaGulir(pilih('a, button', laci)), 140);
+        } else {
+            lepasFokusLaci?.();
+            lepasFokusLaci = null;
+        }
+    };
+
+    tombolMenu?.addEventListener('click', () => aturMenu(tombolMenu.getAttribute('aria-expanded') !== 'true'));
+    pilihSemua('[data-tutup-menu]').forEach((tombol) => tombol.addEventListener('click', () => {
+        aturMenu(false);
+        fokusTanpaGulir(tombolMenu);
+    }));
+    latarLaci?.addEventListener('click', () => aturMenu(false));
+    laci?.addEventListener('click', (peristiwa) => {
+        if (peristiwa.target.closest('a') && !peristiwa.target.closest('[data-tema-toggle]')) aturMenu(false);
+    });
+
+    /* Dropdown navigasi ----------------------------------------------------- */
+    const semuaDropdown = pilihSemua('[data-dropdown]');
+
+    const tutupDropdown = (kecuali = null) => {
+        semuaDropdown.forEach((dropdown) => {
+            if (dropdown === kecuali) return;
+            const tombol = pilih('[data-dropdown-tombol]', dropdown);
+            const panel = pilih('[data-dropdown-panel]', dropdown);
+            tombol?.setAttribute('aria-expanded', 'false');
+            panel?.classList.remove('terbuka');
+        });
+    };
+
+    semuaDropdown.forEach((dropdown) => {
+        const tombol = pilih('[data-dropdown-tombol]', dropdown);
+        const panel = pilih('[data-dropdown-panel]', dropdown);
+        if (!tombol || !panel) return;
+
+        tombol.addEventListener('click', (peristiwa) => {
+            peristiwa.stopPropagation();
+            const buka = tombol.getAttribute('aria-expanded') !== 'true';
+            tutupDropdown(dropdown);
+            tombol.setAttribute('aria-expanded', String(buka));
+            panel.classList.toggle('terbuka', buka);
+        });
+
+        panel.addEventListener('click', (peristiwa) => {
+            if (peristiwa.target.closest('a, button[type="submit"]')) tutupDropdown();
+        });
+    });
+
+    document.addEventListener('click', (peristiwa) => {
+        if (!peristiwa.target.closest('[data-dropdown]')) tutupDropdown();
+    });
+
+    /* Dialog keluar --------------------------------------------------------- */
+    const dialogKeluar = pilih('[data-dialog-keluar]');
+    let formKeluar = null;
+
+    pilihSemua('[data-form-keluar]').forEach((form) => {
+        form.addEventListener('submit', (peristiwa) => {
+            if (!dialogKeluar || typeof dialogKeluar.showModal !== 'function') return;
+            peristiwa.preventDefault();
+            formKeluar = form;
+            dialogKeluar.showModal();
+            window.setTimeout(() => fokusTanpaGulir(pilih('[data-batal-keluar]', dialogKeluar)), 30);
+        });
+    });
+
+    pilih('[data-batal-keluar]')?.addEventListener('click', () => dialogKeluar?.close());
+    pilih('[data-lanjut-keluar]')?.addEventListener('click', () => {
+        dialogKeluar?.close();
+        formKeluar?.submit();
+    });
+    dialogKeluar?.addEventListener('click', (peristiwa) => {
+        if (peristiwa.target === dialogKeluar) dialogKeluar.close();
+    });
+    dialogKeluar?.addEventListener('close', () => {
+        formKeluar = null;
+        fokusTanpaGulir(pilih('.tombol-akun, [data-menu-toggle]'));
+    });
+
+    /* Escape menutup lapisan yang terbuka ---------------------------------- */
+    document.addEventListener('keydown', (peristiwa) => {
+        if (peristiwa.key !== 'Escape') return;
+        if (panelCari && !panelCari.hidden) { tutupCari(); return; }
+        if (laci?.classList.contains('terbuka')) { aturMenu(false); fokusTanpaGulir(tombolMenu); return; }
+        tutupDropdown();
+    });
+
+    /* Tombol "/" membuka pencarian ----------------------------------------- */
+    document.addEventListener('keydown', (peristiwa) => {
+        if (peristiwa.key !== '/' || peristiwa.metaKey || peristiwa.ctrlKey || peristiwa.altKey) return;
+        const aktif = document.activeElement;
+        if (aktif && (aktif.matches('input, textarea, select') || aktif.isContentEditable)) return;
+        peristiwa.preventDefault();
+        bukaCari();
+    });
+
+    /* Bayangan header saat menggulir --------------------------------------- */
+    const kepala = pilih('[data-kepala]');
+    const perbaruiKepala = () => kepala?.classList.toggle('melayang', window.scrollY > 8);
+    window.addEventListener('scroll', perbaruiKepala, { passive: true });
+    perbaruiKepala();
+
+    /* Progres halaman, tombol atas, dan sorotan navigasi ------------------- */
+    const garisGulir = pilih('[data-progres-gulir]');
+    const tombolAtas = pilih('[data-kembali-atas]');
+    let permintaanFrame = 0;
+
+    const perbaruiGulir = () => {
+        if (permintaanFrame) return;
+        permintaanFrame = window.requestAnimationFrame(() => {
+            const maksimal = akar.scrollHeight - window.innerHeight;
+            const progres = maksimal > 0 ? Math.min(1, Math.max(0, window.scrollY / maksimal)) : 0;
+            if (garisGulir) garisGulir.style.transform = `scaleX(${progres})`;
+            if (tombolAtas) tombolAtas.hidden = window.scrollY < 520;
+            perbaruiKepala();
+            permintaanFrame = 0;
+        });
+    };
+
+    window.addEventListener('scroll', perbaruiGulir, { passive: true });
+    window.addEventListener('resize', perbaruiGulir, { passive: true });
+    perbaruiGulir();
+
+    tombolAtas?.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: gerakDikurangi.matches ? 'auto' : 'smooth' });
+    });
+
+    /* Animasi masuk --------------------------------------------------------- */
+    if ('IntersectionObserver' in window && !gerakDikurangi.matches) {
+        tubuh.classList.add('js-gerak');
+        const pengamat = new IntersectionObserver((entri, pengamat) => {
+            entri.forEach((entri) => {
+                if (!entri.isIntersecting) return;
+                entri.target.classList.add('terlihat');
+                pengamat.unobserve(entri.target);
+            });
+        }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
+
+        pilihSemua('.akan-muncul').forEach((elemen, indeks) => {
+            elemen.style.setProperty('--jeda', `${(indeks % 6) * 65}ms`);
+            pengamat.observe(elemen);
+        });
+    }
+
+    /* Angka berjalan -------------------------------------------------------- */
+    const angkaBerjalan = pilihSemua('[data-angka]');
+    if (angkaBerjalan.length && 'IntersectionObserver' in window && !gerakDikurangi.matches) {
+        const pengamatAngka = new IntersectionObserver((entri, pengamat) => {
+            entri.forEach((entri) => {
+                if (!entri.isIntersecting) return;
+                const elemen = entri.target;
+                const tujuan = Number.parseInt(elemen.dataset.angka || '0', 10);
+                const durasi = 700;
+                const mulai = performance.now();
+                const langkah = (sekarang) => {
+                    const bagian = Math.min(1, (sekarang - mulai) / durasi);
+                    const halus = 1 - Math.pow(1 - bagian, 3);
+                    elemen.textContent = String(Math.round(tujuan * halus));
+                    if (bagian < 1) requestAnimationFrame(langkah);
+                };
+                requestAnimationFrame(langkah);
+                pengamat.unobserve(elemen);
+            });
+        }, { threshold: 0.5 });
+        angkaBerjalan.forEach((elemen) => pengamatAngka.observe(elemen));
+    }
+
+    /* Formulir pengajuan ---------------------------------------------------- */
+    pilihSemua('[data-form-pengajuan]').forEach((form) => {
+        const wajib = pilihSemua('[required]:not([type="hidden"])', form);
+        const hitung = pilih('[data-progress-count]', form);
+        const persen = pilih('[data-progress-percent]', form);
+        const bar = pilih('[data-progress-bar]', form);
+        const progress = pilih('.progres-form', form);
+
+        const perbaruiKelengkapan = () => {
+            if (!hitung) return;
             if (wajib.length === 0) {
                 hitung.textContent = 'Tidak ada isian wajib tambahan';
-                if (persen) { persen.textContent = '100%'; }
-                if (bar) { bar.style.width = '100%'; }
-                if (progress) { progress.classList.add('lengkap'); }
+                if (persen) persen.textContent = '100%';
+                if (bar) bar.style.width = '100%';
+                progress?.classList.add('lengkap');
                 return;
             }
-            var lengkap = wajib.filter(function (isian) { return isian.validity.valid; }).length;
-            var nilai = Math.round((lengkap / wajib.length) * 100);
-            hitung.textContent = lengkap + ' dari ' + wajib.length + ' isian wajib lengkap';
-            if (persen) { persen.textContent = nilai + '%'; }
-            if (bar) { bar.style.width = nilai + '%'; }
-            var jalur = progress && progress.querySelector('[role="progressbar"]');
-            if (jalur) { jalur.setAttribute('aria-valuenow', String(nilai)); }
-            if (progress) { progress.classList.toggle('lengkap', lengkap === wajib.length); }
+            const lengkap = wajib.filter((isian) => isian.validity.valid).length;
+            const nilai = Math.round((lengkap / wajib.length) * 100);
+            hitung.textContent = `${lengkap} dari ${wajib.length} isian wajib lengkap`;
+            if (persen) persen.textContent = `${nilai}%`;
+            if (bar) bar.style.width = `${nilai}%`;
+            const jalur = progress?.querySelector('[role="progressbar"]');
+            if (jalur) jalur.setAttribute('aria-valuenow', String(nilai));
+            progress?.classList.toggle('lengkap', lengkap === wajib.length);
         };
 
-        wajib.forEach(function (isian) {
+        wajib.forEach((isian) => {
             isian.addEventListener('input', perbaruiKelengkapan);
             isian.addEventListener('change', perbaruiKelengkapan);
         });
 
-        form.querySelectorAll('[data-file-input]').forEach(function (isian) {
-            var kotak = isian.closest('[data-unggah-kotak]');
-            var catatan = kotak && kotak.querySelector('[data-file-terpilih]');
-            if (!kotak || !catatan) { return; }
+        pilihSemua('[data-file-input]', form).forEach((isian) => {
+            const kotak = isian.closest('[data-unggah-kotak]');
+            const catatan = kotak && pilih('[data-file-terpilih]', kotak);
+            if (!kotak || !catatan) return;
 
-            var tombolHapus = document.createElement('button');
-            tombolHapus.type = 'button';
-            tombolHapus.className = 'file-hapus';
-            tombolHapus.textContent = 'Hapus pilihan';
-            tombolHapus.hidden = true;
-            kotak.appendChild(tombolHapus);
+            let tombolHapus = pilih('.file-hapus', kotak);
+            if (!tombolHapus) {
+                tombolHapus = document.createElement('button');
+                tombolHapus.type = 'button';
+                tombolHapus.className = 'file-hapus';
+                tombolHapus.textContent = 'Hapus pilihan';
+                kotak.appendChild(tombolHapus);
+            }
 
-            isian.addEventListener('change', function () {
-                var file = isian.files && isian.files[0];
+            const aturBerkas = () => {
+                const file = isian.files && isian.files[0];
                 if (!file) {
                     catatan.textContent = 'Belum ada berkas baru dipilih';
                     kotak.classList.remove('has-file');
                     tombolHapus.hidden = true;
                     isian.setCustomValidity('');
                 } else if (file.size > 5 * 1024 * 1024) {
-                    catatan.textContent = file.name + ' — ukuran melebihi batas 5 MB';
+                    catatan.textContent = `${file.name} — ukuran melebihi batas 5 MB`;
                     kotak.classList.add('has-file');
                     tombolHapus.hidden = false;
                     isian.setCustomValidity('Pilih berkas berukuran maksimal 5 MB.');
                 } else {
-                    var ukuran = file.size < 1024 * 1024 ? Math.max(1, Math.round(file.size / 1024)) + ' KB' : (file.size / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
-                    catatan.textContent = file.name + ' · ' + ukuran;
+                    const ukuran = file.size < 1024 * 1024
+                        ? `${Math.max(1, Math.round(file.size / 1024))} KB`
+                        : `${(file.size / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+                    catatan.textContent = `${file.name} · ${ukuran}`;
                     kotak.classList.add('has-file');
                     tombolHapus.hidden = false;
                     isian.setCustomValidity('');
                 }
                 perbaruiKelengkapan();
-            });
+            };
 
-            tombolHapus.addEventListener('click', function () {
+            isian.addEventListener('change', aturBerkas);
+            tombolHapus.addEventListener('click', () => {
                 isian.value = '';
                 isian.dispatchEvent(new Event('change', { bubbles: true }));
                 isian.focus();
             });
+            aturBerkas();
         });
 
-        form.addEventListener('submit', function () {
-            var tombol = form.querySelector('[data-tombol-kirim]');
-            if (tombol) {
-                tombol.disabled = true;
-                tombol.classList.add('sedang-kirim');
-                tombol.setAttribute('aria-busy', 'true');
-                var teks = tombol.querySelector('[data-teks-kirim]');
-                if (teks) { teks.textContent = 'Mengirim permohonan…'; }
-            }
+        form.addEventListener('submit', () => {
+            const tombol = pilih('[data-tombol-kirim]', form);
+            if (!tombol) return;
+            tombol.disabled = true;
+            tombol.classList.add('sedang-kirim');
+            tombol.setAttribute('aria-busy', 'true');
+            const teks = pilih('[data-teks-kirim]', tombol);
+            if (teks) teks.textContent = 'Mengirim…';
         });
 
         perbaruiKelengkapan();
     });
 
-    document.querySelectorAll('[data-salin]').forEach(function (tombol) {
-        tombol.addEventListener('click', function () {
-            var nilai = tombol.getAttribute('data-salin');
-            var awal = tombol.textContent;
-            var berhasil = function () {
-                tombol.textContent = 'Tersalin ✓';
+    /* Sorot isian galat pertama -------------------------------------------- */
+    const galatPertama = pilih('form [aria-invalid="true"]');
+    if (galatPertama && document.activeElement === tubuh) {
+        requestAnimationFrame(() => fokusTanpaGulir(galatPertama));
+    }
+
+    /* Salin ke papan klip --------------------------------------------------- */
+    pilihSemua('[data-salin]').forEach((tombol) => {
+        tombol.addEventListener('click', () => {
+            const nilai = tombol.getAttribute('data-salin') || '';
+            const teksAwal = tombol.innerHTML;
+            const berhasil = () => {
+                tombol.innerHTML = '<span aria-hidden="true">✓</span> Tersalin';
                 tombol.classList.add('sudah-disalin');
-                window.setTimeout(function () { tombol.textContent = awal; tombol.classList.remove('sudah-disalin'); }, 1800);
+                window.setTimeout(() => {
+                    tombol.innerHTML = teksAwal;
+                    tombol.classList.remove('sudah-disalin');
+                }, 1800);
             };
 
             if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(nilai).then(berhasil).catch(function () { tombol.textContent = nilai; });
-            } else {
-                var sementara = document.createElement('textarea');
-                sementara.value = nilai;
-                sementara.setAttribute('readonly', '');
-                sementara.style.position = 'fixed';
-                sementara.style.opacity = '0';
-                document.body.appendChild(sementara);
-                sementara.select();
-                try { if (document.execCommand('copy')) { berhasil(); } else { tombol.textContent = nilai; } } catch (e) { tombol.textContent = nilai; }
-                sementara.remove();
+                navigator.clipboard.writeText(nilai).then(berhasil).catch(() => { tombol.textContent = nilai; });
+                return;
             }
+
+            const sementara = document.createElement('textarea');
+            sementara.value = nilai;
+            sementara.setAttribute('readonly', '');
+            sementara.style.position = 'fixed';
+            sementara.style.opacity = '0';
+            tubuh.appendChild(sementara);
+            sementara.select();
+            try {
+                if (document.execCommand('copy')) berhasil(); else tombol.textContent = nilai;
+            } catch (_) {
+                tombol.textContent = nilai;
+            }
+            sementara.remove();
         });
     });
 
-    const preferensiGerak = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if ('IntersectionObserver' in window && !preferensiGerak.matches) {
-        document.body.classList.add('js-gerak');
-        const observer = new IntersectionObserver((items, pengamat) => {
-            items.forEach((item) => {
-                if (item.isIntersecting) {
-                    item.target.classList.add('terlihat');
-                    pengamat.unobserve(item.target);
-                }
+    /* Tampilkan / sembunyikan kata sandi ----------------------------------- */
+    pilihSemua('[data-lihat-sandi]').forEach((tombol) => {
+        tombol.addEventListener('click', () => {
+            const isian = document.getElementById(tombol.getAttribute('data-lihat-sandi'));
+            if (!isian) return;
+            const tampil = isian.type === 'password';
+            isian.type = tampil ? 'text' : 'password';
+            tombol.textContent = tampil ? 'Sembunyikan' : 'Lihat';
+            tombol.setAttribute('aria-label', tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+        });
+    });
+
+    /* Penghitung NIK -------------------------------------------------------- */
+    const nik = pilih('[data-nik]');
+    const hitungNik = pilih('[data-nik-hitung]');
+    if (nik) {
+        const perbaruiNik = () => {
+            nik.value = nik.value.replace(/\D/g, '').slice(0, 16);
+            if (hitungNik) hitungNik.textContent = `${nik.value.length} / 16 Digit`;
+        };
+        nik.addEventListener('input', perbaruiNik);
+        perbaruiNik();
+    }
+
+    /* Kekuatan kata sandi --------------------------------------------------- */
+    pilihSemua('[data-kekuatan-sandi]').forEach((wadah) => {
+        const isian = pilih('input', wadah.parentElement) || pilih('input', wadah.closest('.bidang') || document);
+        if (!isian) return;
+        const label = pilih('[data-kekuatan-label]', wadah);
+        const nilaiKekuatan = (nilai) => {
+            let skor = 0;
+            if (nilai.length >= 8) skor += 1;
+            if (/[a-z]/.test(nilai) && /[A-Z]/.test(nilai)) skor += 1;
+            if (/\d/.test(nilai)) skor += 1;
+            if (/[^A-Za-z0-9]/.test(nilai)) skor += 1;
+            return nilai.length === 0 ? 0 : Math.max(1, skor);
+        };
+        const perbarui = () => {
+            const skor = nilaiKekuatan(isian.value);
+            wadah.dataset.kekuatan = String(skor);
+            if (label) label.textContent = ['Ketik kata sandi', 'Lemah', 'Cukup', 'Kuat', 'Sangat kuat'][skor];
+        };
+        isian.addEventListener('input', perbarui);
+        perbarui();
+    });
+
+    /* Tutup modal pendaftaran dengan Escape -------------------------------- */
+    const modalAkun = pilih('[data-modal-akun]');
+    if (modalAkun) {
+        const tutup = () => modalAkun.remove();
+        pilih('[data-tutup-modal]', modalAkun)?.addEventListener('click', tutup);
+        modalAkun.addEventListener('click', (peristiwa) => {
+            if (peristiwa.target === modalAkun) tutup();
+        });
+        document.addEventListener('keydown', (peristiwa) => {
+            if (peristiwa.key === 'Escape') tutup();
+        });
+        fokusTanpaGulir(pilih('a, button', modalAkun));
+    }
+
+    /* Filter cepat daftar permohonan (di sisi klien) ------------------------ */
+    const cariPermohonan = pilih('[data-cari-permohonan]');
+    if (cariPermohonan) {
+        const kartu = pilihSemua('[data-kartu-permohonan]');
+        const kosong = pilih('[data-kosong-cari]');
+        const jumlah = pilih('[data-jumlah-permohonan]');
+        cariPermohonan.addEventListener('input', () => {
+            const kata = cariPermohonan.value.trim().toLowerCase();
+            let tampil = 0;
+            kartu.forEach((item) => {
+                const cocok = kata === '' || (item.dataset.kartuPermohonan || '').includes(kata);
+                item.hidden = !cocok;
+                if (cocok) tampil += 1;
             });
-        }, { threshold: 0.08, rootMargin: '0px 0px -28px 0px' });
-        const elemenAnimasi = document.querySelectorAll('.permohonan-ringkas, .form-bagian, .panel-rincian, .panel-riwayat, .section-kepala, .akses-cepat-item, .kartu-layanan, .profil-ringkas, .alur-publik > li, .profil-langkah > li, .info-jam-copy, .jam-grid > div, .profil-hero-copy, .profil-hero-gambar, .kontak-desa');
-        elemenAnimasi.forEach((elemen, indeks) => {
-            elemen.classList.add('masuk-gerak');
-            elemen.style.setProperty('--jeda-animasi', `${(indeks % 5) * 70}ms`);
-            observer.observe(elemen);
+            if (jumlah) jumlah.textContent = `${tampil} pengajuan`;
+            if (kosong) kosong.hidden = tampil !== 0 || kata === '';
         });
     }
 
-    const pointerPresisi = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (pointerPresisi) {
-        document.querySelectorAll('.kartu-layanan, .akses-cepat-item').forEach((kartu) => {
-            kartu.addEventListener('pointermove', (event) => {
-                const batas = kartu.getBoundingClientRect();
-                kartu.style.setProperty('--pos-x', `${event.clientX - batas.left}px`);
-                kartu.style.setProperty('--pos-y', `${event.clientY - batas.top}px`);
-            });
-            kartu.addEventListener('pointerleave', () => {
-                kartu.style.removeProperty('--pos-x');
-                kartu.style.removeProperty('--pos-y');
-            });
-        });
-    }
+    /* Tautan jangkar dengan offset header ---------------------------------- */
+    document.addEventListener('click', (peristiwa) => {
+        const tautan = peristiwa.target.closest('a[href^="#"]');
+        if (!tautan) return;
+        const id = tautan.getAttribute('href');
+        if (!id || id === '#') return;
+        const tujuan = document.querySelector(id);
+        if (!tujuan) return;
+        peristiwa.preventDefault();
+        const tinggi = kepala?.offsetHeight || 0;
+        const posisi = tujuan.getBoundingClientRect().top + window.scrollY - tinggi - 16;
+        window.scrollTo({ top: posisi, behavior: gerakDikurangi.matches ? 'auto' : 'smooth' });
+        history.pushState(null, '', id);
+        tujuan.setAttribute('tabindex', '-1');
+        fokusTanpaGulir(tujuan);
+    });
 
-    const garisGulir = document.querySelector('[data-progres-gulir]');
-    const tombolAtas = document.querySelector('[data-kembali-atas]');
-    let permintaanFrame = 0;
-    const perbaruiGulir = () => {
-        if (permintaanFrame) return;
-        permintaanFrame = window.requestAnimationFrame(() => {
-            const jarakMaksimal = document.documentElement.scrollHeight - window.innerHeight;
-            const progres = jarakMaksimal > 0 ? window.scrollY / jarakMaksimal : 0;
-            if (garisGulir) garisGulir.style.transform = `scaleX(${Math.min(1, Math.max(0, progres))})`;
-
-            if (tombolAtas) tombolAtas.hidden = window.scrollY < 520;
-            permintaanFrame = 0;
-        });
+    /* Tutup laci saat layar membesar --------------------------------------- */
+    const tanganiLebar = (peristiwa) => {
+        if (peristiwa.matches && laci?.classList.contains('terbuka')) aturMenu(false);
     };
-    window.addEventListener('scroll', perbaruiGulir, { passive: true });
-    window.addEventListener('resize', perbaruiGulir, { passive: true });
-    perbaruiGulir();
-
-    document.querySelector('[data-kembali-atas]')?.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: preferensiGerak.matches ? 'auto' : 'smooth' });
-    });
-
-    var galatPertama = document.querySelector('.formulir-permohonan [aria-invalid="true"]');
-    if (galatPertama && document.activeElement === document.body) {
-        window.requestAnimationFrame(function () { galatPertama.focus({ preventScroll: true }); });
-    }
+    if (typeof layarLebar.addEventListener === 'function') layarLebar.addEventListener('change', tanganiLebar);
 })();

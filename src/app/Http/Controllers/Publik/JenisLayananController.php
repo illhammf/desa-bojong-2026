@@ -16,6 +16,16 @@ class JenisLayananController extends Controller
         $tampilan = TampilanSitus::saatIni();
         $cari = $request->query('q');
         $cari = is_string($cari) ? mb_substr(trim($cari), 0, 100) : '';
+        $kategori = $request->query('kategori');
+        $kategori = is_string($kategori) ? mb_substr(trim($kategori), 0, 100) : '';
+
+        $semuaKategori = JenisLayanan::aktif()
+            ->select('kategori')
+            ->orderBy('kategori')
+            ->get()
+            ->groupBy(fn ($item) => $item->kategori ?: 'Layanan Umum')
+            ->map(fn ($items) => $items->count());
+
         $layanan = JenisLayanan::aktif()->with(['persyaratan' => fn ($q) => $q->aktif()])
             ->when($cari !== '', function ($query) use ($cari) {
                 $query->where(function ($q) use ($cari) {
@@ -24,9 +34,10 @@ class JenisLayananController extends Controller
                         ->orWhere('deskripsi', 'like', "%{$cari}%");
                 });
             })
+            ->when($kategori !== '', fn ($query) => $query->where('kategori', $kategori))
             ->orderBy('kategori')->orderBy('id')->get()->groupBy(fn ($item) => $item->kategori ?: 'Layanan Umum');
 
-        return view('publik.layanan.daftar', compact('tampilan', 'layanan', 'cari'));
+        return view('publik.layanan.daftar', compact('tampilan', 'layanan', 'cari', 'kategori', 'semuaKategori'));
     }
 
     public function detail(string $slug): View

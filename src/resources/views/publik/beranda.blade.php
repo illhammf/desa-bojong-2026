@@ -1,84 +1,267 @@
-<x-publik.kerangka judul="Beranda" judul-halaman="Portal Layanan Administrasi Desa Bojong" deskripsi-halaman="Temukan layanan administrasi Desa Bojong, periksa persyaratannya, dan pantau permohonan Anda." halaman-aktif="beranda">
-    <section class="hero-desa" aria-labelledby="judul-hero-desa">
-        <div class="hero-desa-copy">
-            <p class="label-kecil"><span class="titik-online" aria-hidden="true"></span>Portal resmi {{ $tampilan->nama_instansi ?: 'Pemerintah Desa Bojong' }}</p>
-            <h2 id="judul-hero-desa">{{ $tampilan->judul_hero ?: 'Urus layanan desa, lebih mudah dari rumah.' }}</h2>
-            <p class="hero-desa-deskripsi">{{ $tampilan->deskripsi_hero ?: 'Cari tahu persyaratan, ajukan permohonan secara online, dan ikuti perkembangannya sampai surat siap diambil.' }}</p>
-            <div class="hero-desa-actions">
-                <a class="btn btn-emas" href="{{ route('layanan.daftar') }}">Jelajahi Layanan <span aria-hidden="true">→</span></a>
-                @php
-                    $tautanAjukan = auth()->check()
-                        ? (auth()->user()->hasRole('masyarakat') ? route('layanan.daftar') : route('beranda'))
-                        : route('login');
-                    $labelAjukan = auth()->check() && ! auth()->user()->hasRole('masyarakat') ? 'Buka Dashboard' : 'Ajukan Sekarang';
-                @endphp
-                <a class="btn btn-outline-ungu" href="{{ $tautanAjukan }}">{{ $labelAjukan }} <span aria-hidden="true">↗</span></a>
+@php
+    $namaInstansi = $tampilan->nama_instansi ?: 'Pemerintah Desa Bojong';
+    $alamat = trim(($tampilan->alamat_kantor ?: 'Balai Desa Bojong, Kecamatan Cikupa, Kabupaten Tangerang') . ' ' . ($tampilan->kode_pos ?: ''));
+    $tautanPeta = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($alamat);
+    $sematkanPeta = 'https://www.google.com/maps?q=' . rawurlencode($alamat) . '&output=embed';
+    $alurTersimpan = is_array($tampilan->langkah_alur) ? $tampilan->langkah_alur : [];
+    $langkah = [
+        ['judul' => 'Daftar atau Masuk', 'deskripsi' => 'Buat akun warga atau masuk untuk memulai pengajuan secara mandiri.', 'ikon' => 'pengguna'],
+        ['judul' => 'Pilih Layanan', 'deskripsi' => $alurTersimpan[0]['deskripsi'] ?? 'Temukan layanan yang sesuai dan periksa persyaratannya.', 'ikon' => 'layanan'],
+        ['judul' => 'Verifikasi Petugas', 'deskripsi' => $alurTersimpan[2]['deskripsi'] ?? 'Petugas memeriksa kelengkapan data dan dokumen permohonan Anda.', 'ikon' => 'perisai'],
+        ['judul' => 'Pantau dan Ambil', 'deskripsi' => $alurTersimpan[3]['deskripsi'] ?? 'Pantau status, lalu ambil surat fisik di Balai Desa saat siap.', 'ikon' => 'kotak'],
+    ];
+    $tautanAjukan = auth()->check()
+        ? (auth()->user()->hasRole('masyarakat') ? route('layanan.daftar') : route('beranda'))
+        : route('login');
+@endphp
+
+<x-publik.kerangka judul="Beranda" judul-halaman="Beranda" deskripsi-halaman="Temukan layanan administrasi Desa Bojong, periksa persyaratannya, dan pantau permohonan Anda." halaman-aktif="beranda">
+    <h1 class="sr-only">Portal Layanan Administrasi Desa Bojong</h1>
+
+    <section class="hero-beranda" aria-labelledby="judul-hero">
+        <div class="wadah hero-beranda-dalam">
+            <div class="hero-beranda-teks akan-muncul">
+                <p class="eyebrow">Portal resmi {{ $namaInstansi }}</p>
+                <h2 class="judul-hero" id="judul-hero">{{ $tampilan->judul_hero ?: 'Pelayanan administrasi desa, lebih dekat dan transparan.' }}</h2>
+                <p class="hero-beranda-deskripsi">{{ $tampilan->deskripsi_hero ?: 'Cari tahu persyaratan, ajukan permohonan secara online, dan ikuti perkembangannya sampai surat siap diambil di Balai Desa.' }}</p>
+
+                <form class="cari-utama" method="GET" action="{{ route('layanan.daftar') }}" role="search">
+                    <x-publik.ikon nama="cari" :ukuran="20" />
+                    <label class="sr-only" for="cari-layanan-beranda">Cari layanan administrasi</label>
+                    <input id="cari-layanan-beranda" type="search" name="q" maxlength="100" placeholder="Cari surat domisili, usaha, kelahiran…" autocomplete="off">
+                    <button class="tombol tombol-utama" type="submit">Cari layanan</button>
+                </form>
+
+                <div class="hero-beranda-aksi">
+                    <a class="tombol tombol-emas" href="{{ $tautanAjukan }}">Ajukan Sekarang <x-publik.ikon nama="panah-kanan" :ukuran="16" /></a>
+                    <a class="tombol tombol-garis" href="{{ route('layanan.daftar') }}">Jelajahi Layanan</a>
+                </div>
+
+                <dl class="hero-statistik" aria-label="Ringkasan layanan">
+                    <div><dt><span data-angka="{{ $jumlahLayanan }}">{{ $jumlahLayanan }}</span></dt><dd>layanan aktif</dd></div>
+                    <div><dt>{{ $kategoriLayanan->count() }}</dt><dd>kategori layanan</dd></div>
+                    <div><dt>100%</dt><dd>bebas biaya</dd></div>
+                </dl>
             </div>
-            <a class="aksi-teks" href="{{ route('profil') }}">Kenali portal desa <span aria-hidden="true">↗</span></a>
-            <form class="cari-hero" method="GET" action="{{ route('layanan.daftar') }}" role="search">
-                <label class="sr-only" for="cari-layanan-beranda">Cari layanan administrasi</label>
-                <span aria-hidden="true" class="ikon-cari">⌕</span>
-                <input id="cari-layanan-beranda" type="search" name="q" maxlength="100" placeholder="Contoh: surat domisili atau usaha" autocomplete="off">
-                <button type="submit">Cari Layanan</button>
-            </form>
-            <div class="hero-fakta"><span><strong>{{ $jumlahLayanan }}</strong> layanan aktif</span><i aria-hidden="true"></i><span>Ajukan kapan saja</span><i aria-hidden="true"></i><span>Pantau status online</span></div>
-        </div>
-        <div class="hero-desa-visual">
-            @if ($tampilan->fotoUrl())
-                <img class="foto-balai" src="{{ $tampilan->fotoUrl() }}" alt="Balai {{ $tampilan->nama_instansi ?: 'Desa Bojong' }}">
-                <div class="foto-caption"><span class="foto-caption-mark" aria-hidden="true">⌂</span><div><strong>{{ $tampilan->nama_instansi ?: 'Pemerintah Desa Bojong' }}</strong><small>Informasi dan layanan warga</small></div></div>
-            @else
-                <div class="ilustrasi-balai-baru" role="img" aria-label="Ilustrasi gedung pelayanan desa"><span class="matahari" aria-hidden="true"></span><span class="garis-kota garis-kota-satu" aria-hidden="true"></span><span class="garis-kota garis-kota-dua" aria-hidden="true"></span><div class="gedung-desa"><div class="atap-desa"></div><div class="gedung-muka"><span class="bendera-desa" aria-hidden="true"></span><div class="jendela-desa"></div><div class="pintu-desa"></div><div class="jendela-desa"></div></div><div class="plang-desa">{{ $tampilan->nama_instansi ?: 'PEMERINTAH DESA' }}</div></div><div class="tanaman tanaman-kiri" aria-hidden="true">✳</div><div class="tanaman tanaman-kanan" aria-hidden="true">✳</div></div>
-                <div class="foto-caption"><span class="foto-caption-mark" aria-hidden="true">⌂</span><div><strong>{{ $tampilan->nama_instansi ?: 'Pemerintah Desa Bojong' }}</strong><small>Ruang layanan untuk masyarakat</small></div></div>
-            @endif
-            <div class="visual-catatan"><span class="visual-catatan-ikon" aria-hidden="true">✓</span><div><strong>Jelas sebelum mengajukan</strong><small>Persyaratan dapat dilihat lebih dulu</small></div></div>
+
+            <div class="hero-beranda-visual akan-muncul">
+                <div class="bingkai-hero">
+                    @if ($tampilan->fotoUrl())
+                        <img src="{{ $tampilan->fotoUrl() }}" alt="Kantor pelayanan {{ $namaInstansi }}">
+                    @else
+                        <x-publik.ilustrasi-balai />
+                    @endif
+                    <div class="kartu-maklumat">
+                        <span class="kartu-maklumat-ikon"><x-publik.ikon nama="cek-lingkaran" :ukuran="18" /></span>
+                        <div><strong>Layanan bebas biaya</strong><p>Tanpa pungutan untuk seluruh surat administrasi.</p></div>
+                    </div>
+                    <div class="kartu-jam">
+                        <span class="kartu-jam-ikon"><x-publik.ikon nama="jam" :ukuran="18" /></span>
+                        <div><strong>{{ $tampilan->ringkasJam() ?: 'Jam layanan kantor' }}</strong><small>Datang untuk pengambilan surat fisik</small></div>
+                    </div>
+                </div>
+                <p class="hero-cap"><x-publik.ikon nama="lokasi" :ukuran="14" /> {{ $tampilan->alamat_kantor ?: 'Balai Desa Bojong, Kecamatan Cikupa' }}</p>
+            </div>
         </div>
     </section>
 
     @if ($tampilan->pengumuman)
-        <aside class="pengumuman-baru" aria-label="Pengumuman pelayanan"><span class="pengumuman-pita">Info layanan</span><p>{{ $tampilan->pengumuman }}</p><a href="{{ route('layanan.daftar') }}" aria-label="Lihat layanan">→</a></aside>
+        <aside class="pita-pengumuman" aria-label="Pengumuman pelayanan">
+            <div class="wadah pita-pengumuman-dalam">
+                <span class="pita-label"><x-publik.ikon nama="informasi" :ukuran="13" /> Info layanan</span>
+                <p>{{ $tampilan->pengumuman }}</p>
+                <a href="{{ route('profil') }}#maklumat">Ketentuan layanan <x-publik.ikon nama="panah-kanan" :ukuran="14" /></a>
+            </div>
+        </aside>
     @endif
 
-    <section class="akses-cepat" aria-labelledby="judul-akses-cepat">
-        <div class="section-kepala section-kepala-ringkas"><div><p class="label-kecil">Mulai dari kebutuhan Anda</p><h2 id="judul-akses-cepat">Akses cepat layanan</h2></div><a href="{{ route('layanan.daftar') }}">Semua layanan <span aria-hidden="true">→</span></a></div>
-        <div class="akses-cepat-grid">
-            @forelse ($kategoriLayanan as $kategori => $jumlah)
-                @php $ikonKategori = match (true) { str_contains(mb_strtolower($kategori), 'penduduk') || str_contains(mb_strtolower($kategori), 'domisili') => '⌂', str_contains(mb_strtolower($kategori), 'keluarga') => '♡', str_contains(mb_strtolower($kategori), 'usaha') => '▣', default => '▤' }; @endphp
-                <a class="akses-cepat-item" href="{{ route('layanan.daftar', ['q' => $kategori]) }}"><span class="akses-cepat-ikon" aria-hidden="true">{{ $ikonKategori }}</span><span class="akses-cepat-nama">{{ $kategori }}</span><span class="akses-cepat-jumlah">{{ $jumlah }} layanan <i aria-hidden="true">↗</i></span></a>
-            @empty
-                <a class="akses-cepat-item" href="{{ route('layanan.daftar') }}"><span class="akses-cepat-ikon" aria-hidden="true">▤</span><span class="akses-cepat-nama">Lihat layanan</span><span class="akses-cepat-jumlah">Buka katalog <i aria-hidden="true">↗</i></span></a>
-            @endforelse
+    <section class="bagian bagian-kategori" aria-labelledby="judul-kategori">
+        <div class="wadah">
+            <div class="kepala-bagian">
+                <div class="judul-bagian akan-muncul">
+                    <p class="eyebrow">Mulai dari kebutuhan Anda</p>
+                    <h2 id="judul-kategori">Akses cepat layanan</h2>
+                    <p>Pilih kelompok layanan untuk melihat persyaratan dan alur pengajuan yang sesuai.</p>
+                </div>
+                <a class="tautan-panah" href="{{ route('layanan.daftar') }}">Semua layanan <x-publik.ikon nama="panah-kanan" :ukuran="15" /></a>
+            </div>
+
+            <div class="grid-kategori">
+                @forelse ($kategoriLayanan as $kategori => $jumlah)
+                    @php
+                        $kunci = mb_strtolower($kategori);
+                        $ikon = match (true) {
+                            str_contains($kunci, 'penduduk'), str_contains($kunci, 'domisili') => 'penduduk',
+                            str_contains($kunci, 'usaha'), str_contains($kunci, 'ekonomi') => 'usaha',
+                            str_contains($kunci, 'keluarga'), str_contains($kunci, 'catatan') => 'keluarga',
+                            default => 'dokumen',
+                        };
+                    @endphp
+                    <a class="kartu-kategori akan-muncul" href="{{ route('layanan.daftar', ['kategori' => $kategori]) }}">
+                        <span class="kartu-kategori-ikon"><x-publik.ikon :nama="$ikon" :ukuran="21" /></span>
+                        <span class="kartu-kategori-teks"><strong>{{ $kategori }}</strong><small>{{ $jumlah }} layanan tersedia</small></span>
+                        <x-publik.ikon nama="panah-kanan" :ukuran="17" />
+                    </a>
+                @empty
+                    <a class="kartu-kategori" href="{{ route('layanan.daftar') }}">
+                        <span class="kartu-kategori-ikon"><x-publik.ikon nama="dokumen" :ukuran="21" /></span>
+                        <span class="kartu-kategori-teks"><strong>Layanan administrasi</strong><small>Buka katalog layanan</small></span>
+                        <x-publik.ikon nama="panah-kanan" :ukuran="17" />
+                    </a>
+                @endforelse
+            </div>
         </div>
     </section>
 
-    <section class="bagian-publik layanan-unggulan" aria-labelledby="layanan-tersedia">
-        <div class="section-kepala"><div><p class="label-kecil">Pelayanan administrasi</p><h2 id="layanan-tersedia">Pilihan layanan untuk warga</h2><p>Pilih layanan untuk melihat informasi dan persyaratan lengkap sebelum mengajukan.</p></div><a class="tautan-desktop" href="{{ route('layanan.daftar') }}">Lihat katalog layanan <span aria-hidden="true">→</span></a></div>
-        <div class="grid-layanan">@forelse ($layananUnggulan as $item)<x-publik.kartu-layanan :layanan="$item" />@empty<div class="kotak info">Daftar layanan sedang disiapkan.</div>@endforelse</div>
-        <a class="btn btn-sekunder semua-layanan-mobile" href="{{ route('layanan.daftar') }}">Lihat Semua Layanan →</a>
+    <section class="bagian-informasi" aria-labelledby="judul-informasi">
+        <div class="wadah">
+            <div class="panel-informasi akan-muncul">
+                <span class="panel-informasi-ikon"><x-publik.ikon nama="informasi" :ukuran="22" /></span>
+                <div>
+                    <p class="eyebrow">Informasi penting</p>
+                    <h2 id="judul-informasi">{{ $tampilan->judul_informasi ?: 'Tata cara pelayanan administrasi' }}</h2>
+                    <p>{{ $tampilan->isi_informasi ?: 'Seluruh permohonan diajukan secara online dan diverifikasi oleh petugas. Surat resmi diambil langsung di Balai Desa dengan tanda tangan basah dan stempel desa.' }}</p>
+                    <div class="panel-informasi-meta">
+                        <span><x-publik.ikon nama="cek" :ukuran="14" /> Verifikasi petugas</span>
+                        <span><x-publik.ikon nama="dokumen" :ukuran="14" /> Surat fisik, bukan unduhan</span>
+                        <span><x-publik.ikon nama="perisai" :ukuran="14" /> Data warga dilindungi</span>
+                    </div>
+                </div>
+                <a class="tombol tombol-garis" href="{{ route('profil') }}#maklumat">Baca ketentuan</a>
+            </div>
+        </div>
     </section>
 
-    <section class="profil-ringkas" aria-labelledby="judul-profil-ringkas">
-        <div class="profil-ringkas-garis" aria-hidden="true"></div>
-        <div class="profil-ringkas-isi"><p class="label-kecil">Tentang portal</p><h2 id="judul-profil-ringkas">Pelayanan lebih dekat, informasi lebih terbuka.</h2><p>{{ $tampilan->isi_informasi ?: 'Gunakan portal ini untuk mencari layanan, melihat persyaratan, mengajukan permohonan, dan memantau prosesnya. Surat resmi yang selesai diproses diambil langsung di Balai Desa.' }}</p><a class="tautan-bergaris" href="{{ route('profil') }}">Lihat profil layanan desa <span aria-hidden="true">→</span></a></div>
-        <div class="profil-ringkas-fakta"><div><span class="fakta-angka">{{ $jumlahLayanan }}</span><span>layanan aktif di katalog</span></div><div><span class="fakta-angka">{{ count($tampilan->jam()) }}</span><span>jadwal layanan tercantum</span></div><a href="{{ route('status') }}"><span class="fakta-link-ikon" aria-hidden="true">◷</span><span><strong>Sudah mengajukan?</strong><small>Lihat status permohonan</small></span><i aria-hidden="true">→</i></a></div>
+    <section class="bagian" id="alur-layanan" aria-labelledby="judul-alur">
+        <div class="wadah">
+            <div class="judul-bagian akan-muncul">
+                <p class="eyebrow">Mudah dan transparan</p>
+                <h2 id="judul-alur">Cara Mengajukan Permohonan</h2>
+                <p>Empat langkah yang sama untuk seluruh layanan, dari akun warga sampai pengambilan surat di balai desa.</p>
+            </div>
+            <ol class="alur-layanan">
+                @foreach ($langkah as $indeks => $item)
+                    <li class="langkah-layanan akan-muncul">
+                        <span class="langkah-nomor">LANGKAH {{ str_pad((string) ($indeks + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                        <span class="langkah-ikon"><x-publik.ikon :nama="$item['ikon']" :ukuran="20" /></span>
+                        <h3>{{ $item['judul'] }}</h3>
+                        <p>{{ $item['deskripsi'] }}</p>
+                    </li>
+                @endforeach
+            </ol>
+            <p class="alur-catatan"><x-publik.ikon nama="peringatan" :ukuran="15" /> Pastikan data dan dokumen sesuai sebelum mengirim. Perbaikan dapat dilakukan bila petugas memintanya.</p>
+        </div>
     </section>
 
-    <section class="bagian-publik bagian-alur" aria-labelledby="cara-ajukan">
-        <div class="section-kepala"><div><p class="label-kecil">Mudah dan transparan</p><h2 id="cara-ajukan">Cara Mengajukan Permohonan</h2><p>Ikuti tiga langkah sederhana untuk memulai layanan.</p></div></div>
-        @php
-            $alurTeratur = $tampilan->langkah_alur ?: [];
-            $gabungDeskripsi = static fn (array $langkah) => collect($langkah)->pluck('deskripsi')->filter()->implode(' ');
-            $langkahAlur = [
-                ['judul' => 'Daftar atau Masuk', 'deskripsi' => 'Buat akun warga atau masuk ke akun Anda untuk memulai pengajuan.'],
-                ['judul' => 'Pilih Layanan & Isi Formulir', 'deskripsi' => $gabungDeskripsi(array_slice($alurTeratur, 0, 2)) ?: 'Pilih layanan yang sesuai, lengkapi formulir, dan siapkan dokumen persyaratan.'],
-                ['judul' => 'Pantau dan Ambil', 'deskripsi' => $gabungDeskripsi(array_slice($alurTeratur, 2)) ?: 'Pantau status permohonan, lalu ambil surat fisik di Balai Desa saat siap.'],
-            ];
-        @endphp
-        <ol class="alur-publik">@foreach ($langkahAlur as $indeks => $langkah)<li><span class="alur-publik-angka">{{ str_pad((string) ($indeks + 1), 2, '0', STR_PAD_LEFT) }}</span><div><h3>{{ $langkah['judul'] ?? 'Langkah layanan' }}</h3><p>{{ $langkah['deskripsi'] ?? '' }}</p></div>@if (! $loop->last)<span class="alur-publik-panah" aria-hidden="true">→</span>@endif</li>@endforeach</ol>
+    <section class="bagian bagian-layanan" aria-labelledby="judul-layanan">
+        <div class="wadah">
+            <div class="kepala-bagian">
+                <div class="judul-bagian akan-muncul">
+                    <p class="eyebrow">Pelayanan administrasi</p>
+                    <h2 id="judul-layanan">Layanan yang sering dibutuhkan</h2>
+                    <p>Lihat persyaratan lebih dulu, lalu ajukan saat data Anda sudah siap.</p>
+                </div>
+                <a class="tautan-panah" href="{{ route('layanan.daftar') }}">Lihat katalog <x-publik.ikon nama="panah-kanan" :ukuran="15" /></a>
+            </div>
+
+            <div class="grid-layanan">
+                @forelse ($layananUnggulan as $item)
+                    <x-publik.kartu-layanan :layanan="$item" />
+                @empty
+                    <div class="kotak-info">Daftar layanan sedang disiapkan oleh petugas desa.</div>
+                @endforelse
+            </div>
+
+            <div class="tengah">
+                <a class="tombol tombol-garis" href="{{ route('layanan.daftar') }}">Lihat Semua Layanan <x-publik.ikon nama="panah-kanan" :ukuran="16" /></a>
+            </div>
+        </div>
     </section>
 
-    <section class="info-jam" aria-labelledby="info-jam-judul">
-        <div class="info-jam-copy"><span class="jam-ornamen" aria-hidden="true">◷</span><p class="label-kecil">Kunjungan langsung</p><h2 id="info-jam-judul">Jam Layanan Balai Desa</h2><p>Pengajuan bisa dimulai secara online. Untuk pengambilan surat atau bantuan langsung, silakan datang pada jam layanan.</p><a class="tautan-bergaris" href="{{ route('profil') }}#kontak-desa">Lihat alamat dan kontak <span aria-hidden="true">→</span></a></div>
-        <div class="jam-grid">@forelse ($tampilan->jam() as [$hari, $waktu])<div><strong>{{ $hari }}</strong><span>{{ $waktu ?: 'Informasi belum tersedia' }}</span></div>@empty<div><strong>Jam layanan</strong><span>Silakan hubungi kantor desa.</span></div>@endforelse</div>
+    <section class="bagian" aria-labelledby="judul-kunjungan">
+        <div class="wadah">
+            <div class="judul-bagian akan-muncul">
+                <p class="eyebrow">Kunjungan dan bantuan</p>
+                <h2 id="judul-kunjungan">Balai desa tetap dekat dengan warga</h2>
+                <p>Pengajuan dapat dimulai dari rumah. Untuk pengambilan surat atau pendampingan, datang pada jam layanan.</p>
+            </div>
+
+            <div class="grid-peta-bantuan">
+                <div class="panel-peta akan-muncul">
+                    <div class="panel-peta-kepala">
+                        <p class="eyebrow">Lokasi kantor</p>
+                        <h2>{{ $namaInstansi }}</h2>
+                        <p>{{ $tampilan->alamat_kantor ?: 'Balai Desa Bojong, Kecamatan Cikupa, Kabupaten Tangerang.' }}@if ($tampilan->kode_pos) Kode pos {{ $tampilan->kode_pos }}.@endif</p>
+                    </div>
+                    <div class="peta-bingkai">
+                        <iframe src="{{ $sematkanPeta }}" title="Peta lokasi {{ $namaInstansi }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                    <div class="panel-peta-kaki">
+                        <span><x-publik.ikon nama="jam" :ukuran="14" /> {{ $tampilan->ringkasJam() ?: 'Jam layanan belum diisi' }}</span>
+                        <a href="{{ $tautanPeta }}" target="_blank" rel="noopener">Buka di Google Maps <x-publik.ikon nama="eksternal" :ukuran="14" /></a>
+                    </div>
+                </div>
+
+                <aside class="panel-bantuan akan-muncul" id="bantuan">
+                    <p class="eyebrow">Pusat bantuan</p>
+                    <h2>Butuh pendampingan?</h2>
+                    <p>Petugas loket dapat membantu pendaftaran akun, pengecekan dokumen, dan pengambilan surat.</p>
+
+                    <div class="daftar-kontak">
+                        @if ($tampilan->telepon)
+                            <a class="kontak-item" href="tel:{{ preg_replace('/[^0-9+]/', '', $tampilan->telepon) }}">
+                                <x-publik.ikon nama="telepon" :ukuran="18" />
+                                <span><small>Telepon kantor</small><strong>{{ $tampilan->telepon }}</strong></span>
+                            </a>
+                        @endif
+                        @if ($tampilan->whatsapp)
+                            @php $nomorWa = preg_replace('/\D/', '', $tampilan->whatsapp); $nomorWa = str_starts_with($nomorWa, '0') ? '62' . substr($nomorWa, 1) : $nomorWa; @endphp
+                            <a class="kontak-item" href="https://wa.me/{{ $nomorWa }}" target="_blank" rel="noopener">
+                                <x-publik.ikon nama="whatsapp" :ukuran="18" />
+                                <span><small>WhatsApp layanan</small><strong>{{ $tampilan->whatsapp }}</strong></span>
+                            </a>
+                        @endif
+                        @if ($tampilan->email)
+                            <a class="kontak-item" href="mailto:{{ $tampilan->email }}">
+                                <x-publik.ikon nama="surat" :ukuran="18" />
+                                <span><small>Email resmi</small><strong>{{ $tampilan->email }}</strong></span>
+                            </a>
+                        @endif
+                        <a class="kontak-item" href="{{ $tautanPeta }}" target="_blank" rel="noopener">
+                            <x-publik.ikon nama="peta" :ukuran="18" />
+                            <span><small>Alamat kantor</small><strong>{{ $tampilan->alamat_kantor ?: 'Balai Desa Bojong' }}</strong></span>
+                        </a>
+                    </div>
+
+                    <h3 class="judul-jam-bantuan">Jam Layanan Balai Desa</h3>
+                    <div class="jam-layanan">
+                        @forelse ($tampilan->jam() as [$hari, $waktu])
+                            <div><dt>{{ $hari }}</dt><dd>{{ $waktu ?: 'Tutup' }}</dd></div>
+                        @empty
+                            <div><dt>Jam layanan</dt><dd>Hubungi kantor desa</dd></div>
+                        @endforelse
+                    </div>
+
+                    <a class="tombol tombol-emas" href="{{ route('profil') }}#bantuan">Lihat pusat bantuan <x-publik.ikon nama="panah-kanan" :ukuran="16" /></a>
+                    <p class="catatan-kecil">Surat resmi diambil langsung di Balai Desa dengan tanda tangan basah dan stempel desa.</p>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <section class="bagian-ajakan">
+        <div class="wadah">
+            <div class="panel-ajakan akan-muncul">
+                <div>
+                    <p class="eyebrow">Sudah siap mengajukan?</p>
+                    <h2>Mulai dari layanan yang Anda butuhkan.</h2>
+                    <p>Persyaratan tersedia sebelum formulir dibuka, sehingga pengajuan lebih tertib dan terarah.</p>
+                </div>
+                <div class="panel-ajakan-aksi">
+                    <a class="tombol tombol-utama" href="{{ route('layanan.daftar') }}">Buka Katalog Layanan <x-publik.ikon nama="panah-kanan" :ukuran="16" /></a>
+                    <a class="tombol tombol-garis" href="{{ route('profil') }}">Profil desa</a>
+                </div>
+            </div>
+        </div>
     </section>
 </x-publik.kerangka>

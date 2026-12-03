@@ -2,14 +2,19 @@
 
 namespace App\View\Components\Publik;
 
+use App\Models\JenisLayanan;
 use App\Support\TampilanSitus;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
+use Throwable;
 
-/** Kerangka halaman publik: bilah atas, header, footer. Dipakai sebagai <x-publik.kerangka judul="...">. */
+/** Kerangka halaman publik: bilah atas, header, navigasi, footer. Dipakai sebagai <x-publik.kerangka judul="...">. */
 class Kerangka extends Component
 {
     public TampilanSitus $situs;
+
+    /** @var list<string> */
+    public array $kategori = [];
 
     public function __construct(
         public string $judul = '',
@@ -19,6 +24,31 @@ class Kerangka extends Component
     ) {
         $this->judulHalaman ??= $judul;
         $this->situs = TampilanSitus::saatIni();
+
+        try {
+            $this->kategori = JenisLayanan::aktif()
+                ->whereNotNull('kategori')
+                ->where('kategori', '!=', '')
+                ->select('kategori')
+                ->distinct()
+                ->orderBy('kategori')
+                ->pluck('kategori')
+                ->all();
+        } catch (Throwable) {
+            $this->kategori = [];
+        }
+    }
+
+    public function ikonKategori(string $kategori): string
+    {
+        $kategori = mb_strtolower($kategori);
+
+        return match (true) {
+            str_contains($kategori, 'penduduk'), str_contains($kategori, 'domisili') => 'penduduk',
+            str_contains($kategori, 'usaha'), str_contains($kategori, 'ekonomi') => 'usaha',
+            str_contains($kategori, 'keluarga'), str_contains($kategori, 'catatan') => 'keluarga',
+            default => 'dokumen',
+        };
     }
 
     public function render(): View
