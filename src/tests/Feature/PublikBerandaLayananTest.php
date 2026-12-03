@@ -25,6 +25,8 @@ it('tamu melihat tombol Masuk di navigasi utama', function () { $this->get('/')-
 it('warga melihat Dashboard dan Keluar tanpa tombol Masuk', function () { $this->actingAs(Skenario::user('warga'))->get('/')->assertSee('Dashboard')->assertSee('Keluar')->assertDontSee('class="tombol-primer-kecil">Masuk'); });
 it('logo header mengarah ke beranda', function () { $this->get('/')->assertSee('href="'.route('beranda.publik').'"', false); });
 it('beranda menyediakan tombol hamburger yang dapat diakses', function () { $this->get('/')->assertSee('tombol-hamburger', false)->assertSee('aria-expanded="false"', false); });
+it('kerangka publik menyediakan indikator progres dan tombol kembali ke atas', function () { $this->get('/')->assertSee('data-progres-gulir', false)->assertSee('data-kembali-atas', false)->assertSee('Kembali ke bagian atas'); });
+it('kerangka publik menyediakan tombol pergantian tema pada menu desktop dan seluler', function () { $this->get('/')->assertSee('data-tema-toggle', false)->assertSee('Aktifkan mode gelap'); });
 it('beranda memiliki judul halaman tersembunyi untuk aksesibilitas', function () { $this->get('/')->assertSee('class="sr-only"', false)->assertSee('Portal Layanan Administrasi Desa Bojong'); });
 
 it('daftar layanan dapat dibuka tanpa login', function () { $this->get('/layanan')->assertOk(); });

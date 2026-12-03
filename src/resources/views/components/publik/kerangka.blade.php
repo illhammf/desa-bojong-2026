@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="{{ asset('css/publik.css') }}?v={{ file_exists(public_path('css/publik.css')) ? filemtime(public_path('css/publik.css')) : 1 }}">
 </head>
 <body>
+    <div class="progres-halaman" aria-hidden="true"><span data-progres-gulir></span></div>
     <div class="super-header">
         <span>{{ $situs->tagline ?: 'Portal Resmi Pelayanan Masyarakat Desa Bojong' }}</span>
         <span class="super-header-lokasi">{{ $situs->nama_instansi }}</span>
@@ -69,6 +70,7 @@
         </div>
         <div class="footer-bawah"><div class="kontainer">&copy; {{ date('Y') }} {{ $situs->teks_footer }}</div></div>
     </footer>
+    <button type="button" class="tombol-kembali-atas" data-kembali-atas aria-label="Kembali ke bagian atas" title="Kembali ke atas" hidden><span aria-hidden="true">↑</span></button>
     <script src="{{ asset('js/publik.js') }}?v={{ file_exists(public_path('js/publik.js')) ? filemtime(public_path('js/publik.js')) : 1 }}" defer></script>
 </body>
 </html>

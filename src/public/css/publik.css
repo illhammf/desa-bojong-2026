@@ -763,25 +763,68 @@ html[data-tema="gelap"] .profil-cta-akhir { background: #251a2d; }
     .tombol-tema, .akses-cepat-item, .tautan-bergaris span { transition: none; }
 }
 
-/* Gerak masuk kecil untuk membantu orientasi saat menggulir; konten tetap utuh tanpa JS. */
-html.animasi-gulir-aktif .akses-cepat-item,
-html.animasi-gulir-aktif .kartu-layanan,
-html.animasi-gulir-aktif .alur-publik > li,
-html.animasi-gulir-aktif .profil-langkah > li,
-html.animasi-gulir-aktif .jam-grid > div {
-    opacity: 0;
-    transform: translateY(12px);
-    transition: opacity .42s ease var(--jeda-masuk, 0ms), transform .42s cubic-bezier(.2,.75,.25,1) var(--jeda-masuk, 0ms);
+/* Gerak dan umpan balik interaksi untuk portal publik. */
+.progres-halaman { position: fixed; z-index: 120; inset: 0 0 auto; height: 3px; pointer-events: none; }
+.progres-halaman span { display: block; width: 100%; height: 100%; transform: scaleX(0); transform-origin: left center; background: linear-gradient(90deg,#6c48a4,#d6a83e 72%,#f0cf77); box-shadow: 0 0 10px rgba(108,72,164,.34); will-change: transform; }
+.tombol-kembali-atas { position: fixed; z-index: 105; right: max(1rem,env(safe-area-inset-right)); bottom: max(1rem,env(safe-area-inset-bottom)); display: grid; width: 46px; height: 46px; place-items: center; border: 1px solid rgba(255,255,255,.55); border-radius: 50%; color: #fff; background: #4e326f; box-shadow: 0 8px 25px rgba(37,24,54,.24); font: inherit; font-size: 1.35rem; cursor: pointer; animation: tombol-atas-muncul .24s ease-out both; }
+.tombol-kembali-atas:hover { background: #38234f; transform: translateY(-3px); }
+.tombol-kembali-atas:focus-visible, .tombol-tema:focus-visible, .hero-desa a:focus-visible, .cari-hero :focus-visible { outline: 3px solid #d7ae50; outline-offset: 3px; }
+.tombol-kembali-atas[hidden] { display: none; }
+
+.hero-desa-copy { animation: hero-teks-masuk .7s cubic-bezier(.2,.75,.25,1) both; }
+.hero-desa-visual { animation: hero-visual-masuk .82s .12s cubic-bezier(.2,.75,.25,1) both; }
+.hero-desa::before { animation: lingkaran-hero-bernapas 9s ease-in-out infinite alternate; }
+.titik-online { animation: indikator-berdenyut 2.4s ease-in-out infinite; }
+.matahari { animation: matahari-bercahaya 5.5s ease-in-out infinite alternate; }
+.tombol-tema:active, .btn:active, .tombol-kembali-atas:active { transform: scale(.97); }
+.btn-emas { position: relative; isolation: isolate; overflow: hidden; }
+.btn-emas::after { position: absolute; inset: -40% auto -40% -45%; width: 30%; transform: skewX(-20deg); background: linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent); content: ''; pointer-events: none; }
+.btn-emas:hover::after { animation: kilau-tombol-melintas .72s ease-out; }
+.hero-desa-actions .btn { transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease; }
+.hero-desa-actions .btn:hover { transform: translateY(-2px); box-shadow: 0 9px 22px rgba(55,39,75,.18); }
+.cari-hero:focus-within, .cari-katalog:focus-within { border-color: #8b6ab0; box-shadow: 0 0 0 4px rgba(117,84,155,.12); transition: border-color .2s ease, box-shadow .2s ease; }
+.nav-mobile.terbuka { transform-origin: top center; animation: menu-seluler-membuka .24s ease-out both; }
+.nav-mobile.terbuka > a, .nav-mobile.terbuka > button, .nav-mobile.terbuka > form { animation: item-menu-masuk .3s ease-out both; }
+.nav-mobile.terbuka > :nth-child(2) { animation-delay: 25ms; }.nav-mobile.terbuka > :nth-child(3) { animation-delay: 50ms; }.nav-mobile.terbuka > :nth-child(4) { animation-delay: 75ms; }
+
+.kartu-layanan, .akses-cepat-item { position: relative; isolation: isolate; transition: transform .22s cubic-bezier(.2,.75,.25,1), box-shadow .22s ease, border-color .22s ease, background-color .22s ease; }
+.kartu-layanan::before, .akses-cepat-item::before { position: absolute; z-index: 0; inset: 0; border-radius: inherit; background: radial-gradient(220px circle at var(--pos-x,50%) var(--pos-y,50%),rgba(127,91,171,.10),transparent 72%); content: ''; opacity: 0; transition: opacity .2s ease; pointer-events: none; }
+.kartu-layanan > *, .akses-cepat-item > * { position: relative; z-index: 1; }
+.kartu-layanan:hover, .kartu-layanan:focus-within { transform: translateY(-5px); box-shadow: 0 15px 34px rgba(43,30,61,.12); }
+.kartu-layanan:hover::before, .kartu-layanan:focus-within::before, .akses-cepat-item:hover::before { opacity: 1; }
+.kartu-layanan .ikon-layanan { transition: transform .24s ease, background-color .24s ease; }
+.kartu-layanan:hover .ikon-layanan, .kartu-layanan:focus-within .ikon-layanan { transform: translateY(-2px) rotate(-5deg); }
+.akses-cepat-item:hover { transform: translateY(-2px); }
+.akses-cepat-item:hover .akses-cepat-jumlah i { display: inline-block; animation: panah-bergerak-kanan .35s ease-out both; }
+.section-kepala > a span, .tautan-bergaris span { display: inline-block; transition: transform .18s ease; }
+.section-kepala > a:hover span, .tautan-bergaris:hover span { transform: translateX(4px); }
+.foto-caption, .visual-catatan { animation: catatan-mengambang 5s ease-in-out infinite; }
+.visual-catatan { animation-delay: -2.5s; }
+
+.js-gerak .masuk-gerak { opacity: 0; transform: translateY(16px); }
+.js-gerak .masuk-gerak.terlihat { animation: konten-masuk-berurutan .54s cubic-bezier(.2,.75,.25,1) var(--jeda-animasi,0ms) both; }
+
+@keyframes hero-teks-masuk { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes hero-visual-masuk { from { opacity: 0; transform: translateX(22px) scale(.985); } to { opacity: 1; transform: translateX(0) scale(1); } }
+@keyframes lingkaran-hero-bernapas { from { transform: translate3d(-8px,5px,0) scale(.96); opacity: .65; } to { transform: translate3d(12px,-4px,0) scale(1.04); opacity: 1; } }
+@keyframes indikator-berdenyut { 0%,100% { box-shadow: 0 0 0 3px rgba(50,129,94,.10); } 50% { box-shadow: 0 0 0 7px rgba(50,129,94,.02); } }
+@keyframes matahari-bercahaya { from { box-shadow: 0 0 0 10px rgba(239,210,138,.10); } to { box-shadow: 0 0 0 20px rgba(239,210,138,.025); } }
+@keyframes kilau-tombol-melintas { from { left: -45%; } to { left: 125%; } }
+@keyframes menu-seluler-membuka { from { opacity: 0; transform: translateY(-8px) scaleY(.97); } to { opacity: 1; transform: translateY(0) scaleY(1); } }
+@keyframes item-menu-masuk { from { opacity: 0; transform: translateX(-7px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes panah-bergerak-kanan { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+@keyframes catatan-mengambang { 0%,100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes tombol-atas-muncul { from { opacity: 0; scale: .78; } to { opacity: 1; scale: 1; } }
+@keyframes konten-masuk-berurutan { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (min-width: 48rem) {
+    .tombol-kembali-atas { right: max(1.5rem,env(safe-area-inset-right)); bottom: max(1.5rem,env(safe-area-inset-bottom)); }
+    .hero-desa-visual:hover .ilustrasi-balai-baru { transform: translateY(-3px); box-shadow: 0 18px 38px rgba(34,25,54,.2); }
+    .ilustrasi-balai-baru { transition: transform .35s ease, box-shadow .35s ease; }
 }
-html.animasi-gulir-aktif .akses-cepat-item.terlihat,
-html.animasi-gulir-aktif .kartu-layanan.terlihat,
-html.animasi-gulir-aktif .alur-publik > li.terlihat,
-html.animasi-gulir-aktif .profil-langkah > li.terlihat,
-html.animasi-gulir-aktif .jam-grid > div.terlihat { opacity: 1; transform: translateY(0); }
 @media (prefers-reduced-motion: reduce) {
-    html.animasi-gulir-aktif .akses-cepat-item,
-    html.animasi-gulir-aktif .kartu-layanan,
-    html.animasi-gulir-aktif .alur-publik > li,
-    html.animasi-gulir-aktif .profil-langkah > li,
-    html.animasi-gulir-aktif .jam-grid > div { opacity: 1; transform: none; transition: none; }
+    .hero-desa-copy, .hero-desa-visual, .hero-desa::before, .titik-online, .matahari, .btn-emas:hover::after, .nav-mobile.terbuka, .nav-mobile.terbuka > a, .nav-mobile.terbuka > button, .nav-mobile.terbuka > form, .foto-caption, .visual-catatan, .tombol-kembali-atas { animation: none; }
+    .js-gerak .masuk-gerak, .js-gerak .masuk-gerak.terlihat { animation: none; opacity: 1; transform: none; }
+    .kartu-layanan, .akses-cepat-item, .kartu-layanan:hover, .kartu-layanan:focus-within, .akses-cepat-item:hover, .tombol-tema, .btn, .tombol-kembali-atas { transition: none; transform: none; }
+    .kartu-layanan::before, .akses-cepat-item::before { display: none; }
 }
