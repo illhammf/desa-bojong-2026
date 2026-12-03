@@ -18,9 +18,9 @@ Livewire::setScriptRoute(function ($handle) {
 /*
 / END
 */
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [\App\Http\Controllers\Publik\BerandaPublikController::class, 'tampilkan'])->name('beranda.publik');
+Route::get('/layanan', [\App\Http\Controllers\Publik\JenisLayananController::class, 'daftar'])->name('layanan.daftar');
+Route::get('/layanan/{slug}', [\App\Http\Controllers\Publik\JenisLayananController::class, 'detail'])->name('layanan.detail');
 
 // Akses dokumen privat: pemilik permohonan atau petugas (PRD 7.16)
 \Illuminate\Support\Facades\Route::get('/dokumen/{dokumen}', [\App\Http\Controllers\DokumenController::class, 'tampil'])
@@ -44,3 +44,6 @@ Route::get('/', function () {
 \Illuminate\Support\Facades\Route::get('/beranda', \App\Http\Controllers\Publik\BerandaWargaController::class)
     ->middleware(['auth', \App\Http\Middleware\PastikanAkunAktif::class])
     ->name('beranda');
+
+Route::get('/status', fn () => auth()->check() ? redirect()->route('beranda') : redirect()->route('login'))
+    ->name('status');

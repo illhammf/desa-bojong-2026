@@ -11,8 +11,13 @@ class Kerangka extends Component
 {
     public TampilanSitus $situs;
 
-    public function __construct(public string $judul = '')
-    {
+    public function __construct(
+        public string $judul = '',
+        public ?string $judulHalaman = null,
+        public ?string $deskripsiHalaman = null,
+        public string $halamanAktif = '',
+    ) {
+        $this->judulHalaman ??= $judul;
         $this->situs = TampilanSitus::saatIni();
     }
 

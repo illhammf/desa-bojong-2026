@@ -20,4 +20,23 @@
         nik.addEventListener('input', perbarui);
         perbarui();
     }
+
+    var hamburger = document.querySelector('.tombol-hamburger');
+    var navMobile = document.getElementById('nav-mobile');
+    if (hamburger && navMobile) {
+        hamburger.addEventListener('click', function () {
+            var terbuka = hamburger.getAttribute('aria-expanded') !== 'true';
+            hamburger.setAttribute('aria-expanded', String(terbuka));
+            hamburger.setAttribute('aria-label', terbuka ? 'Tutup menu' : 'Buka menu');
+            navMobile.classList.toggle('tersembunyi', !terbuka);
+            navMobile.classList.toggle('terbuka', terbuka);
+            navMobile.inert = !terbuka;
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && hamburger.getAttribute('aria-expanded') === 'true') {
+                hamburger.click();
+                hamburger.focus();
+            }
+        });
+    }
 })();
