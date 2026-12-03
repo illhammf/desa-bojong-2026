@@ -27,5 +27,20 @@ Route::get('/', function () {
     ->middleware(['auth', \App\Http\Middleware\PastikanAkunAktif::class])
     ->name('dokumen.tampil');
 
-// Sementara: pengunjung yang belum login diarahkan ke login panel (nanti diganti login Blade)
-\Illuminate\Support\Facades\Route::redirect('/login', '/admin/login')->name('login');
+// Halaman publik masyarakat, irisan 1: masuk, daftar, keluar, dan beranda warga (sementara).
+// Nama rute 'login' dipakai middleware auth dan PastikanAkunAktif untuk mengarahkan pengunjung.
+\Illuminate\Support\Facades\Route::get('/masuk', [\App\Http\Controllers\Publik\MasukController::class, 'tampil'])->name('login');
+\Illuminate\Support\Facades\Route::post('/masuk', [\App\Http\Controllers\Publik\MasukController::class, 'proses'])
+    ->middleware('throttle:30,1')
+    ->name('masuk.proses');
+\Illuminate\Support\Facades\Route::redirect('/login', '/masuk');
+\Illuminate\Support\Facades\Route::get('/daftar', [\App\Http\Controllers\Publik\DaftarController::class, 'tampil'])->name('daftar');
+\Illuminate\Support\Facades\Route::post('/daftar', [\App\Http\Controllers\Publik\DaftarController::class, 'proses'])
+    ->middleware('throttle:10,1')
+    ->name('daftar.proses');
+\Illuminate\Support\Facades\Route::post('/keluar', [\App\Http\Controllers\Publik\MasukController::class, 'keluar'])
+    ->middleware('auth')
+    ->name('keluar');
+\Illuminate\Support\Facades\Route::get('/beranda', \App\Http\Controllers\Publik\BerandaWargaController::class)
+    ->middleware(['auth', \App\Http\Middleware\PastikanAkunAktif::class])
+    ->name('beranda');
