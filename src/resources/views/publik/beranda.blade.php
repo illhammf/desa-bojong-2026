@@ -4,7 +4,7 @@
             <p class="label-kecil">Portal Resmi Pemerintah Desa Bojong</p>
             <h2>{{ $tampilan->judul_hero ?: 'Portal Layanan Administrasi Desa Bojong' }}</h2>
             <p>{{ $tampilan->deskripsi_hero ?: 'Ajukan layanan administrasi dengan mudah. Pantau prosesnya secara online dan ambil surat fisik di Balai Desa.' }}</p>
-            <div class="hero-aksi"><a class="btn btn-emas" href="{{ route('layanan.daftar') }}">Lihat Semua Layanan</a><a class="btn btn-outline-putih" href="{{ auth()->check() ? route('layanan.daftar') : route('login') }}">Ajukan Sekarang</a></div>
+            <div class="hero-aksi"><a class="btn btn-emas" href="{{ route('layanan.daftar') }}">Lihat Semua Layanan</a><a class="btn btn-outline-putih" href="{{ auth()->check() && ! auth()->user()->hasRole('masyarakat') ? route('beranda') : (auth()->check() ? route('layanan.daftar') : route('login')) }}">{{ auth()->check() && ! auth()->user()->hasRole('masyarakat') ? 'Buka Panel Anda' : 'Ajukan Sekarang' }}</a></div>
             <p class="hero-meta">{{ \App\Models\JenisLayanan::aktif()->count() }} jenis layanan <span aria-hidden="true">·</span> {{ $tampilan->ringkasJam() ?: 'Informasi jam layanan tersedia di bawah' }}</p>
         </div>
         <div class="hero-ilustrasi" aria-hidden="true"><span>BOJONG</span><div class="ilustrasi-balai"><i></i><i></i><i></i></div><small>Pemerintah Desa Bojong</small></div>

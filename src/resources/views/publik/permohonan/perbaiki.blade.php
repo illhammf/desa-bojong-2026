@@ -1,0 +1,20 @@
+<x-publik.kerangka :judul="'Perbaiki '.$permohonan->nomor_permohonan" :judul-halaman="'Perbaikan Permohonan '.$permohonan->nomor_permohonan" deskripsi-halaman="Perbaiki permohonan layanan yang diminta petugas." halaman-aktif="status">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ route('beranda.publik') }}">Beranda</a><span>/</span><a href="{{ route('permohonan.index') }}">Permohonan Saya</a><span>/</span><a href="{{ route('permohonan.tampil', $permohonan) }}">{{ $permohonan->nomor_permohonan }}</a><span>/</span><span aria-current="page">Perbaikan</span></nav>
+    <div class="proses-header"><div><p class="label-kecil">Tindak lanjut petugas</p><h2>Lengkapi perbaikan</h2><p>Periksa catatan petugas di bawah, lalu perbarui isian atau dokumen yang diminta.</p></div><span class="status-pill status-perbaikan"><i aria-hidden="true"></i>Perlu Perbaikan</span></div>
+    <section class="catatan-perbaikan-warga"><span aria-hidden="true">!</span><div><strong>Catatan dari petugas</strong><p>{{ $permohonan->catatan_petugas ?: 'Petugas meminta penyesuaian pada permohonan ini. Silakan tinjau kembali data dan dokumen Anda.' }}</p></div></section>
+    <div class="formulir-layout">
+        <form method="POST" action="{{ route('permohonan.perbaiki', $permohonan) }}" enctype="multipart/form-data" class="formulir-permohonan" data-form-pengajuan>
+            @csrf
+            @if ($errors->has('form') || $errors->has('isian') || $errors->has('berkas'))<div class="alert alert-galat" role="alert"><strong>Perbaikan belum terkirim.</strong><ul>@foreach (array_merge($errors->get('form'), $errors->get('isian'), $errors->get('berkas')) as $pesan)<li>{{ $pesan }}</li>@endforeach</ul></div>@endif
+            <div class="progres-isian"><div><span data-progress-count aria-live="polite">Memeriksa isian wajib</span><span data-progress-percent>0%</span></div><span class="progres-jalur" role="progressbar" aria-label="Kelengkapan formulir" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-progress-bar></i></span></div>
+            <section class="form-bagian"><div class="form-bagian-heading"><span class="form-bagian-nomor">01</span><div><h3>Data dan dokumen layanan</h3><p>Isian lama sudah ditampilkan. Sesuaikan bagian yang diminta petugas.</p></div></div>
+                @include('publik.permohonan._fields', ['perbaikan' => true])
+            </section>
+            <section class="form-bagian"><div class="form-bagian-heading"><span class="form-bagian-nomor">02</span><div><h3>Keterangan perbaikan</h3><p>Beritahu petugas bagian apa yang sudah Anda perbarui.</p></div></div>
+                <div class="field"><div class="label-baris"><label for="keterangan">Catatan untuk petugas <span class="label-opsional">Opsional</span></label><span class="tipe-bidang">Maksimal 500 karakter</span></div><textarea id="keterangan" name="keterangan" class="input input-dinamis" rows="3" maxlength="500" aria-describedby="bantu-keterangan">{{ old('keterangan') }}</textarea><p id="bantu-keterangan" class="petunjuk">Contoh: Saya mengunggah ulang foto KTP yang lebih jelas.</p>@error('keterangan')<p class="galat" role="alert">{{ $message }}</p>@enderror</div>
+            </section>
+            <div class="aksi-formulir"><a class="tautan-kembali" href="{{ route('permohonan.tampil', $permohonan) }}">← Kembali ke status</a><button class="btn btn-emas tombol-kirim" type="submit" data-tombol-kirim><span data-teks-kirim>Kirim Perbaikan</span><span class="spinner-kecil" aria-hidden="true"></span><span aria-hidden="true">→</span></button></div>
+        </form>
+        <aside class="ringkasan-formulir ringkasan-perbaikan"><p class="label-kecil">Nomor pengajuan</p><strong class="nomor-pengajuan">{{ $permohonan->nomor_permohonan }}</strong><p>{{ $layanan->nama_layanan }}</p><div class="pengingat-berkas"><strong>Perlu diingat</strong><ul><li>Nomor pengajuan Anda tidak berubah.</li><li>Dokumen yang tidak diganti tetap tersimpan.</li><li>Setelah dikirim, petugas akan memeriksa kembali.</li></ul></div></aside>
+    </div>
+</x-publik.kerangka>

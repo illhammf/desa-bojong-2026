@@ -45,5 +45,14 @@ Route::get('/layanan/{slug}', [\App\Http\Controllers\Publik\JenisLayananControll
     ->middleware(['auth', \App\Http\Middleware\PastikanAkunAktif::class])
     ->name('beranda');
 
-Route::get('/status', fn () => auth()->check() ? redirect()->route('beranda') : redirect()->route('login'))
+Route::middleware(['auth', \App\Http\Middleware\PastikanAkunAktif::class])->group(function () {
+    Route::get('/permohonan', [\App\Http\Controllers\Publik\PermohonanWargaController::class, 'index'])->name('permohonan.index');
+    Route::match(['get', 'post'], '/permohonan/buat/{layanan}', [\App\Http\Controllers\Publik\PermohonanWargaController::class, 'buat'])->name('permohonan.buat');
+    Route::get('/permohonan/{permohonan}', [\App\Http\Controllers\Publik\PermohonanWargaController::class, 'tampil'])->name('permohonan.tampil');
+    Route::match(['get', 'post'], '/permohonan/{permohonan}/perbaiki', [\App\Http\Controllers\Publik\PermohonanWargaController::class, 'perbaiki'])->name('permohonan.perbaiki');
+});
+
+Route::get('/status', fn () => auth()->check() && auth()->user()->hasRole('masyarakat')
+    ? redirect()->route('permohonan.index')
+    : (auth()->check() ? redirect()->route('beranda') : redirect()->route('login')))
     ->name('status');

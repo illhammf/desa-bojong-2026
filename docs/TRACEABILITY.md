@@ -1,6 +1,6 @@
 # TRACEABILITY: Kebutuhan BRD terhadap Kode dan Bukti
 
-> Terakhir diperbarui: 2026-11-23. Acuan: BRD v2 (FR-01..51, BR-01..33, NFR).
+> Terakhir diperbarui: 2026-12-03. Acuan: BRD v2 (FR-01..51, BR-01..33, NFR).
 > ✅ terbukti tes otomatis (`dca test`) | 🟡 ada tapi belum teruji otomatis atau baru sebagian | 🧩 logika siap, menunggu halaman Blade | ❌ belum ada
 
 ## Fungsional (FR)
@@ -9,19 +9,19 @@
 | FR-01 | Registrasi masyarakat (NIK 16 digit unik, data wajib) | 🧩 | `RegistrasiTest` (NIK, email, nomor seluler, kata sandi, atomik, peran terkunci). Halaman Blade belum. |
 | FR-02 | Login email + kata sandi, tolak akun nonaktif | 🧩 | `AutentikasiTest` (pesan seragam, nonaktif ditolak, batas percobaan), `AksesPermohonanTest` (nonaktif di tengah sesi). Halaman login Blade belum. |
 | FR-03 | Logout, halaman terproteksi tertutup | 🧩 | `AutentikasiTest` (keluar, tercatat log), `DokumenAksesTest` (tamu diarahkan ke login). Tombol logout Blade belum. |
-| FR-04 | Daftar 20 layanan | 🧩 | Data: `SeederTest`. Tampilan Blade belum. |
-| FR-05 | Tampilkan persyaratan (isian/dokumen) | 🧩 | `PengajuanService::persyaratanAktif()`. Blade belum. |
-| FR-06 | Pilih layanan lalu ke formulir | 🧩 | Blade belum. |
-| FR-07 | Formulir sesuai layanan (dinamis) | 🧩 | Aturan/validasi: `PengajuanTest`. Render form belum. |
+| FR-04 | Daftar 20 layanan | 🟡 | Daftar publik dikelompokkan dari data aktif di `JenisLayananController`; tampilan dan tautan detail tersedia, tes HTTP irisan publik perlu dijalankan ulang setelah alur warga ditambahkan. |
+| FR-05 | Tampilkan persyaratan (isian/dokumen) | 🟡 | Formulir dinamis dan detail memakai persyaratan aktif dari `JenisLayanan`/`PengajuanService`; kompilasi Blade berhasil, belum diuji lewat HTTP. |
+| FR-06 | Pilih layanan lalu ke formulir | 🟡 | CTA detail mengarah ke `permohonan.buat`; formulir memakai ID layanan aktif, belum diuji lewat HTTP. |
+| FR-07 | Formulir sesuai layanan (dinamis) | 🟡 | `publik/permohonan/_fields.blade.php` merender teks, area teks, angka, tanggal, pilihan, dan unggahan; aturan validasi tetap di `PengajuanService`, belum diuji lewat HTTP. |
 | FR-08 | Isi data termasuk alasan pengajuan | ✅ | `PengajuanTest` |
-| FR-09 | Unggah dokumen (jpg/jpeg/png/pdf, maks 5 MB) | ✅ | `PengajuanTest` (tepat 5 MB lolos, 5121 KB dan .exe ditolak). Indikator unggah = Blade. |
+| FR-09 | Unggah dokumen (jpg/jpeg/png/pdf, maks 5 MB) | 🟡 | Validasi service sudah teruji di `PengajuanTest`; Blade memberi pratinjau nama/ukuran berkas dan pemeriksaan 5 MB di browser, belum diuji lewat HTTP/peramban. |
 | FR-10 | Kirim permohonan setelah lengkap | ✅ | `PengajuanTest` |
-| FR-11 | Daftar permohonan milik sendiri | 🧩 | `Permohonan::milik()` + `AksesPermohonanPolicy`: `AksesPermohonanTest`. Halaman Blade belum. |
-| FR-12 | Nomor pengajuan dan info dasar | 🧩 | Nomor: `PengajuanTest`. Tampilan belum. |
-| FR-13 | Status terkini dan riwayat | 🧩 | Data: `AlurStatusTest`. Tampilan belum. |
-| FR-14 | Keterangan perbaikan dari petugas | 🧩 | Kolom `catatan_petugas`: `AlurStatusTest`. Tampilan belum. |
-| FR-15 | Perbaikan oleh pemohon | ✅ | `PengajuanTest` (7 skenario perbaikan) |
-| FR-16 | Info pengambilan saat Siap Diambil | 🧩 | `pengaturan_situs.catatan_pengambilan`. Tampilan belum. |
+| FR-11 | Daftar permohonan milik sendiri | 🟡 | `/beranda` dan `/permohonan` memakai `Permohonan::milik()` serta pembatasan masyarakat aktif; halaman dan filter tersedia, belum diuji lewat HTTP. |
+| FR-12 | Nomor pengajuan dan info dasar | 🟡 | Kartu daftar dan rincian menunjukkan nomor, layanan, pemohon, alasan, dan waktu; belum diuji lewat HTTP. |
+| FR-13 | Status terkini dan riwayat | 🟡 | Halaman rincian merender langkah status dan riwayat dari `riwayat_status`; belum diuji lewat HTTP. |
+| FR-14 | Keterangan perbaikan dari petugas | 🟡 | Catatan petugas tampil pada rincian dan formulir perbaikan; belum diuji lewat HTTP. |
+| FR-15 | Perbaikan oleh pemohon | 🟡 | Form perbaikan memanggil `PengajuanService::perbaiki()` untuk pemilik permohonan; service telah diuji di `PengajuanTest`, halaman belum diuji lewat HTTP. |
+| FR-16 | Info pengambilan saat Siap Diambil | 🟡 | Halaman Siap Diambil menampilkan `pengaturan_situs.catatan_pengambilan` dan alamat kantor; belum diuji lewat HTTP. |
 | FR-17 | Daftar permohonan masuk (petugas) | ✅ | `PanelAksesTest` (akses), uji browser (filter dan tab) |
 | FR-18 | Rincian permohonan, isian, dokumen | ✅ | `PanelAksesTest` (detail, relation manager) |
 | FR-19 | Status Dalam Pemeriksaan | ✅ | `AlurStatusTest` |
@@ -37,7 +37,7 @@
 | FR-29 | Kelola jenis layanan | ✅ | `UiMasterDataTest` (buat, validasi kode, kode terkunci, aktif/nonaktif, hapus ditolak bila punya permohonan), `HakAksesTest` |
 | FR-30 | Kelola persyaratan | ✅ | `UiMasterDataTest` (isian pilihan, urutan otomatis, validasi, hapus ditolak bila dipakai), `PengajuanTest` (bentuk isian dinamis) |
 | FR-31 | Rekap untuk admin | ✅ | `PanelAksesTest` |
-| FR-32 | Identifikasi peran, batasi akses | 🧩 | `PanelAksesTest`, `AutentikasiTest` (tujuan per peran). Pengalihan di halaman Blade belum. |
+| FR-32 | Identifikasi peran, batasi akses | 🟡 | Login tetap memakai alur peran yang ada; rute warga dilindungi middleware akun aktif dan policy, belum diuji ulang setelah halaman baru ditambahkan. |
 | FR-33 | Validasi isian wajib | ✅ | `PengajuanTest` |
 | FR-34 | Cek dokumen wajib | ✅ | `PengajuanTest` |
 | FR-35 | Tolak pengajuan tidak lengkap, sebut bagiannya | ✅ | `PengajuanTest` |
@@ -68,7 +68,7 @@
 | BR-05 | ✅ | `AlurStatusTest`, `PanelAksesTest` |
 | BR-06..11 | ✅ | `PengajuanTest` |
 | BR-12..18 | ✅ | `AlurStatusTest`, `PengajuanTest` |
-| BR-19..23 | 🧩 | Sistem tidak membuat atau menyediakan unduhan surat: `TanpaSuratTest` (rute, kolom basis data, aksi petugas). Diproses hanya setelah semua dokumen Sesuai dan Siap Diambil hanya oleh Petugas: `AlurStatusTest`. Teks "surat diambil langsung di Balai Desa Bojong" pada halaman status masyarakat menunggu Blade. |
+| BR-19..23 | 🟡 | Sistem tidak membuat atau menyediakan unduhan surat: `TanpaSuratTest` (rute, kolom basis data, aksi petugas). Tampilan warga menjelaskan surat diambil langsung di Balai Desa; halaman baru belum diuji lewat HTTP. |
 | BR-24..28 | ✅ | Kunci asing (migration), `AuditTest`, `AlurStatusTest` |
 | BR-29 | ✅ | `HakAksesTest` |
 | BR-30 | ✅ | `HakAksesTest`, `KebijakanAkunTest` |
@@ -85,13 +85,13 @@
 | NFR-05 | Validasi masukan dan berkas | ✅ | `PengajuanTest` |
 | NFR-06 | HTTPS | 🟡 | Lokal HTTPS. Produksi menunggu sertifikat. |
 | NFR-07/08/10 | Kinerja (95% ≤ 3 dtk, ≤ 5 dtk, 20 pengguna) | ❌ | Belum diukur. |
-| NFR-09 | Umpan balik unggahan | 🧩 | Blade/Livewire. |
-| NFR-11..15 | Bahasa Indonesia, navigasi, responsif | 🧩 | Panel berbahasa Indonesia. Halaman masyarakat belum. |
+| NFR-09 | Umpan balik unggahan | 🟡 | Input berkas menampilkan nama/ukuran dan kesalahan ukuran; belum diuji manual di peramban. |
+| NFR-11..15 | Bahasa Indonesia, navigasi, responsif | 🟡 | Halaman publik memakai Bahasa Indonesia, navigasi seluler, CSS responsif, dan animasi yang menghormati `prefers-reduced-motion`; perlu tinjauan manual pada HP dan desktop. |
 | NFR-16 | Gagal simpan tidak tampil sebagai sukses | ✅ | `KegagalanSimpanTest` (pengajuan dan perbaikan yang gagal tidak meninggalkan permohonan, dokumen, atau berkas; dokumen lama tetap utuh; pengajuan dapat diulang) |
 | NFR-17 | Kirim ganda tidak menggandakan | ✅ | `PengajuanTest` |
 | NFR-18 | Pencadangan dan pemulihan | ✅ | `scripts/uji-pemulihan.sh` di MariaDB sungguhan: 19 dari 19 tabel identik (jumlah baris + checksum), 11 berkas identik (SHA-256), aplikasi lolos pada data pulihan. Skrip: `cadangkan.sh`, `pulihkan.sh`. Panduan: `docs/PEMULIHAN.md`. |
 | NFR-19 | Pesan gangguan tanpa rincian teknis | ✅ | `HalamanGalatTest` (403/404/419/429/500/503 berbahasa Indonesia; galat sistem tanpa rincian teknis saat debug mati). Di produksi pastikan lewat `dca app:periksa-produksi` (`ProduksiTest`). |
-| NFR-20..22 | Kompatibilitas peramban dan layar | 🧩 | Menunggu Blade. |
+| NFR-20..22 | Kompatibilitas peramban dan layar | 🟡 | Breakpoint dan komponen responsif tersedia; perlu tinjauan manual pada peramban dan ukuran layar target. |
 | NFR-23 | Pemisahan tanggung jawab | ✅ | Bukti struktural, bukan tes otomatis: aturan bisnis berada pada lapisan Service dan Kebijakan yang terpisah dari tampilan (panel Filament hanya memanggilnya), diuraikan pada `docs/PANDUAN.md` bagian 5; tiap lapisan memiliki tes sendiri. |
 | NFR-24 | Layanan dan persyaratan tanpa ubah kode | ✅ | `PengajuanTest` (isian ditambah admin), `SeederTest` |
 | NFR-25 | Dokumentasi cara menjalankan | ✅ | `docs/PANDUAN.md` (menjalankan, arsitektur, pengujian, produksi), `README.md`, `docs/PEMULIHAN.md`. Disarankan diuji oleh rekan pada mesin yang bersih. |
@@ -102,9 +102,7 @@
 | Tambahan | Pencatatan aktivitas | ✅ | `AuditTest` |
 
 ## Celah backend yang tersisa (urut prioritas)
-1. Dokumentasi cara menjalankan (NFR-25): README khusus proyek, panduan, bersihkan sisa boilerplate di `.env.example`.
-2. Pengukuran kinerja (NFR-07/08/10).
-3. Keputusan bersama: cakupan FR-20 (verifikasi data isian) dan konfirmasi persyaratan kondisional dengan desa.
-4. Halaman Peran (Shield, FR-47) belum dites lewat antarmuka; "tidak ada unduhan surat" (BR-19..23) belum ada tesnya.
-5. Halaman Blade masyarakat (menutup seluruh status 🧩).
-6. Sebelum produksi: jalankan `dca app:periksa-produksi` sampai SIAP (ganti kata sandi root basis data, jangan buka port 13306 keluar, hapus akun demo, HTTPS dan cookie aman).
+1. Jalankan tes HTTP dan uji penerimaan peramban untuk halaman Blade warga yang baru, termasuk unggahan, status, akses milik sendiri, serta tampilan HP dan desktop.
+2. Pengukuran kinerja NFR-07/08/10 setelah alur utama diuji.
+3. Konfirmasi dengan desa persyaratan kondisional dan estimasi waktu per layanan.
+4. Sebelum produksi: jalankan `dca app:periksa-produksi` sampai SIAP (ganti kata sandi root basis data, jangan buka port 13306 keluar, hapus akun demo, HTTPS dan cookie aman).

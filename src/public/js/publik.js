@@ -39,4 +39,137 @@
             }
         });
     }
+
+    document.querySelectorAll('[data-form-pengajuan]').forEach(function (form) {
+        var wajib = Array.prototype.slice.call(form.querySelectorAll('[required]:not([type="hidden"])'));
+        var hitung = form.querySelector('[data-progress-count]');
+        var persen = form.querySelector('[data-progress-percent]');
+        var bar = form.querySelector('[data-progress-bar]');
+        var progress = form.querySelector('.progres-isian');
+
+        var perbaruiKelengkapan = function () {
+            if (!hitung) { return; }
+            if (wajib.length === 0) {
+                hitung.textContent = 'Tidak ada isian wajib tambahan';
+                if (persen) { persen.textContent = '100%'; }
+                if (bar) { bar.style.width = '100%'; }
+                if (progress) { progress.classList.add('lengkap'); }
+                return;
+            }
+            var lengkap = wajib.filter(function (isian) { return isian.validity.valid; }).length;
+            var nilai = Math.round((lengkap / wajib.length) * 100);
+            hitung.textContent = lengkap + ' dari ' + wajib.length + ' isian wajib lengkap';
+            if (persen) { persen.textContent = nilai + '%'; }
+            if (bar) { bar.style.width = nilai + '%'; }
+            var jalur = progress && progress.querySelector('[role="progressbar"]');
+            if (jalur) { jalur.setAttribute('aria-valuenow', String(nilai)); }
+            if (progress) { progress.classList.toggle('lengkap', lengkap === wajib.length); }
+        };
+
+        wajib.forEach(function (isian) {
+            isian.addEventListener('input', perbaruiKelengkapan);
+            isian.addEventListener('change', perbaruiKelengkapan);
+        });
+
+        form.querySelectorAll('[data-file-input]').forEach(function (isian) {
+            var kotak = isian.closest('[data-unggah-kotak]');
+            var catatan = kotak && kotak.querySelector('[data-file-terpilih]');
+            if (!kotak || !catatan) { return; }
+
+            var tombolHapus = document.createElement('button');
+            tombolHapus.type = 'button';
+            tombolHapus.className = 'file-hapus';
+            tombolHapus.textContent = 'Hapus pilihan';
+            tombolHapus.hidden = true;
+            kotak.appendChild(tombolHapus);
+
+            isian.addEventListener('change', function () {
+                var file = isian.files && isian.files[0];
+                if (!file) {
+                    catatan.textContent = 'Belum ada berkas baru dipilih';
+                    kotak.classList.remove('has-file');
+                    tombolHapus.hidden = true;
+                    isian.setCustomValidity('');
+                } else if (file.size > 5 * 1024 * 1024) {
+                    catatan.textContent = file.name + ' — ukuran melebihi batas 5 MB';
+                    kotak.classList.add('has-file');
+                    tombolHapus.hidden = false;
+                    isian.setCustomValidity('Pilih berkas berukuran maksimal 5 MB.');
+                } else {
+                    var ukuran = file.size < 1024 * 1024 ? Math.max(1, Math.round(file.size / 1024)) + ' KB' : (file.size / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
+                    catatan.textContent = file.name + ' · ' + ukuran;
+                    kotak.classList.add('has-file');
+                    tombolHapus.hidden = false;
+                    isian.setCustomValidity('');
+                }
+                perbaruiKelengkapan();
+            });
+
+            tombolHapus.addEventListener('click', function () {
+                isian.value = '';
+                isian.dispatchEvent(new Event('change', { bubbles: true }));
+                isian.focus();
+            });
+        });
+
+        form.addEventListener('submit', function () {
+            var tombol = form.querySelector('[data-tombol-kirim]');
+            if (tombol) {
+                tombol.disabled = true;
+                tombol.classList.add('sedang-kirim');
+                tombol.setAttribute('aria-busy', 'true');
+                var teks = tombol.querySelector('[data-teks-kirim]');
+                if (teks) { teks.textContent = 'Mengirim permohonan…'; }
+            }
+        });
+
+        perbaruiKelengkapan();
+    });
+
+    document.querySelectorAll('[data-salin]').forEach(function (tombol) {
+        tombol.addEventListener('click', function () {
+            var nilai = tombol.getAttribute('data-salin');
+            var awal = tombol.textContent;
+            var berhasil = function () {
+                tombol.textContent = 'Tersalin ✓';
+                tombol.classList.add('sudah-disalin');
+                window.setTimeout(function () { tombol.textContent = awal; tombol.classList.remove('sudah-disalin'); }, 1800);
+            };
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(nilai).then(berhasil).catch(function () { tombol.textContent = nilai; });
+            } else {
+                var sementara = document.createElement('textarea');
+                sementara.value = nilai;
+                sementara.setAttribute('readonly', '');
+                sementara.style.position = 'fixed';
+                sementara.style.opacity = '0';
+                document.body.appendChild(sementara);
+                sementara.select();
+                try { if (document.execCommand('copy')) { berhasil(); } else { tombol.textContent = nilai; } } catch (e) { tombol.textContent = nilai; }
+                sementara.remove();
+            }
+        });
+    });
+
+    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.body.classList.add('js-gerak');
+        var observer = new IntersectionObserver(function (items) {
+            items.forEach(function (item) {
+                if (item.isIntersecting) {
+                    item.target.classList.add('terlihat');
+                    observer.unobserve(item.target);
+                }
+            });
+        }, { threshold: 0.08, rootMargin: '0px 0px -16px 0px' });
+        document.querySelectorAll('.permohonan-ringkas, .form-bagian, .panel-rincian, .panel-riwayat').forEach(function (elemen) {
+            elemen.classList.add('masuk-gerak');
+            observer.observe(elemen);
+        });
+    }
+
+    var galatPertama = document.querySelector('.formulir-permohonan [aria-invalid="true"]');
+    if (galatPertama && document.activeElement === document.body) {
+        window.requestAnimationFrame(function () { galatPertama.focus({ preventScroll: true }); });
+    }
 })();

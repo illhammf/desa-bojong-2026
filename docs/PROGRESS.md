@@ -2,7 +2,7 @@
 
 > File serah-terima antar sesi Claude. Kirim file ini di awal percakapan baru, lalu minta
 > Claude melanjutkan dari bagian "Langkah Berikutnya". Perbarui setiap satu tahap selesai.
-> Terakhir diperbarui: 2026-11-23
+> Terakhir diperbarui: 2026-12-03
 
 ## 1. Ringkasan Proyek
 - Website pengajuan dan pemantauan layanan administrasi Balai Desa Bojong, Kab. Tangerang (tugas kelompok PPL).
@@ -124,15 +124,16 @@ Legenda: [x] terbukti (ada keluaran uji/konfirmasi pengguna), [~] kode sudah dib
 
 **Belum dikerjakan**
 - [x] Logika akun masyarakat: `RegistrasiService` (FR-01), `AutentikasiService` (FR-02/03/32; pesan gagal seragam, batas 5 percobaan/menit), `PastikanAkunAktif`, `AksesPermohonanPolicy` + `Permohonan::milik()` (FR-11/43, BR-02). Teruji: `RegistrasiTest`, `AutentikasiTest`, `AksesPermohonanTest`.
-- [x] Test Pest permanen: `dca test` hijau, 271 tes lulus (1068 assertion). Lapisan service/kebijakan: pengajuan, perbaikan, alur status, audit, hak akses BR-05/30..33, peran inti, seeder, akses dokumen, registrasi, autentikasi, akses permohonan, konsistensi status, halaman galat, pemeriksa produksi, kondisi startup, kategori layanan, dependensi langsung. Lapisan UI Filament (Livewire): `UiPermohonanTest`, `UiMasterDataTest`, `UiAkunTest`, `UiHalamanKhususTest`, `LogAktivitasTest`; kegagalan simpan: `KegagalanSimpanTest`. Helper: `tests/Support/Skenario.php`.
+- [x] Test Pest permanen: gerbang mutu lulus pada 2026-12-03 sebelum implementasi alur warga terbaru: 344 tes, 1411 assertions. Lapisan service/kebijakan: pengajuan, perbaikan, alur status, audit, hak akses BR-05/30..33, peran inti, seeder, akses dokumen, registrasi, autentikasi, akses permohonan, konsistensi status, halaman galat, pemeriksa produksi, kondisi startup, kategori layanan, dependensi langsung. Lapisan UI Filament (Livewire): `UiPermohonanTest`, `UiMasterDataTest`, `UiAkunTest`, `UiHalamanKhususTest`, `LogAktivitasTest`; halaman publik baru masih perlu tes HTTP. Helper: `tests/Support/Skenario.php`.
 - [~] Rapikan menu: Role dan Log Aktivitas masuk grup "Pengaturan" (override `src/lang/vendor/*/{en,id}`), Overlook dan `LatestAccessLogs` dibuang, `JenisLayananPolicy` + `PersyaratanPolicy` (master data hanya admin/super admin; sebelumnya petugas bisa mengaksesnya). Belum dikonfirmasi.
 - [ ] Audit kelengkapan FR-01..51 dan BR terhadap kode (matriks `docs/TRACEABILITY.md`)
 - [ ] Stub controller kosong (`JenisLayananController`, `PermohonanController`) dipakai atau dihapus (tergantung rancangan Blade)
-- [ ] Halaman Blade masyarakat (registrasi, login satu halaman, beranda, layanan, formulir dinamis, status, perbaikan)
+- [~] Halaman Blade warga: masuk/daftar, beranda publik, katalog dan detail layanan, dashboard warga, formulir dinamis, status/riwayat, unggah privat, dan perbaikan sudah memiliki implementasi. `view:cache`, `php -l` controller baru, daftar rute, dan `git diff --check` lulus. Suite HTTP dan pemeriksaan visual HP/desktop belum dijalankan untuk irisan ini.
 
 ## 7. Peta Kode Penting (backend)
 - `app/Services/AlurStatusService.php`: satu-satunya pintu ubah status (cek petugas, transisi, catatan wajib, dokumen Sesuai, riwayat + log).
 - `app/Services/PengajuanService.php`: `ajukan()`, `perbaiki()`, `persyaratanAktif()`. Validasi FR-33/34/35, token anti kirim ganda, nomor dengan retry.
+- `app/Http/Controllers/Publik/PermohonanWargaController.php`: daftar milik warga, formulir layanan dinamis, rincian status/riwayat, dan perbaikan; semua simpanan tetap memanggil `PengajuanService`.
 - `app/Services/PenggunaService.php`: aturan akun (peran yang boleh dipilih, BR-30/31/32), `terapkan()` menyelaraskan role dan tabel profil.
 - `app/Http/Controllers/DokumenController.php` + rute `dokumen.tampil` (`/dokumen/{dokumen}`); rute sementara `login` mengarah ke `/admin/login`.
 - `app/Policies/UserPolicy.php` (menerima record target). `app/Listeners/CatatAutentikasi.php`.
@@ -148,11 +149,11 @@ Legenda: [x] terbukti (ada keluaran uji/konfirmasi pengguna), [~] kode sudah dib
 - Desain Figma perlu disesuaikan: batas 2 MB -> 5 MB, hapus teks Dukcapil/notifikasi, tambah kolom alamat di registrasi, ganti "SIPADES", halaman Super Admin belum ada desain.
 
 ## 9. Langkah Berikutnya
-Acuan: `docs/TRACEABILITY.md` (matriks FR/BR/NFR terhadap kode dan bukti). Posisi: 67 terbukti, 1 sebagian (NFR-06 HTTPS produksi, saat deploy), 17 menunggu Blade, 1 belum (kinerja NFR-07/08/10, setelah Blade). Backend dan panel pengelola SELESAI dan terbukti; tahap berikutnya adalah halaman publik (Blade). Sebelum commit: `scripts/gerbang-mutu.sh --cepat`; sebelum perubahan besar: versi lengkap.
-1. Irisan Blade 1: halaman Masuk dan Daftar (+ dialog Akun Berhasil Dibuat, `/beranda` sementara, Keluar) memanggil `AutentikasiService` dan `RegistrasiService`. Butuh dulu: kondisi toolchain frontend (`src/package.json`, `vite.config.js`, node di kontainer, `src/routes/web.php`, `src/resources/views`) dan nilai `pengaturan_situs` yang terisi. Tes HTTP (Pest) untuk tiap rute, peran, galat seragam, throttle.
-2. Irisan berikutnya: layout publik (header, footer) lengkap; Beranda publik; Jenis Layanan dan detailnya (kategori); formulir pengajuan dinamis (token anti-kirim-ganda, unggahan); Status Permohonan dan Perbaikan; Beranda warga setelah masuk.
-3. Satukan halaman masuk (BRD FR-32 satu halaman login): arahkan `/admin/login` ke `/masuk` setelah irisan 1 stabil.
-4. Kinerja (BRD): NFR-07 = 95% halaman informasi layanan dan daftar permohonan tampil maksimal 3 detik; NFR-08 = 95% pengiriman formulir tanpa unggahan direspons maksimal 5 detik; NFR-10 = sedikitnya 20 pengguna aktif bersamaan tanpa kegagalan fungsi utama. Ukur setelah halaman Blade ada. NFR-06: HTTPS dan cookie aman saat deploy (`app:periksa-produksi`).
+Posisi: backend, panel pengelola, dan halaman utama alur warga sudah tersedia. Sebagian alur Blade baru belum memiliki bukti tes HTTP atau tinjauan visual manual. Sebelum commit jalankan `scripts/gerbang-mutu.sh --cepat`; untuk perubahan besar gunakan gerbang lengkap.
+1. Tinjau di browser halaman beranda, layanan, formulir, daftar permohonan, rincian status, dan perbaikan pada HP serta desktop. Sesuaikan jarak, urutan konten, dan bahasa dari temuan nyata; simpan tangkapan layar penerimaan.
+2. Tambahkan/jalankan tes HTTP untuk alur pengajuan, unggahan, akses milik sendiri, perubahan status, dan perbaikan sebelum menandai FR terkait terbukti.
+3. Satukan halaman masuk (BRD FR-32 satu halaman login): arahkan `/admin/login` ke `/masuk` setelah halaman publik stabil.
+4. Ukur NFR-07/08/10 setelah pengujian alur dan tampilan selesai; NFR-06 HTTPS dan cookie aman tetap diperiksa saat deploy (`app:periksa-produksi`).
 5. Di luar kode: konfirmasi dengan desa persyaratan kondisional (SKTM, Beda Nama, Ijin Keramaian, Surat Keterangan Umum, Surat Pindah pada KK) dan estimasi waktu per layanan; uji klon bersih oleh rekan (NFR-25).
 
 ## 10. Prompt Lanjut untuk Claude Baru
