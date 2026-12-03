@@ -2,7 +2,6 @@
     $namaInstansi = $tampilan->nama_instansi ?: 'Pemerintah Desa Bojong';
     $alamat = trim(($tampilan->alamat_kantor ?: 'Balai Desa Bojong, Kecamatan Cikupa, Kabupaten Tangerang') . ' ' . ($tampilan->kode_pos ?: ''));
     $tautanPeta = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($alamat);
-    $sematkanPeta = 'https://www.google.com/maps?q=' . rawurlencode($alamat) . '&output=embed';
     $alurTersimpan = is_array($tampilan->langkah_alur) ? $tampilan->langkah_alur : [];
     $langkah = [
         ['judul' => 'Daftar atau Masuk', 'deskripsi' => 'Buat akun warga atau masuk untuk memulai pengajuan secara mandiri.', 'ikon' => 'pengguna'],
@@ -57,7 +56,10 @@
                     </div>
                     <div class="kartu-jam">
                         <span class="kartu-jam-ikon"><x-publik.ikon nama="jam" :ukuran="18" /></span>
-                        <div><strong>{{ $tampilan->ringkasJam() ?: 'Jam layanan kantor' }}</strong><small>Datang untuk pengambilan surat fisik</small></div>
+                        <div>
+                            <strong class="jam-berjalan" data-jam-waktu>{{ now()->format('H:i') }} WIB</strong>
+                            <small data-jam-status>{{ $tampilan->ringkasJam() ? 'Buka pada jam layanan' : 'Jam layanan belum diisi' }}</small>
+                        </div>
                     </div>
                 </div>
                 <p class="hero-cap"><x-publik.ikon nama="lokasi" :ukuran="14" /> {{ $tampilan->alamat_kantor ?: 'Balai Desa Bojong, Kecamatan Cikupa' }}</p>
@@ -69,7 +71,12 @@
         <aside class="pita-pengumuman" aria-label="Pengumuman pelayanan">
             <div class="wadah pita-pengumuman-dalam">
                 <span class="pita-label"><x-publik.ikon nama="informasi" :ukuran="13" /> Info layanan</span>
-                <p>{{ $tampilan->pengumuman }}</p>
+                <div class="pita-marquee" aria-hidden="true">
+                    <div class="pita-marquee-track">
+                        <p>{{ $tampilan->pengumuman }}</p>
+                        <p>{{ $tampilan->pengumuman }}</p>
+                    </div>
+                </div>
                 <a href="{{ route('profil') }}#maklumat">Ketentuan layanan <x-publik.ikon nama="panah-kanan" :ukuran="14" /></a>
             </div>
         </aside>
@@ -194,7 +201,7 @@
                         <p>{{ $tampilan->alamat_kantor ?: 'Balai Desa Bojong, Kecamatan Cikupa, Kabupaten Tangerang.' }}@if ($tampilan->kode_pos) Kode pos {{ $tampilan->kode_pos }}.@endif</p>
                     </div>
                     <div class="peta-bingkai">
-                        <iframe src="{{ $sematkanPeta }}" title="Peta lokasi {{ $namaInstansi }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        <x-publik.peta-lokasi />
                     </div>
                     <div class="panel-peta-kaki">
                         <span><x-publik.ikon nama="jam" :ukuran="14" /> {{ $tampilan->ringkasJam() ?: 'Jam layanan belum diisi' }}</span>

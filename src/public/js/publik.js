@@ -285,6 +285,75 @@
         angkaBerjalan.forEach((elemen) => pengamatAngka.observe(elemen));
     }
 
+    /* Jam layanan berjalan ---------------------------------------------------- */
+    const elemenJamWaktu = pilih('[data-jam-waktu]');
+    const elemenJamStatus = pilih('[data-jam-status]');
+
+    const keMenit = (teks) => {
+        const nilai = parseFloat(String(teks || '').replace(/[^0-9.]/g, ''));
+
+        if (Number.isNaN(nilai)) return null;
+
+        return Math.floor(nilai) * 60;
+    };
+
+    const hitungStatusJam = () => {
+        const daftarJam = Array.isArray(window.SITUS_LAYANAN) ? window.SITUS_LAYANAN : [];
+        const namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][new Date().getDay()];
+        const baris = daftarJam.find((item) => Array.isArray(item) && String(item[0] || '').toLowerCase() === namaHari.toLowerCase()) || daftarJam[0];
+        const bagian = String(baris?.[1] || '').split(' - ');
+        const mulai = keMenit(bagian[0]);
+        const akhir = keMenit(bagian[1]);
+
+        if (mulai === null || akhir === null) {
+            return 'belum-diketahui';
+        }
+
+        const waktuSekarang = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jakarta' })
+            .formatToParts(new Date())
+            .filter((bagianWaktu) => bagianWaktu.type === 'hour' || bagianWaktu.type === 'minute')
+            .map((bagianWaktu) => bagianWaktu.value)
+            .join(':');
+        const [jamSekarang, menitSekarang] = waktuSekarang.split(':');
+        const menitTotal = Number(jamSekarang) * 60 + Number(menitSekarang);
+
+        return menitTotal >= mulai && menitTotal < akhir ? 'buka' : 'tutup';
+    };
+
+    const perbaruiJamLayanan = () => {
+        const elemenWaktu = pilih('[data-jam-waktu]');
+
+        if (!elemenWaktu) return;
+
+        try {
+            const waktu = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jakarta' }).format(new Date());
+            elemenWaktu.textContent = `${waktu} WIB`;
+        } catch (_) {
+            return;
+        }
+
+        const status = hitungStatusJam();
+        const teksStatus = pilih('[data-jam-status]');
+
+        if (!teksStatus) return;
+
+        if (status === 'buka') {
+            teksStatus.classList.remove('jam-status-tutup');
+            teksStatus.classList.add('jam-status-buka');
+            teksStatus.textContent = 'Buka sekarang';
+        } else if (status === 'tutup') {
+            teksStatus.classList.remove('jam-status-buka');
+            teksStatus.classList.add('jam-status-tutup');
+            teksStatus.textContent = 'Tutup sekarang';
+        } else {
+            teksStatus.classList.remove('jam-status-buka', 'jam-status-tutup');
+            teksStatus.textContent = 'Jam layanan belum diisi';
+        }
+    };
+
+    window.setInterval(perbaruiJamLayanan, 15000);
+    perbaruiJamLayanan();
+
     /* Formulir pengajuan ---------------------------------------------------- */
     pilihSemua('[data-form-pengajuan]').forEach((form) => {
         const wajib = pilihSemua('[required]:not([type="hidden"])', form);

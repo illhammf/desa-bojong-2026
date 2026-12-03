@@ -8,3 +8,152 @@
 .grid-image .filepond--item {
     width: calc(33.3% - 0.5em);
 }
+
+/* Riwayat redaksi: tema khusus panel admin Desa Bojong ------------------ */
+.fi-ibu-auth {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 96px);
+    padding-block: 40px 56px;
+}
+
+.fi-kartu-auth {
+    display: grid;
+    width: min(980px, 100%);
+    overflow: hidden;
+    border: 1px solid rgb(59 31 94 / 0.14);
+    border-radius: 18px;
+    background: #fffdf9;
+    box-shadow: 0 34px 70px -34px rgb(43 18 63 / 0.38);
+}
+
+.fi-sisi-auth {
+    display: none;
+    padding: 38px 36px;
+    background: linear-gradient(165deg, #3b1f5e 0%, #2b123f 58%, #1d0b2d 100%);
+    color: rgba(255, 253, 249, 0.82);
+}
+
+@media (min-width: 900px) {
+    .fi-kartu-auth {
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    }
+
+    .fi-sisi-auth {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 14px;
+    }
+}
+
+.fi-sisi-auth .eyebrow {
+    color: #dcb45f;
+}
+
+.fi-sisi-auth h2 {
+    color: #fff;
+    font-size: 1.55rem;
+    letter-spacing: -0.02em;
+}
+
+.fi-sisi-auth p {
+    color: rgba(255, 253, 249, 0.72);
+    font-size: 0.85rem;
+    line-height: 1.7;
+}
+
+.fi-sisi-auth-fakta {
+    display: grid;
+    gap: 10px;
+    margin-block: 12px 4px;
+}
+
+.fi-sisi-auth-fakta > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    padding-block: 10px;
+    border-block: 1px solid rgb(255 255 255 / 0.14);
+}
+
+.fi-sisi-auth-fakta dt {
+    color: rgba(255, 253, 249, 0.6);
+    font-size: 0.72rem;
+}
+
+.fi-sisi-auth-fakta dd {
+    margin: 0;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.fi-tautan-beranda {
+    margin-top: 12px;
+    color: #dcb45f;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.fi-tautan-beranda:hover {
+    color: #efd9a8;
+}
+
+.fi-sisi-auth-form {
+    padding: 30px 28px;
+    background: #fffdf9;
+}
+
+@media (min-width: 900px) {
+    .fi-sisi-auth-form {
+        padding: 40px 38px;
+    }
+}
+
+.fi-sisi-auth-form h2 {
+    margin-bottom: 6px;
+    color: #1f1b26;
+    font-size: 1.45rem;
+    letter-spacing: -0.02em;
+}
+
+.fi-sub-judul {
+    margin-bottom: 20px;
+    color: #5d5565;
+    font-size: 0.8rem;
+}
+
+.fi-catatan-auth {
+    margin-top: 16px;
+    color: #5d5565;
+    font-size: 0.76rem;
+    text-align: center;
+}
+
+.fi-catatan-auth a {
+    color: #4b2a72;
+    font-weight: 700;
+}
+
+/* Identitas institusional panel admin Desa Bojong ---------------------- */
+.fi-main-sidebar {
+    background: #2b123f;
+}
+
+.fi-sidebar-header {
+    background: #2b123f;
+    box-shadow: none;
+    border-bottom: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.fi-sidebar-nav a {
+    color: rgba(255, 253, 249, 0.72);
+}
+
+.fi-sidebar-nav a:hover,
+.fi-sidebar-nav a.fi-active {
+    color: #fff;
+}

@@ -1936,6 +1936,12 @@ html[data-tema="gelap"] .tema-ikon-gelap {
     display: block;
     width: 100%;
     height: auto;
+    animation: lewat-balai 11s ease-in-out infinite;
+}
+
+@keyframes lewat-balai {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
 }
 
 .hero-cap {
@@ -6185,5 +6191,130 @@ html[data-tema="gelap"] .tombol-garis:hover {
 @media (max-width: 899px) {
     .nav-cepat-tautan {
         mask-image: linear-gradient(90deg, #000 0, #000 92%, transparent);
+    }
+}
+
+/* Peta ilustrasi Desa Bojong ---------------------------------------------- */
+.peta-bingkai .peta-ilustrasi {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.peta-lapangan { fill: var(--latar-lembut); }
+.peta-air { fill: none; stroke: var(--info); stroke-width: 26; stroke-linecap: round; opacity: .65; }
+.peta-patok { fill: var(--garis); }
+.peta-ruang { fill: #d7e2cd; }
+.peta-jalan-ambang { fill: none; stroke: #ddd2ba; stroke-width: 56; stroke-linecap: round; }
+.peta-jalan-utama { fill: none; stroke: #fffdf9; stroke-width: 40; stroke-linecap: round; }
+.peta-jalan-gelap { fill: none; stroke: #f6f0e2; stroke-width: 12; stroke-linecap: round; }
+.peta-makamah-gelap { fill: var(--ungu-800); opacity: .14; }
+.peta-makamah-inti { fill: var(--ungu-800); stroke: #fff; stroke-width: 4; }
+.peta-makamah-inti-pusat { fill: var(--emas-500); }
+.peta-teks { fill: var(--tinta-samar); font-family: var(--font-utama); font-size: 21px; font-weight: 750; }
+.peta-teks-kecil { font-size: 14px; font-weight: 600; opacity: .85; }
+
+@keyframes denyut-makamah {
+    from { transform: scale(.55); opacity: .5; }
+    to { transform: scale(1.7); opacity: 0; }
+}
+
+.peta-makamah-gelap {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: denyut-makamah 2.8s ease-out infinite;
+}
+
+html[data-tema="gelap"] .peta-lapangan { fill: #221d28; }
+html[data-tema="gelap"] .peta-patok { fill: #332b3d; }
+html[data-tema="gelap"] .peta-ruang { fill: #2a3326; }
+html[data-tema="gelap"] .peta-jalan-ambang { stroke: #3d3550; }
+html[data-tema="gelap"] .peta-jalan-utama { stroke: #3d3550; }
+html[data-tema="gelap"] .peta-jalan-gelap { stroke: #4a4258; }
+html[data-tema="gelap"] .peta-teks { fill: var(--tinta-samar); }
+
+/* Jam layanan yang berjalan (hitungan waktu real) ------------------------- */
+.jam-berjalan {
+    font-variant-numeric: tabular-nums;
+    font-size: .8rem;
+}
+
+.jam-status-buka {
+    color: var(--sukses);
+    font-weight: 750;
+}
+
+.jam-status-tutup {
+    color: var(--bahaya);
+    font-weight: 750;
+}
+
+/* Marquee pengumuman ------------------------------------------------------ */
+.pita-marquee {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.pita-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquis-layanan 46s linear infinite;
+}
+
+.pita-marquee:hover .pita-marquee-track {
+    animation-play-state: paused;
+}
+
+.pita-marquee-track p {
+    flex: none;
+    max-width: none;
+    padding-right: 56px;
+}
+
+@keyframes marquis-layanan {
+    to { transform: translateX(-50%); }
+}
+
+/* Tombol WhatsApp layanan (call center ringan) --------------------------- */
+.tombol-wa-kontak {
+    position: fixed;
+    z-index: 88;
+    left: 16px;
+    bottom: 16px;
+    display: grid;
+    width: 46px;
+    height: 46px;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: #1faa56;
+    color: #fff;
+    box-shadow: 0 12px 26px rgba(23, 94, 55, .34);
+    transition: transform var(--transisi), background-color var(--transisi), box-shadow var(--transisi);
+}
+
+.tombol-wa-kontak:hover {
+    background: #17a14e;
+    transform: translateY(-2px);
+}
+
+.tombol-wa-kontak:focus-visible {
+    outline: 2px solid var(--emas-500);
+    outline-offset: 3px;
+}
+
+@media (min-width: 900px) {
+    .tombol-wa-kontak {
+        left: 26px;
+        bottom: 26px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pita-marquee-track,
+    .peta-makamah-gelap,
+    .bingkai-hero .ilustrasi-balai-svg {
+        animation: none;
     }
 }

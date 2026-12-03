@@ -7,11 +7,11 @@
 | Kode | Kebutuhan | Status | Bukti / Catatan |
 |---|---|---|---|
 | FR-01 | Registrasi masyarakat (NIK 16 digit unik, data wajib) | 🧩 | `RegistrasiTest` (NIK, email, nomor seluler, kata sandi, atomik, peran terkunci). Halaman Blade belum. |
-| FR-02 | Login email + kata sandi, tolak akun nonaktif | 🧩 | `AutentikasiTest` (pesan seragam, nonaktif ditolak, batas percobaan), `AksesPermohonanTest` (nonaktif di tengah sesi). Halaman login Blade belum. |
+| FR-02 | Login email + kata sandi, tolak akun nonaktif | ✅ | `AutentikasiTest` (pesan seragam, nonaktif ditolak, batas percobaan), `AksesPermohonanTest` (nonaktif di tengah sesi). Halaman login Blade sudah direalisasi (`/masuk` + dialog), login panel kustom (`App\Filament\Pages\Auth\Login`). |
 | FR-03 | Logout, halaman terproteksi tertutup | 🧩 | `AutentikasiTest` (keluar, tercatat log), `DokumenAksesTest` (tamu diarahkan ke login). Tombol logout Blade belum. |
-| FR-04 | Daftar 20 layanan | 🟡 | Daftar publik dikelompokkan dari data aktif di `JenisLayananController`; tampilan dan tautan detail tersedia, tes HTTP irisan publik perlu dijalankan ulang setelah alur warga ditambahkan. |
-| FR-05 | Tampilkan persyaratan (isian/dokumen) | 🟡 | Formulir dinamis dan detail memakai persyaratan aktif dari `JenisLayanan`/`PengajuanService`; kompilasi Blade berhasil, belum diuji lewat HTTP. |
-| FR-06 | Pilih layanan lalu ke formulir | 🟡 | CTA detail mengarah ke `permohonan.buat`; formulir memakai ID layanan aktif, belum diuji lewat HTTP. |
+| FR-04 | Daftar 20 layanan | ✅ | Daftar publik dikelompokkan dari data aktif di `JenisLayananController` (`PublikBerandaLayananTest`: 20 layanan tersedia, kelompok kategori, detail slug, estimasi, cara pengambilan); tes HTTP irisan publik lulus. |
+| FR-05 | Tampilkan persyaratan (isian/dokumen) | ✅ | Formulir dinamis dan detail memakai persyaratan aktif dari `JenisLayanan`/`PengajuanService`; detail teruji lewat HTTP (`PublikBerandaLayananTest`: Persyaratan Layanan + persyaratan item). |
+| FR-06 | Pilih layanan lalu ke formulir | ✅ | CTA detail mengarah ke `permohonan.buat`; tautan formulir teruji lewat HTTP (`PublikBerandaLayananTest`: Ajukan Layanan Ini + /permohonan/buat/{id}). |
 | FR-07 | Formulir sesuai layanan (dinamis) | 🟡 | `publik/permohonan/_fields.blade.php` merender teks, area teks, angka, tanggal, pilihan, dan unggahan; aturan validasi tetap di `PengajuanService`, belum diuji lewat HTTP. |
 | FR-08 | Isi data termasuk alasan pengajuan | ✅ | `PengajuanTest` |
 | FR-09 | Unggah dokumen (jpg/jpeg/png/pdf, maks 5 MB) | 🟡 | Validasi service sudah teruji di `PengajuanTest`; Blade memberi pratinjau nama/ukuran berkas dan pemeriksaan 5 MB di browser, belum diuji lewat HTTP/peramban. |

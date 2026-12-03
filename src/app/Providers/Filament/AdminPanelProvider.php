@@ -36,13 +36,13 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('2.5rem')
             ->favicon(fn (): ?string => ($logo = PengaturanSitus::ambil()->logo) ? asset('storage/' . $logo) : null)
             ->spa()
-            ->login()
+            ->login(\App\Filament\Pages\Auth\Login::class)
             ->passwordReset()
             ->profile(\App\Filament\Pages\Auth\EditProfile::class, isSimple: false)
             ->defaultThemeMode(ThemeMode::Light)
-            ->font('Montserrat')
+            ->font('Plus Jakarta Sans')
             ->colors([
-                'primary' => Color::Blue,
+                'primary' => Color::hex('#3B1F5E'),
             ])
             ->maxContentWidth(MaxWidth::SevenExtraLarge)
             ->sidebarCollapsibleOnDesktop()
@@ -60,6 +60,10 @@ class AdminPanelProvider extends PanelProvider
                     ->label(fn () => auth()->user()->name)
                     ->url(fn (): string => EditProfilePage::getUrl())
                     ->icon('heroicon-m-user-circle'),
+                'portal' => MenuItem::make()
+                    ->label('Portal Desa Bojong')
+                    ->icon('heroicon-m-globe-alt')
+                    ->url(fn (): string => route('beranda.publik')),
                 // 'profile' => \Filament\Navigation\MenuItem::make()
                 //     ->label(fn () => auth()->user()->name)
                 //     ->icon('heroicon-m-user-circle'),

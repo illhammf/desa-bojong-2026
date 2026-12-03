@@ -16,6 +16,7 @@
                 document.documentElement.dataset.tema = 'terang';
             }
         })();
+        window.SITUS_LAYANAN = {!! json_encode($situs->jam()) !!};
     </script>
     <link rel="preload" href="{{ asset('fonts/plus-jakarta-sans/plus-jakarta-sans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('css/publik.css') }}?v={{ file_exists(public_path('css/publik.css')) ? filemtime(public_path('css/publik.css')) : 1 }}">
@@ -277,6 +278,8 @@
     </dialog>
 
     <button type="button" class="tombol-kembali-atas" data-kembali-atas aria-label="Kembali ke bagian atas" title="Kembali ke atas" hidden><x-publik.ikon nama="panah-atas" :ukuran="20" /></button>
+
+    <a class="tombol-wa-kontak" href="https://wa.me/{{ $nomorWhatsapp }}" target="_blank" rel="noopener" aria-label="Hubungi layanan melalui WhatsApp"><x-publik.ikon nama="whatsapp" :ukuran="26" /></a>
 
     <script src="{{ asset('js/publik.js') }}?v={{ file_exists(public_path('js/publik.js')) ? filemtime(public_path('js/publik.js')) : 1 }}" defer></script>
 </body>
