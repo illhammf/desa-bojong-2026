@@ -257,7 +257,9 @@
         }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
 
         pilihSemua('.akan-muncul').forEach((elemen, indeks) => {
-            elemen.style.setProperty('--jeda', `${(indeks % 6) * 65}ms`);
+            if (!elemen.style.getPropertyValue('--jeda')) {
+                elemen.style.setProperty('--jeda', `${(indeks % 6) * 65}ms`);
+            }
             pengamat.observe(elemen);
         });
     }

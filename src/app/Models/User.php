@@ -62,11 +62,27 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
     {
         if ($this->avatar_url) {
             return asset('storage/' . $this->avatar_url);
-        } else {
-            $hash = md5(strtolower(trim($this->email)));
-
-            return 'https://www.gravatar.com/avatar/' . $hash . '?d=mp&r=g&s=250';
         }
+
+        // Avatar lokal berisi inisial: tidak bergantung pada layanan pihak ketiga
+        // dan tetap tampil saat perangkat sedang luring.
+        $kata = preg_split('/\s+/u', trim((string) $this->name)) ?: [];
+        $inisial = '';
+
+        foreach (array_slice($kata, 0, 2) as $kataNama) {
+            $inisial .= mb_strtoupper(mb_substr($kataNama, 0, 1));
+        }
+
+        $inisial = $inisial !== '' ? e($inisial) : '?';
+
+        $svg = <<<SVG
+        <svg xmlns="http://www.w3.org/2000/svg" width="250" height="250" viewBox="0 0 250 250">
+            <rect width="250" height="250" rx="125" fill="#3b1f5e"/>
+            <text x="125" y="129" fill="#ffffff" font-family="Arial, sans-serif" font-size="92" font-weight="700" text-anchor="middle" dominant-baseline="middle">{$inisial}</text>
+        </svg>
+        SVG;
+
+        return 'data:image/svg+xml;base64,' . base64_encode($svg);
     }
 
     /** Profil tambahan per peran (SRS 6.3). Super Admin tidak punya tabel profil. */

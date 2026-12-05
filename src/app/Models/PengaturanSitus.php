@@ -17,11 +17,12 @@ class PengaturanSitus extends Model
         'nama_situs', 'tagline', 'logo', 'foto_beranda',
         'nama_instansi', 'alamat_kantor', 'kode_pos', 'telepon', 'whatsapp', 'email', 'jam_layanan',
         'judul_hero', 'deskripsi_hero', 'pengumuman', 'judul_informasi', 'isi_informasi',
-        'langkah_alur', 'catatan_pengambilan', 'teks_footer',
+        'struktur_organisasi', 'langkah_alur', 'catatan_pengambilan', 'teks_footer',
     ];
 
     protected $casts = [
         'langkah_alur' => 'array',
+        'struktur_organisasi' => 'array',
     ];
 
     private static ?self $memo = null;

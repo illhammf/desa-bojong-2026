@@ -139,6 +139,40 @@
         </div>
     </section>
 
+    <section class="bagian bagian-berita-beranda" aria-labelledby="judul-berita-beranda">
+        <div class="wadah">
+            <div class="kepala-bagian">
+                <div class="judul-bagian akan-muncul">
+                    <p class="eyebrow">Kabar dari balai desa</p>
+                    <h2 id="judul-berita-beranda">Berita dan informasi terbaru</h2>
+                    <p>Pengumuman pelayanan, panduan administrasi, dan kegiatan warga dalam satu tempat.</p>
+                </div>
+                <a class="tautan-panah" href="{{ route('berita.index') }}">Semua berita <x-publik.ikon nama="panah-kanan" :ukuran="15" /></a>
+            </div>
+
+            @if (($beritaTerbaru ?? collect())->isNotEmpty())
+                <div class="grid-berita-beranda">
+                    @foreach ($beritaTerbaru as $item)
+                        <div class="akan-muncul" style="--jeda: {{ min($loop->index * 80, 320) }}ms">
+                            <x-publik.kartu-berita :berita="$item" :utama="$loop->first" />
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="kosong-berita-beranda akan-muncul">
+                    <span><x-publik.ikon nama="informasi" :ukuran="20" /></span>
+                    <div>
+                        <strong>Kabar desa segera hadir</strong>
+                        <p>Pengumuman dan panduan pelayanan akan tampil di sini setelah administrator menerbitkan berita pertama.</p>
+                    </div>
+                    <a class="tombol tombol-garis" href="{{ route('profil') }}#bantuan">Hubungi petugas</a>
+                </div>
+            @endif
+        </div>
+    </section>
+
+    <x-publik.struktur-pelayanan :struktur="$tampilan->struktur_organisasi ?: []" />
+
     <section class="bagian" id="alur-layanan" aria-labelledby="judul-alur">
         <div class="wadah">
             <div class="judul-bagian akan-muncul">

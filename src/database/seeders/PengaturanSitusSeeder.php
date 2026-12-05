@@ -34,6 +34,12 @@ class PengaturanSitusSeeder extends Seeder
             'pengumuman' => 'Seluruh pelayanan pembuatan surat administrasi di Balai Desa Bojong adalah bebas biaya (gratis Rp 0,-).',
             'judul_informasi' => 'Informasi Penting Tata Cara Pelayanan',
             'isi_informasi' => 'Seluruh permohonan surat diajukan secara online melalui portal ini dan diverifikasi oleh petugas kantor desa. Surat resmi yang telah berstatus "Siap Diambil" wajib diambil secara langsung di Kantor Balai Desa Bojong dengan membawa dokumen persyaratan asli untuk verifikasi fisik akhir dan pemberian tanda tangan basah serta stempel resmi desa.',
+            'struktur_organisasi' => [
+                ['jabatan' => 'Kepala Desa', 'nama' => null, 'ikon' => 'pengguna', 'deskripsi' => 'Penanggung jawab kebijakan, pelayanan, dan keterbukaan informasi desa.'],
+                ['jabatan' => 'Sekretariat Desa', 'nama' => null, 'ikon' => 'dokumen', 'deskripsi' => 'Mengoordinasikan administrasi, data kependudukan, dan keuangan desa.'],
+                ['jabatan' => 'Seksi Pelayanan', 'nama' => null, 'ikon' => 'perisai', 'deskripsi' => 'Memeriksa kelengkapan permohonan dan menyiapkan surat resmi.'],
+                ['jabatan' => 'Petugas Loket', 'nama' => null, 'ikon' => 'bantuan', 'deskripsi' => 'Mendampingi warga, menerima berkas, dan menyerahkan surat siap diambil.'],
+            ],
             'langkah_alur' => [
                 ['judul' => 'Pilih Jenis Layanan', 'deskripsi' => 'Tentukan jenis surat administrasi yang dibutuhkan dari daftar layanan desa sesuai kebutuhan perurusan Anda.'],
                 ['judul' => 'Isi Formulir & Syarat', 'deskripsi' => 'Lengkapi data diri pemohon dan siapkan berkas persyaratan sesuai ketentuan layanan.'],

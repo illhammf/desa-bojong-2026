@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Publik;
 
 use App\Http\Controllers\Controller;
+use App\Models\Berita;
 use App\Models\JenisLayanan;
 use App\Support\TampilanSitus;
 use Illuminate\Contracts\View\View;
@@ -18,7 +19,15 @@ class BerandaPublikController extends Controller
             ->groupBy(fn ($item) => $item->kategori ?: 'Layanan Umum')
             ->map(fn ($items) => $items->count());
         $jumlahLayanan = $kategoriLayanan->sum();
+        $beritaTerbaru = Berita::terbit()
+            ->orderByDesc('unggulan')
+            ->orderByDesc('tanggal_terbit')
+            ->orderByDesc('id')
+            ->limit(3)
+            ->get();
 
-        return view('publik.beranda', compact('tampilan', 'layananUnggulan', 'kategoriLayanan', 'jumlahLayanan'));
+        return view('publik.beranda', compact(
+            'tampilan', 'layananUnggulan', 'kategoriLayanan', 'jumlahLayanan', 'beritaTerbaru'
+        ));
     }
 }

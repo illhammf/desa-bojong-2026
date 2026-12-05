@@ -32,11 +32,11 @@ class StatusPermohonanChart extends ChartWidget
             ->pluck('total', 'status');
 
         $warna = [
-            'diajukan' => '#9ca3af',
-            'dalam_pemeriksaan' => '#38bdf8',
-            'perlu_perbaikan' => '#f59e0b',
-            'diproses' => '#3b82f6',
-            'siap_diambil' => '#22c55e',
+            'diajukan' => '#b9aacb',
+            'dalam_pemeriksaan' => '#8254b8',
+            'perlu_perbaikan' => '#d99a3e',
+            'diproses' => '#5b2a86',
+            'siap_diambil' => '#2f9e6f',
         ];
 
         $labels = [];
@@ -62,7 +62,13 @@ class StatusPermohonanChart extends ChartWidget
     protected function getOptions(): array
     {
         return [
+            'cutout' => '62%',
             'plugins' => ['legend' => ['position' => 'bottom']],
+            // Filament menyiapkan sumbu untuk semua tipe grafik; donat tidak memerlukannya.
+            'scales' => [
+                'x' => ['display' => false],
+                'y' => ['display' => false],
+            ],
         ];
     }
 }

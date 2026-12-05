@@ -14,6 +14,7 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\MaxWidth;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -32,9 +33,9 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->brandName(fn (): string => PengaturanSitus::ambil()->nama_situs ?: config('app.name'))
-            ->brandLogo(fn (): ?string => ($logo = PengaturanSitus::ambil()->logo) ? asset('storage/' . $logo) : null)
+            ->brandLogo(fn (): string => ($logo = PengaturanSitus::ambil()->logo) ? asset('storage/' . $logo) : asset('img/lambang-desa.svg'))
             ->brandLogoHeight('2.5rem')
-            ->favicon(fn (): ?string => ($logo = PengaturanSitus::ambil()->logo) ? asset('storage/' . $logo) : null)
+            ->favicon(fn (): string => ($logo = PengaturanSitus::ambil()->logo) ? asset('storage/' . $logo) : asset('img/lambang-desa.svg'))
             ->spa()
             ->login(\App\Filament\Pages\Auth\Login::class)
             ->passwordReset()
@@ -42,16 +43,26 @@ class AdminPanelProvider extends PanelProvider
             ->defaultThemeMode(ThemeMode::Light)
             ->font('Plus Jakarta Sans')
             ->colors([
-                'primary' => Color::hex('#3B1F5E'),
+                'primary' => Color::hex('#5B2A86'),
             ])
             ->maxContentWidth(MaxWidth::SevenExtraLarge)
+            ->simplePageMaxContentWidth(MaxWidth::SevenExtraLarge)
             ->sidebarCollapsibleOnDesktop()
+            ->renderHook(
+                PanelsRenderHook::SIDEBAR_FOOTER,
+                fn (): \Illuminate\Contracts\View\View => view('filament.admin.components.sidebar-footer'),
+            )
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
+                fn (): \Illuminate\Contracts\View\View => view('filament.admin.components.mobile-sidebar'),
+            )
             ->discoverResources(in: app_path('Filament/Admin/Resources'), for: 'App\\Filament\\Admin\\Resources')
             ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\\Filament\\Admin\\Pages')
             ->discoverClusters(in: app_path('Filament/Admin/Clusters'), for: 'App\\Filament\\Admin\\Clusters')
             ->discoverWidgets(in: app_path('Filament/Admin/Widgets'), for: 'App\\Filament\\Admin\\Widgets')
             ->navigationGroups([
                 NavigationGroup::make()->label('Pelayanan'),
+                NavigationGroup::make()->label('Konten'),
                 NavigationGroup::make()->label('Master Data'),
                 NavigationGroup::make()->label('Pengaturan'),
             ])
@@ -83,20 +94,7 @@ class AdminPanelProvider extends PanelProvider
                         'default' => 2,
                         'lg' => 3,
                     ]),
-                \Hasnayeen\Themes\ThemesPlugin::make(),
-                \Njxqlus\FilamentProgressbar\FilamentProgressbarPlugin::make()->color('#29b'),
-                \DiogoGPinto\AuthUIEnhancer\AuthUIEnhancerPlugin::make()
-                    ->showEmptyPanelOnMobile(false)
-                    ->formPanelPosition('right')
-                    ->formPanelWidth('40%')
-                    ->emptyPanelBackgroundImageOpacity('70%')
-                    ->emptyPanelBackgroundImageUrl('https://picsum.photos/seed/picsum/1260/750.webp/?blur=1'),
-                \Awcodes\LightSwitch\LightSwitchPlugin::make()
-                    ->position(\Awcodes\LightSwitch\Enums\Alignment::BottomCenter)
-                    ->enabledOn([
-                        'auth.login',
-                        'auth.password',
-                    ]),
+                \Njxqlus\FilamentProgressbar\FilamentProgressbarPlugin::make()->color('#6D3AA0'),
                 \Joaopaulolndev\FilamentEditProfile\FilamentEditProfilePlugin::make()
                     ->slug('my-profile')
                     ->setTitle('My Profile')
@@ -117,7 +115,6 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
-                \Hasnayeen\Themes\Http\Middleware\SetTheme::class,
             ])
             ->authMiddleware([
                 Authenticate::class,

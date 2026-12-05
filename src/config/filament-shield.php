@@ -78,7 +78,7 @@ return [
             'FilamentInfoWidget',
         ],
 
-        'resources' => ['PermohonanResource', 'JenisLayananResource', 'LogAktivitasResource'],
+        'resources' => ['PermohonanResource', 'JenisLayananResource', 'LogAktivitasResource', 'BeritaResource'],
     ],
 
     'discovery' => [

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" role="img" aria-label="Gambar berita">
+    <rect width="160" height="100" fill="#f1eaf9"/>
+    <circle cx="132" cy="18" r="26" fill="#e3d5f5"/>
+    <circle cx="24" cy="88" r="34" fill="#e8ddf7"/>
+    <path d="M44 28h72v48H44z" fill="#fff" stroke="#cdb9e8" stroke-width="2"/>
+    <path d="M54 40h52M54 49h52M54 58h34" stroke="#b99bd9" stroke-width="3" stroke-linecap="round"/>
+    <path d="M112 66h12v10h-12z" fill="#6d3aa0"/>
+</svg>

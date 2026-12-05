@@ -22,6 +22,8 @@ Route::get('/', [\App\Http\Controllers\Publik\BerandaPublikController::class, 't
 Route::get('/profil', \App\Http\Controllers\Publik\ProfilDesaController::class)->name('profil');
 Route::get('/layanan', [\App\Http\Controllers\Publik\JenisLayananController::class, 'daftar'])->name('layanan.daftar');
 Route::get('/layanan/{slug}', [\App\Http\Controllers\Publik\JenisLayananController::class, 'detail'])->name('layanan.detail');
+Route::get('/berita', [\App\Http\Controllers\Publik\BeritaPublikController::class, 'index'])->name('berita.index');
+Route::get('/berita/{slug}', [\App\Http\Controllers\Publik\BeritaPublikController::class, 'tampil'])->name('berita.tampil');
 
 // Akses dokumen privat: pemilik permohonan atau petugas (PRD 7.16)
 \Illuminate\Support\Facades\Route::get('/dokumen/{dokumen}', [\App\Http\Controllers\DokumenController::class, 'tampil'])

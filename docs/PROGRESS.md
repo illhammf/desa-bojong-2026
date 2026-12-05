@@ -2,7 +2,7 @@
 
 > File serah-terima antar sesi Claude. Kirim file ini di awal percakapan baru, lalu minta
 > Claude melanjutkan dari bagian "Langkah Berikutnya". Perbarui setiap satu tahap selesai.
-> Terakhir diperbarui: 2026-12-03
+> Terakhir diperbarui: 2026-12-05
 
 ## 1. Ringkasan Proyek
 - Website pengajuan dan pemantauan layanan administrasi Balai Desa Bojong, Kab. Tangerang (tugas kelompok PPL).
@@ -80,16 +80,17 @@
 | `isian_permohonan` | `permohonan_id`, `persyaratan_id` (unik gabungan), `nilai_isian` |
 | `dokumen` | `permohonan_id`, `persyaratan_id` null, `nama_file`, `lokasi_file`, `tipe_file`, `ukuran_file` (byte), `status_verifikasi` (belum_diperiksa/sesuai/tidak_sesuai), `tanggal_upload` |
 | `riwayat_status` | `permohonan_id`, `petugas_id` null (-> petugas), `status`, `keterangan`, `waktu_perubahan` |
-| `pengaturan_situs` | nama_situs, tagline, logo, foto_beranda, nama_instansi, alamat_kantor, kode_pos, telepon, whatsapp, email, jam_layanan, judul_hero, deskripsi_hero, pengumuman, judul_informasi, isi_informasi, langkah_alur json, catatan_pengambilan, teks_footer |
+| `pengaturan_situs` | nama_situs, tagline, logo, foto_beranda, nama_instansi, alamat_kantor, kode_pos, telepon, whatsapp, email, jam_layanan, judul_hero, deskripsi_hero, pengumuman, judul_informasi, isi_informasi, struktur_organisasi json, langkah_alur json, catatan_pengambilan, teks_footer |
+| `berita` | judul, slug unik, kategori, ringkasan, isi, gambar, penulis, status (draf/terbit), tanggal_terbit, unggulan |
 
 ## 6. Status Pengerjaan
 Legenda: [x] terbukti (ada keluaran uji/konfirmasi pengguna), [~] kode sudah diberikan tapi belum terbukti, [ ] belum dikerjakan.
 
 **Fondasi**
 - [x] Boilerplate, kontainer, BRD, PRD, diagram 6.6 dan 6.7
-- [x] 11 migration, 2 enum status (+ `StatusVerifikasiDokumen`), 10 model + relasi
+- [x] 14 migration, 2 enum status (+ `StatusVerifikasiDokumen`), 11 model + relasi
 - [x] `User.php` (relasi profil, `canAccessPanel()` berbasis role aktif), 4 role, `HakAksesSeeder`
-- [x] Seeder: 20 layanan, 51 persyaratan (SRS 6.4), pengaturan situs, 5 permohonan contoh + 10 dokumen PDF (env local)
+- [x] Seeder: 20 layanan, 51 persyaratan (SRS 6.4), pengaturan situs + struktur pelayanan, 4 berita contoh, 5 permohonan contoh + 10 dokumen PDF (env local)
 
 **Panel pengelola (Filament)**
 - [x] `JenisLayananResource` + `PersyaratanRelationManager` (form dinamis, aturan hapus/nonaktif)
@@ -123,18 +124,20 @@ Legenda: [x] terbukti (ada keluaran uji/konfirmasi pengguna), [~] kode sudah dib
 - [x] Proteksi 4 role inti (event `Role::deleting/updating` di `AppServiceProvider`; teruji tinker: hapus dan ganti nama ditolak, peran non-inti bebas). Uji lewat halaman Role di browser belum dikonfirmasi.
 
 **Desain publik (Blade) — portal masyarakat (2026-12-03)**
-- [x] Redesign total halaman publik (beranda, katalog/detail layanan, profil desa, masuk/daftar, dashboard warga, formulir pengajuan/perbaikan, status/riwayat, halaman sukses, halaman galat) dengan fondasi Modern Institusional: palet ungu-900 `#3B1F5E` + emas `#C99A3E`, kertas hangat `#FAF8F4`, tipografi Plus Jakarta Sans (self-hosted, 400–800), radius 4px, bayangan halus, inline SVG ikon (~50), ilustrasi SVG Balai Desa; `src/public/css/publik.css` (mobile-first 640/900/1000/1200, tanpa build step) dan `src/public/js/publik.js` (tanpa dependensi). Animasi: progres gulir, reveal on scroll (`akan-muncul` + `--jeda`), angka berjalan, drawer, overlay pencarian, dropdown, tema, dialog keluar, form progress; pengumuman kini marquee; jam layanan berjalan (WIB via `window.SITUS_LAYANAN`); peta kantor diganti ilustrasi SVG (`x-publik.peta-lokasi`, tanpa iframe); tombol WhatsApp call center (`.tombol-wa-kontak`). Halaman galat publik: tata letak split dua kolom + aksi kembali ke beranda; `lang="id"`, aksesi lanjut.
+- [x] Redesign total halaman publik (beranda, katalog/detail layanan, profil desa, masuk/daftar, dashboard warga, formulir pengajuan/perbaikan, status/riwayat, halaman sukses, halaman galat) dengan fondasi Institusional Bersih: palet putih-ungu Kabupaten Tangerang (ungu-900 `#3B1F5E`, ungu-700 `#6D3AA0`, lavender `#F4EEFB`, kertas putih), tipografi Plus Jakarta Sans (self-hosted, 400–800), radius 8–16px, bayangan halus, inline SVG ikon (~50), ilustrasi SVG Balai Desa; `src/public/css/publik.css` (mobile-first 640/760/900/1000/1200, tanpa build step) dan `src/public/js/publik.js` (tanpa dependensi). Animasi: progres gulir, reveal on scroll (`akan-muncul` + `--jeda`), angka berjalan, drawer, overlay pencarian, dropdown, tema gelap, dialog keluar, form progress; pengumuman marquee; jam layanan berjalan (WIB via `window.SITUS_LAYANAN`); peta kantor diganti ilustrasi SVG (`x-publik.peta-lokasi`, tanpa iframe); tombol WhatsApp/pusat bantuan melayang (`.tombol-wa-kontak`, mengecil menjadi lingkaran di ponsel). Halaman galat publik: tata letak split dua kolom + aksi kembali ke beranda; `lang="id"`, aksesi lanjut.
 - [x] Detail layanan: hero dengan ringkasan pengajuan + poin alur pengajuan; CTA dinamis berdasarkan status akun (`Ajukan Layanan Ini` / `Masuk untuk Mengajukan`).
-- [x] Backend panel admin: login kustom Filament (`App\Filament\Pages\Auth\Login` + view `filament.admin.pages.auth.login`; satu akar HTML Livewire, kartu dua kolom brand ungu/emas, aksi ke Portal Desa Bojong pada menu pengguna), branding panel (font Plus Jakarta Sans, primer ungu-900 `#3B1F5E`), tema khusus `src/resources/css/filament/admin/theme.css`. Perlu perubahan: login kini 200, form dan field render, tanpa error konsol.
-- [x] Pengujian desain publik: `PublikBerandaLayananTest`, `PublikMasukDaftarTest`, `HalamanGalatTest` lulus (67 tes, 274 assertions) setelah perbaikan regresi teks/layout; `PanelAksesTest` lulus; gerbang mutu `--cepat` penuh lulus (346 tes, 1416 assertions, audit bersih, sintaks OK, konsistensi status OK).
+- [x] Backend panel admin: login kustom Filament layar penuh (`App\Filament\Pages\Auth\Login` + view `filament.admin.pages.auth.login` dan layout tanpa kartu bawaan) dengan tautan kembali ke portal desa yang menonjol, panel ungu editorial, form putih, serta footer responsif; dashboard kustom dengan banner sambutan ungu dan aksi cepat sesuai peran (petugas 3 aksi, admin/super admin 5 aksi); branding panel (font Plus Jakarta Sans, primer ungu-900 `#3B1F5E`), sidebar ungu gelap dengan kontras label/ikon yang sudah diperbaiki, footer identitas + tautan portal, avatar inisial lokal (tanpa Gravatar), dan tema `src/resources/css/filament/admin/theme.css`. Grafik dashboard memakai palet ungu; sumbu donat disembunyikan dan label layanan disingkat agar tidak terpotong di ponsel. Menu Berita Desa, badge draf, filter status/kategori, aksi lihat di portal, serta dialog hapus berbahasa Indonesia.
+- [x] Berita desa: tabel `berita`, model `Berita` (scope terbit, URL slug, ringkasan, tanggal Indonesia, log aktivitas), seeder 4 kabar contoh, `BeritaResource` untuk admin/super admin (CRUD, unggah gambar ke disk publik, unggulan, status draf/terbit, badge draf), serta halaman publik `/berita` dan `/berita/{slug}` dengan pencarian, filter kategori, sorotan utama, kartu, dan dark mode. Beranda menampilkan tiga kabar terbaru. Gambar kosong memakai komposisi editorial (pola dokumen, cincin, monogram, ikon kategori), bukan huruf besar yang kosong. Teruji: `PublikBeritaTest` (8 tes) dan uji peramban buat/ubah/hapus/unggah gambar (200, tanpa error konsol, gambar tampil 1280×720).
+- [x] Struktur pelayanan desa: field repeater `struktur_organisasi` pada Pengaturan Situs (jabatan, nama opsional, ikon, deskripsi; 1–8 unit, dapat diurutkan), migrasi pengisi awal untuk basis data lama, komponen publik `x-publik.struktur-pelayanan` di beranda dan profil. Nama pejabat tidak diciptakan; administrator dapat melengkapinya. Teruji: `UiHalamanKhususTest` (simpan susunan) dan `PublikBeritaTest` (tampil di beranda).
+- [x] Pengujian desain publik dan panel: `PublikBerandaLayananTest`, `PublikBeritaTest` (8 tes), `PublikMasukDaftarTest`, `HalamanGalatTest`, `PanelAksesTest`, `UiHalamanKhususTest` lulus; gerbang mutu `--cepat` 2026-12-05 lulus (355 tes, 1460 assertions, audit bersih, sintaks OK, konsistensi status OK). Tinjauan peramban 1440×950 dan 390×844 pada beranda, `/berita`, `/profil`, login admin, serta dashboard admin/petugas: tidak ada overflow horizontal, error konsol, atau permintaan gagal (selain aset yang memang dibatalkan saat navigasi).
 
 **Belum dikerjakan**
 - [x] Logika akun masyarakat: `RegistrasiService` (FR-01), `AutentikasiService` (FR-02/03/32; pesan gagal seragam, batas 5 percobaan/menit), `PastikanAkunAktif`, `AksesPermohonanPolicy` + `Permohonan::milik()` (FR-11/43, BR-02). Teruji: `RegistrasiTest`, `AutentikasiTest`, `AksesPermohonanTest`.
-- [x] Test Pest permanen: gerbang mutu lulus pada 2026-12-03 sebelum implementasi alur warga terbaru: 344 tes, 1411 assertions. Lapisan service/kebijakan: pengajuan, perbaikan, alur status, audit, hak akses BR-05/30..33, peran inti, seeder, akses dokumen, registrasi, autentikasi, akses permohonan, konsistensi status, halaman galat, pemeriksa produksi, kondisi startup, kategori layanan, dependensi langsung. Lapisan UI Filament (Livewire): `UiPermohonanTest`, `UiMasterDataTest`, `UiAkunTest`, `UiHalamanKhususTest`, `LogAktivitasTest`; halaman publik baru masih perlu tes HTTP. Helper: `tests/Support/Skenario.php`.
+- [x] Test Pest permanen: gerbang mutu lulus pada 2026-12-05: 355 tes, 1460 assertions. Lapisan service/kebijakan: pengajuan, perbaikan, alur status, audit, hak akses BR-05/30..33, peran inti, seeder, akses dokumen, registrasi, autentikasi, akses permohonan, konsistensi status, halaman galat, pemeriksa produksi, kondisi startup, kategori layanan, dependensi langsung. Lapisan UI Filament (Livewire): `UiPermohonanTest`, `UiMasterDataTest`, `UiAkunTest`, `UiHalamanKhususTest`, `LogAktivitasTest`. Halaman publik: `PublikBerandaLayananTest`, `PublikBeritaTest`, `PublikMasukDaftarTest`, `HalamanGalatTest`; alur formulir/unggahan/status warga masih perlu tes HTTP. Helper: `tests/Support/Skenario.php`.
 - [~] Rapikan menu: Role dan Log Aktivitas masuk grup "Pengaturan" (override `src/lang/vendor/*/{en,id}`), Overlook dan `LatestAccessLogs` dibuang, `JenisLayananPolicy` + `PersyaratanPolicy` (master data hanya admin/super admin; sebelumnya petugas bisa mengaksesnya). Belum dikonfirmasi.
 - [ ] Audit kelengkapan FR-01..51 dan BR terhadap kode (matriks `docs/TRACEABILITY.md`)
 - [ ] Stub controller kosong (`JenisLayananController`, `PermohonanController`) dipakai atau dihapus (tergantung rancangan Blade)
-- [~] Halaman Blade warga: masuk/daftar, beranda publik, katalog dan detail layanan, dashboard warga, formulir dinamis, status/riwayat, unggah privat, dan perbaikan sudah memiliki implementasi. `view:cache`, `php -l` controller baru, daftar rute, dan `git diff --check` lulus. Suite HTTP dan pemeriksaan visual HP/desktop belum dijalankan untuk irisan ini.
+- [~] Halaman Blade warga: masuk/daftar, beranda publik, berita, katalog dan detail layanan, profil desa, dashboard warga, formulir dinamis, status/riwayat, unggah privat, dan perbaikan sudah memiliki implementasi. Beranda, berita, katalog, detail, profil, dan panel admin sudah diuji HTTP serta tinjauan visual HP/desktop; alur formulir, unggahan, status, dan perbaikan warga masih perlu tes HTTP menyeluruh.
 
 ## 7. Peta Kode Penting (backend)
 - `app/Services/AlurStatusService.php`: satu-satunya pintu ubah status (cek petugas, transisi, catatan wajib, dokumen Sesuai, riwayat + log).
@@ -142,6 +145,9 @@ Legenda: [x] terbukti (ada keluaran uji/konfirmasi pengguna), [~] kode sudah dib
 - `app/Http/Controllers/Publik/PermohonanWargaController.php`: daftar milik warga, formulir layanan dinamis, rincian status/riwayat, dan perbaikan; semua simpanan tetap memanggil `PengajuanService`.
 - `app/Services/PenggunaService.php`: aturan akun (peran yang boleh dipilih, BR-30/31/32), `terapkan()` menyelaraskan role dan tabel profil.
 - `app/Http/Controllers/DokumenController.php` + rute `dokumen.tampil` (`/dokumen/{dokumen}`); rute sementara `login` mengarah ke `/admin/login`.
+- `app/Models/Berita.php`, `app/Http/Controllers/Publik/BeritaPublikController.php`, `app/Filament/Admin/Resources/BeritaResource.php`, dan `resources/views/publik/berita/*`: berita desa (publik hanya status terbit dan tanggal sudah tiba).
+- `resources/views/components/publik/struktur-pelayanan.blade.php`: bagan struktur dari `pengaturan_situs.struktur_organisasi`; dapat diedit lewat `PengaturanSitusPage`.
+- `app/Models/User.php::getFilamentAvatarUrl()`: avatar inisial lokal (data URI) tanpa Gravatar.
 - `app/Policies/UserPolicy.php` (menerima record target). `app/Listeners/CatatAutentikasi.php`.
 - `database/seeders/*`, `database/uji_pengajuan.php`, `database/uji_audit.php`.
 
@@ -155,12 +161,13 @@ Legenda: [x] terbukti (ada keluaran uji/konfirmasi pengguna), [~] kode sudah dib
 - Desain Figma perlu disesuaikan: batas 2 MB -> 5 MB, hapus teks Dukcapil/notifikasi, tambah kolom alamat di registrasi, ganti "SIPADES", halaman Super Admin belum ada desain.
 
 ## 9. Langkah Berikutnya
-Posisi: backend, panel pengelola, dan halaman utama alur warga sudah tersedia. Sebagian alur Blade baru belum memiliki bukti tes HTTP atau tinjauan visual manual. Sebelum commit jalankan `scripts/gerbang-mutu.sh --cepat`; untuk perubahan besar gunakan gerbang lengkap.
-1. Tinjau di browser halaman beranda, layanan, formulir, daftar permohonan, rincian status, dan perbaikan pada HP serta desktop. Sesuaikan jarak, urutan konten, dan bahasa dari temuan nyata; simpan tangkapan layar penerimaan.
-2. Tambahkan/jalankan tes HTTP untuk alur pengajuan, unggahan, akses milik sendiri, perubahan status, dan perbaikan sebelum menandai FR terkait terbukti.
-3. Satukan halaman masuk (BRD FR-32 satu halaman login): arahkan `/admin/login` ke `/masuk` setelah halaman publik stabil.
-4. Ukur NFR-07/08/10 setelah pengujian alur dan tampilan selesai; NFR-06 HTTPS dan cookie aman tetap diperiksa saat deploy (`app:periksa-produksi`).
+Posisi: backend, panel pengelola, portal publik, berita desa, struktur pelayanan, dan login/dashboard kustom sudah tersedia. Redesign putih-ungu telah melewati gerbang mutu `--cepat` (355 tes, 1460 assertions) dan tinjauan peramban desktop/ponsel. Sisa pekerjaan adalah penerimaan akhir, aset brand dari desa, tes alur warga yang belum tersentuh, lalu commit dan rilis.
+1. Penerimaan visual akhir dengan pengguna pada beranda, `/berita`, `/profil`, login admin, dan dashboard (desktop + ponsel). Bila logo Kabupaten Tangerang atau ekspor Figma diberikan, pasang asetnya sebagai pengganti lambang sementara; jangan mengarang nama pejabat atau data desa.
+2. Uji HTTP end-to-end alur warga: formulir dinamis, unggahan dokumen (PDF/JPG/PNG maks 5 MB), status/riwayat, perbaikan, dan akses milik sendiri. Ini irisan terbesar yang belum memiliki bukti HTTP menyeluruh.
+3. Sebelum produksi, pastikan `php artisan storage:link` aktif untuk gambar berita di disk publik dan jalankan `app:periksa-produksi` sampai SIAP. Penghapusan berita sudah membersihkan berkas gambarnya; penggantian gambar perlu dicek sekali di server produksi.
+4. Ukur NFR-07/08/10 setelah pengujian alur dan tampilan selesai; NFR-06 HTTPS dan cookie aman tetap diperiksa saat deploy.
 5. Di luar kode: konfirmasi dengan desa persyaratan kondisional (SKTM, Beda Nama, Ijin Keramaian, Surat Keterangan Umum, Surat Pindah pada KK) dan estimasi waktu per layanan; uji klon bersih oleh rekan (NFR-25).
+6. Setelah penerimaan, commit redesign, berita, struktur, tema admin, dan aset build. Jalankan gerbang mutu lengkap sebelum rilis.
 
 ## 10. Prompt Lanjut untuk Claude Baru
 "Lanjutkan proyek Desa Bojong dari file PROGRESS.md ini. Jangan mulai dari awal dan jangan ubah keputusan di bagian 4.

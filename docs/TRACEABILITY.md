@@ -1,14 +1,14 @@
 # TRACEABILITY: Kebutuhan BRD terhadap Kode dan Bukti
 
-> Terakhir diperbarui: 2026-12-03. Acuan: BRD v2 (FR-01..51, BR-01..33, NFR).
+> Terakhir diperbarui: 2026-12-05. Acuan: BRD v2 (FR-01..51, BR-01..33, NFR).
 > ✅ terbukti tes otomatis (`dca test`) | 🟡 ada tapi belum teruji otomatis atau baru sebagian | 🧩 logika siap, menunggu halaman Blade | ❌ belum ada
 
 ## Fungsional (FR)
 | Kode | Kebutuhan | Status | Bukti / Catatan |
 |---|---|---|---|
-| FR-01 | Registrasi masyarakat (NIK 16 digit unik, data wajib) | 🧩 | `RegistrasiTest` (NIK, email, nomor seluler, kata sandi, atomik, peran terkunci). Halaman Blade belum. |
+| FR-01 | Registrasi masyarakat (NIK 16 digit unik, data wajib) | ✅ | `RegistrasiTest` (NIK, email, nomor seluler, kata sandi, atomik, peran terkunci) dan `PublikMasukDaftarTest` (halaman `/daftar`, validasi tiap isian, NIK/email ganda, batas laju, akun hasil daftar dapat masuk). |
 | FR-02 | Login email + kata sandi, tolak akun nonaktif | ✅ | `AutentikasiTest` (pesan seragam, nonaktif ditolak, batas percobaan), `AksesPermohonanTest` (nonaktif di tengah sesi). Halaman login Blade sudah direalisasi (`/masuk` + dialog), login panel kustom (`App\Filament\Pages\Auth\Login`). |
-| FR-03 | Logout, halaman terproteksi tertutup | 🧩 | `AutentikasiTest` (keluar, tercatat log), `DokumenAksesTest` (tamu diarahkan ke login). Tombol logout Blade belum. |
+| FR-03 | Logout, halaman terproteksi tertutup | ✅ | `AutentikasiTest` (keluar, tercatat log), `PublikMasukDaftarTest` (tombol keluar Blade mengakhiri sesi, kembali ke `/masuk`), `DokumenAksesTest` (tamu diarahkan ke login). |
 | FR-04 | Daftar 20 layanan | ✅ | Daftar publik dikelompokkan dari data aktif di `JenisLayananController` (`PublikBerandaLayananTest`: 20 layanan tersedia, kelompok kategori, detail slug, estimasi, cara pengambilan); tes HTTP irisan publik lulus. |
 | FR-05 | Tampilkan persyaratan (isian/dokumen) | ✅ | Formulir dinamis dan detail memakai persyaratan aktif dari `JenisLayanan`/`PengajuanService`; detail teruji lewat HTTP (`PublikBerandaLayananTest`: Persyaratan Layanan + persyaratan item). |
 | FR-06 | Pilih layanan lalu ke formulir | ✅ | CTA detail mengarah ke `permohonan.buat`; tautan formulir teruji lewat HTTP (`PublikBerandaLayananTest`: Ajukan Layanan Ini + /permohonan/buat/{id}). |
@@ -58,6 +58,14 @@
 | FR-50 | Minimal satu Super Admin aktif | ✅ | `HakAksesTest` |
 | FR-51 | Catat aktivitas penting | ✅ | `AuditTest`. Log tidak dapat diubah/dihapus siapa pun, walau Super Admin memegang seluruh permission: `KondisiStartupTest`. |
 
+## Fitur pendukung di luar FR (redesign 2026-12)
+| Fitur | Status | Bukti / Catatan |
+|---|---|---|
+| Berita dan informasi desa | ✅ | Tabel/model `Berita`, `BeritaSeeder` (4 kabar), `BeritaResource` (admin/super admin; CRUD + unggah gambar + unggulan + draf/terbit), halaman `/berita` dan `/berita/{slug}` dengan pencarian, filter kategori, sorotan, kartu, beranda, serta dark mode. `PublikBeritaTest` (8 tes: hanya terbit, tanggal masa depan, pencarian/filter, create panel, slug unik, hapus gambar, role) dan uji peramban buat/ubah/hapus/unggah gambar tanpa error konsol. |
+| Struktur pelayanan desa | ✅ | Repeater `struktur_organisasi` di Pengaturan Situs, migrasi pengisi awal, komponen `x-publik.struktur-pelayanan` di beranda dan profil. `UiHalamanKhususTest` (simpan susunan) dan `PublikBeritaTest` (tampil di beranda). Nama pejabat boleh kosong; tidak ada data pejabat yang dikarang. |
+| Login dan dashboard admin kustom | ✅ | Login layar penuh dengan tautan portal, banner sambutan + aksi cepat sesuai peran, sidebar/footer identitas, avatar inisial lokal, grafik ungu tanpa sumbu donat dan label yang terpotong, dialog hapus berbahasa Indonesia. Uji peramban desktop/ponsel: 200, tanpa overflow/error konsol; role petugas hanya melihat menu pelayanan. |
+| Portal publik putih-ungu responsif | ✅ | `publik.css`/`publik.js` tanpa build step; tinjauan 1440×950 dan 390×844 pada beranda, berita, profil, login/dashboard admin. `PublikBerandaLayananTest`, `PublikBeritaTest`, `PublikMasukDaftarTest`, `HalamanGalatTest`, `PanelAksesTest`. |
+
 ## Aturan Bisnis (BR)
 | Kode | Status | Bukti / Catatan |
 |---|---|---|
@@ -86,12 +94,12 @@
 | NFR-06 | HTTPS | 🟡 | Lokal HTTPS. Produksi menunggu sertifikat. |
 | NFR-07/08/10 | Kinerja (95% ≤ 3 dtk, ≤ 5 dtk, 20 pengguna) | ❌ | Belum diukur. |
 | NFR-09 | Umpan balik unggahan | 🟡 | Input berkas menampilkan nama/ukuran dan kesalahan ukuran; belum diuji manual di peramban. |
-| NFR-11..15 | Bahasa Indonesia, navigasi, responsif | 🟡 | Halaman publik memakai Bahasa Indonesia, navigasi seluler, CSS responsif, dan animasi yang menghormati `prefers-reduced-motion`; perlu tinjauan manual pada HP dan desktop. |
+| NFR-11..15 | Bahasa Indonesia, navigasi, responsif | 🟡 | Halaman publik memakai Bahasa Indonesia, navigasi seluler, CSS responsif, dan animasi yang menghormati `prefers-reduced-motion`. Tinjauan peramban 2026-12-05 pada 1440×950 dan 390×844 untuk beranda, berita, profil, login admin, dan dashboard: tanpa overflow horizontal atau error konsol. Uji lintas peramban/perangkat fisik belum dilakukan. |
 | NFR-16 | Gagal simpan tidak tampil sebagai sukses | ✅ | `KegagalanSimpanTest` (pengajuan dan perbaikan yang gagal tidak meninggalkan permohonan, dokumen, atau berkas; dokumen lama tetap utuh; pengajuan dapat diulang) |
 | NFR-17 | Kirim ganda tidak menggandakan | ✅ | `PengajuanTest` |
 | NFR-18 | Pencadangan dan pemulihan | ✅ | `scripts/uji-pemulihan.sh` di MariaDB sungguhan: 19 dari 19 tabel identik (jumlah baris + checksum), 11 berkas identik (SHA-256), aplikasi lolos pada data pulihan. Skrip: `cadangkan.sh`, `pulihkan.sh`. Panduan: `docs/PEMULIHAN.md`. |
 | NFR-19 | Pesan gangguan tanpa rincian teknis | ✅ | `HalamanGalatTest` (403/404/419/429/500/503 berbahasa Indonesia; galat sistem tanpa rincian teknis saat debug mati). Di produksi pastikan lewat `dca app:periksa-produksi` (`ProduksiTest`). |
-| NFR-20..22 | Kompatibilitas peramban dan layar | 🟡 | Breakpoint dan komponen responsif tersedia; perlu tinjauan manual pada peramban dan ukuran layar target. |
+| NFR-20..22 | Kompatibilitas peramban dan layar | 🟡 | Breakpoint dan komponen responsif tersedia; tinjauan Chromium desktop/ponsel 2026-12-05 lulus. Perlu uji peramban lain (Firefox/Safari) dan ukuran layar target sebelum produksi. |
 | NFR-23 | Pemisahan tanggung jawab | ✅ | Bukti struktural, bukan tes otomatis: aturan bisnis berada pada lapisan Service dan Kebijakan yang terpisah dari tampilan (panel Filament hanya memanggilnya), diuraikan pada `docs/PANDUAN.md` bagian 5; tiap lapisan memiliki tes sendiri. |
 | NFR-24 | Layanan dan persyaratan tanpa ubah kode | ✅ | `PengajuanTest` (isian ditambah admin), `SeederTest` |
 | NFR-25 | Dokumentasi cara menjalankan | ✅ | `docs/PANDUAN.md` (menjalankan, arsitektur, pengujian, produksi), `README.md`, `docs/PEMULIHAN.md`. Disarankan diuji oleh rekan pada mesin yang bersih. |
@@ -102,7 +110,7 @@
 | Tambahan | Pencatatan aktivitas | ✅ | `AuditTest` |
 
 ## Celah backend yang tersisa (urut prioritas)
-1. Jalankan tes HTTP dan uji penerimaan peramban untuk halaman Blade warga yang baru, termasuk unggahan, status, akses milik sendiri, serta tampilan HP dan desktop.
+1. Uji HTTP end-to-end alur warga: formulir dinamis, unggahan dokumen, status/riwayat, perbaikan, dan akses milik sendiri. Beranda, berita, katalog, detail layanan, profil, login, dan panel admin sudah diuji HTTP/visual.
 2. Pengukuran kinerja NFR-07/08/10 setelah alur utama diuji.
 3. Konfirmasi dengan desa persyaratan kondisional dan estimasi waktu per layanan.
-4. Sebelum produksi: jalankan `dca app:periksa-produksi` sampai SIAP (ganti kata sandi root basis data, jangan buka port 13306 keluar, hapus akun demo, HTTPS dan cookie aman).
+4. Sebelum produksi: jalankan `dca app:periksa-produksi` sampai SIAP (ganti kata sandi root basis data, jangan buka port 13306 keluar, hapus akun demo, HTTPS dan cookie aman), dan pastikan `php artisan storage:link` aktif untuk gambar berita.

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#3b1f5e">
+    <meta name="theme-color" content="#4a2070">
     <title>{{ $judulHalaman !== '' ? $judulHalaman . ' | ' : '' }}{{ $situs->nama_situs ?: 'Pemerintah Desa Bojong' }}</title>
     @if ($deskripsiHalaman)<meta name="description" content="{{ $deskripsiHalaman }}">@endif
     <script>
@@ -53,6 +53,9 @@
                 @if ($situs->telepon)
                     <a class="bilah-info" href="tel:{{ preg_replace('/[^0-9+]/', '', $situs->telepon) }}"><x-publik.ikon nama="telepon" :ukuran="14" /> {{ $situs->telepon }}</a>
                 @endif
+                @if (! $situs->telepon && ! $situs->whatsapp)
+                    <a class="bilah-info" href="{{ route('profil') }}#bantuan"><x-publik.ikon nama="whatsapp" :ukuran="14" /> Pusat bantuan</a>
+                @endif
             </div>
         </div>
     </div>
@@ -71,11 +74,13 @@
                 <a href="{{ route('beranda.publik') }}" @class(['aktif' => $halamanAktif === 'beranda']) @if($halamanAktif === 'beranda') aria-current="page" @endif>Beranda</a>
                 <a href="{{ route('profil') }}" @class(['aktif' => $halamanAktif === 'profil']) @if($halamanAktif === 'profil') aria-current="page" @endif>Profil Desa</a>
                 <a href="{{ route('layanan.daftar') }}" @class(['aktif' => $halamanAktif === 'layanan']) @if($halamanAktif === 'layanan') aria-current="page" @endif>Layanan</a>
+                <a href="{{ route('berita.index') }}" @class(['aktif' => $halamanAktif === 'berita']) @if($halamanAktif === 'berita') aria-current="page" @endif>Berita</a>
                 <div class="nav-dropdown" data-dropdown>
                     <button type="button" class="nav-dropdown-tombol" data-dropdown-tombol aria-expanded="false" aria-haspopup="true">
                         Informasi <x-publik.ikon nama="panah-bawah" :ukuran="14" />
                     </button>
                     <div class="nav-dropdown-panel" data-dropdown-panel>
+                        <a href="{{ route('berita.index') }}"><x-publik.ikon nama="informasi" :ukuran="17" /><span>Berita desa</span></a>
                         <a href="{{ route('profil') }}#alur-layanan"><x-publik.ikon nama="daftar" :ukuran="17" /><span>Alur pelayanan</span></a>
                         <a href="{{ route('profil') }}#jam-layanan"><x-publik.ikon nama="jam" :ukuran="17" /><span>Jam layanan</span></a>
                         <a href="{{ route('profil') }}#bantuan"><x-publik.ikon nama="bantuan" :ukuran="17" /><span>Pusat bantuan</span></a>
@@ -166,6 +171,7 @@
                 <h2>Informasi</h2>
                 <ul>
                     <li><a href="{{ route('profil') }}">Profil desa</a></li>
+                    <li><a href="{{ route('berita.index') }}">Berita desa</a></li>
                     <li><a href="{{ route('profil') }}#alur-layanan">Alur pelayanan</a></li>
                     <li><a href="{{ route('profil') }}#jam-layanan">Jam layanan</a></li>
                     <li><a href="{{ route('profil') }}#bantuan">Pusat bantuan</a></li>
@@ -178,6 +184,7 @@
                     @if ($situs->telepon)<li><a href="tel:{{ preg_replace('/[^0-9+]/', '', $situs->telepon) }}"><x-publik.ikon nama="telepon" :ukuran="16" /> {{ $situs->telepon }}</a></li>@endif
                     @if ($situs->whatsapp)<li><a href="https://wa.me/{{ $nomorWhatsapp }}" target="_blank" rel="noopener"><x-publik.ikon nama="whatsapp" :ukuran="16" /> {{ $situs->whatsapp }}</a></li>@endif
                     @if ($situs->email)<li><a href="mailto:{{ $situs->email }}"><x-publik.ikon nama="surat" :ukuran="16" /> {{ $situs->email }}</a></li>@endif
+                    @if (! $situs->telepon && ! $situs->whatsapp)<li><a href="{{ route('profil') }}#bantuan"><x-publik.ikon nama="whatsapp" :ukuran="16" /> Pusat bantuan warga</a></li>@endif
                     <li><a href="{{ $tautanPeta }}" target="_blank" rel="noopener"><x-publik.ikon nama="peta" :ukuran="16" /> Buka peta lokasi</a></li>
                 </ul>
                 <p class="kaki-catatan">Surat resmi diambil langsung di Balai Desa dengan tanda tangan basah dan stempel desa.</p>
@@ -228,6 +235,7 @@
             <a href="{{ route('beranda.publik') }}"><x-publik.ikon nama="beranda" :ukuran="18" /> Beranda</a>
             <a href="{{ route('profil') }}"><x-publik.ikon nama="profil" :ukuran="18" /> Profil Desa</a>
             <a href="{{ route('layanan.daftar') }}"><x-publik.ikon nama="layanan" :ukuran="18" /> Layanan</a>
+            <a href="{{ route('berita.index') }}"><x-publik.ikon nama="informasi" :ukuran="18" /> Berita</a>
             <a href="{{ route('status') }}"><x-publik.ikon nama="status" :ukuran="18" /> Cek Status</a>
         </nav>
         <div class="laci-bagian">
@@ -279,7 +287,10 @@
 
     <button type="button" class="tombol-kembali-atas" data-kembali-atas aria-label="Kembali ke bagian atas" title="Kembali ke atas" hidden><x-publik.ikon nama="panah-atas" :ukuran="20" /></button>
 
-    <a class="tombol-wa-kontak" href="https://wa.me/{{ $nomorWhatsapp }}" target="_blank" rel="noopener" aria-label="Hubungi layanan melalui WhatsApp"><x-publik.ikon nama="whatsapp" :ukuran="26" /></a>
+    <a class="tombol-wa-kontak {{ $nomorWhatsapp === '' ? 'tanpa-nomor' : '' }}" href="{{ $nomorWhatsapp !== '' ? 'https://wa.me/'.$nomorWhatsapp : route('profil').'#bantuan' }}" @if ($nomorWhatsapp !== '') target="_blank" rel="noopener" @endif aria-label="{{ $nomorWhatsapp !== '' ? 'Hubungi layanan melalui WhatsApp' : 'Buka pusat bantuan' }}">
+        <x-publik.ikon nama="whatsapp" :ukuran="24" />
+        <span>{{ $nomorWhatsapp !== '' ? 'WhatsApp layanan' : 'Pusat bantuan' }}</span>
+    </a>
 
     <script src="{{ asset('js/publik.js') }}?v={{ file_exists(public_path('js/publik.js')) ? filemtime(public_path('js/publik.js')) : 1 }}" defer></script>
 </body>

@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Widgets;
 
 use App\Models\JenisLayanan;
 use Filament\Widgets\ChartWidget;
+use Illuminate\Support\Str;
 
 class VolumeLayananChart extends ChartWidget
 {
@@ -38,9 +39,15 @@ class VolumeLayananChart extends ChartWidget
             'datasets' => [[
                 'label' => 'Jumlah permohonan',
                 'data' => $baris->pluck('permohonan_count')->all(),
-                'backgroundColor' => '#3b82f6',
+                'backgroundColor' => '#6d3aa0',
             ]],
-            'labels' => $baris->pluck('nama_layanan')->all(),
+            // Nama resmi layanan terlalu panjang untuk sumbu grafik; singkat prefiksnya
+            // agar label tetap terbaca di layar ponsel tanpa terpotong.
+            'labels' => $baris->pluck('nama_layanan')
+                ->map(fn (string $nama): string => Str::of($nama)
+                    ->replaceMatches('/^Surat Keterangan\s+/i', 'SK ')
+                    ->toString())
+                ->all(),
         ];
     }
 
@@ -48,8 +55,12 @@ class VolumeLayananChart extends ChartWidget
     {
         return [
             'indexAxis' => 'y',
+            'layout' => ['padding' => ['left' => 6]],
             'plugins' => ['legend' => ['display' => false]],
-            'scales' => ['x' => ['ticks' => ['precision' => 0]]],
+            'scales' => [
+                'x' => ['ticks' => ['precision' => 0]],
+                'y' => ['ticks' => ['autoSkip' => false, 'font' => ['size' => 11]]],
+            ],
         ];
     }
 }

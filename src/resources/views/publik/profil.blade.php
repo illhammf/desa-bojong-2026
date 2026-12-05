@@ -72,6 +72,8 @@
                 </div>
             </section>
 
+            <x-publik.struktur-pelayanan :struktur="$tampilan->struktur_organisasi ?: []" :dalam="true" />
+
             <section class="bagian-profil" id="alur-layanan" aria-labelledby="judul-alur-profil">
                 <div class="judul-bagian akan-muncul">
                     <p class="eyebrow">Cara menggunakan portal</p>

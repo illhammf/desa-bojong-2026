@@ -1,28 +1,66 @@
+@php
+    $situs = \App\Models\PengaturanSitus::ambil();
+    $jamRingkas = \App\Support\TampilanSitus::saatIni()->ringkasJam();
+    $emailBantuan = $situs->email ?: 'pelayanan@desabojong-tangerang.desa.id';
+@endphp
+
 {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE, scopes: $this->getRenderHookScopes()) }}
 
-<div>
-    <div class="fi-ibu-auth">
+<div class="fi-auth-shell">
+    <header class="fi-auth-bilah">
+        <a class="fi-auth-merek" href="{{ url('/') }}" aria-label="Portal Desa Bojong">
+            <img src="{{ asset('img/lambang-desa.svg') }}" alt="" width="38" height="38">
+            <span>
+                <strong>Desa Bojong</strong>
+                <small>Kecamatan Cikupa &middot; Kabupaten Tangerang</small>
+            </span>
+        </a>
+        <a class="fi-auth-kembali" href="{{ url('/') }}">
+            <x-filament::icon icon="heroicon-m-arrow-left" class="fi-auth-kembali-ikon" />
+            Kembali ke portal desa
+        </a>
+    </header>
+
+    <main class="fi-ibu-auth">
         <section class="fi-kartu-auth" aria-labelledby="fi-judul-auth">
             <aside class="fi-sisi-auth">
-                <p class="eyebrow">Portal petugas desa</p>
-                <h2 id="fi-judul-auth">Ruang verifikasi layanan</h2>
-                <p>Petugas Balai Desa Bojong memeriksa kelengkapan pengajuan warga, mencatat perkembangan status, dan menyiapkan surat resmi untuk pengambilan di kantor.</p>
+                <div class="fi-sisi-auth-pola" aria-hidden="true"></div>
+
+                <p class="fi-sisi-auth-eyebrow">Ruang kerja petugas</p>
+                <h2 id="fi-judul-auth">Pelayanan tertata,<br>warga terlayani.</h2>
+                <p class="fi-sisi-auth-deskripsi">Verifikasi permohonan, catat perkembangan status, dan siapkan surat resmi dalam satu ruang kerja yang tenang dan terarah.</p>
 
                 <dl class="fi-sisi-auth-fakta">
                     <div>
                         <dt>Jam layanan</dt>
-                        <dd>08.00 - 15.00 WIB</dd>
+                        <dd>{{ $jamRingkas ?: 'Senin - Kamis: 08.00 - 15.00 WIB' }}</dd>
                     </div>
                     <div>
-                        <dt>Layanan</dt>
-                        <dd>Bebas biaya</dd>
+                        <dt>Kanal bantuan</dt>
+                        <dd>{{ $emailBantuan }}</dd>
+                    </div>
+                    <div>
+                        <dt>Akses</dt>
+                        <dd>Petugas, Admin, Super Admin</dd>
                     </div>
                 </dl>
 
-                <a class="fi-tautan-beranda" href="{{ url('/') }}">Portal Desa Bojong <span aria-hidden="true">→</span></a>
+                <div class="fi-sisi-auth-kutip">
+                    <x-filament::icon icon="heroicon-o-shield-check" class="fi-sisi-auth-kutip-ikon" />
+                    <p>Data warga hanya dapat diakses oleh akun petugas yang berwenang. Jangan membagikan kata sandi kepada siapa pun.</p>
+                </div>
+
+                <a class="fi-tautan-beranda" href="{{ url('/') }}">
+                    Lihat portal masyarakat
+                    <x-filament::icon icon="heroicon-m-arrow-right" class="fi-tautan-ikon" />
+                </a>
             </aside>
 
             <div class="fi-sisi-auth-form">
+                <span class="fi-auth-lencana">
+                    <x-filament::icon icon="heroicon-m-lock-closed" class="fi-auth-lencana-ikon" />
+                    Akses terbatas
+                </span>
                 <h2>Masuk ke akun petugas</h2>
                 <p class="fi-sub-judul">Gunakan akun yang diberikan administrator desa untuk membuka layanan ini.</p>
 
@@ -35,16 +73,18 @@
                     />
                 </x-filament-panels::form>
 
-                @if (filament()->hasRegistration())
-                    <p class="fi-catatan-auth">
-                        {{ __('filament-panels::pages/auth/login.actions.register.before') }}
-
-                        {{ $this->registerAction }}
-                    </p>
-                @endif
+                <p class="fi-catatan-auth">
+                    Akun petugas dikelola administrator desa.
+                    <a href="mailto:{{ $emailBantuan }}">Hubungi admin</a> bila mengalami kendala.
+                </p>
             </div>
         </section>
-    </div>
+    </main>
+
+    <footer class="fi-auth-kaki">
+        <p>&copy; {{ date('Y') }} Pemerintah Desa Bojong. Portal pelayanan administrasi warga.</p>
+        <p><a href="{{ url('/') }}">Beranda publik</a> <span aria-hidden="true">&middot;</span> <a href="{{ url('/profil') }}#bantuan">Pusat bantuan</a></p>
+    </footer>
 
     {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, scopes: $this->getRenderHookScopes()) }}
 

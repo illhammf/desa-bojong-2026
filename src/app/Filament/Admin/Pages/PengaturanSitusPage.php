@@ -125,6 +125,41 @@ class PengaturanSitusPage extends Page implements HasForms
                             ->label('Isi Informasi Penting')
                             ->rows(4)
                             ->columnSpanFull(),
+                        Forms\Components\Repeater::make('struktur_organisasi')
+                            ->label('Struktur Pelayanan Desa')
+                            ->schema([
+                                Forms\Components\TextInput::make('jabatan')
+                                    ->label('Jabatan / Unit')
+                                    ->required()
+                                    ->maxLength(100),
+                                Forms\Components\TextInput::make('nama')
+                                    ->label('Nama Pejabat')
+                                    ->maxLength(100)
+                                    ->helperText('Boleh dikosongkan.'),
+                                Forms\Components\Select::make('ikon')
+                                    ->label('Ikon')
+                                    ->options([
+                                        'pengguna' => 'Pengguna',
+                                        'dokumen' => 'Dokumen',
+                                        'perisai' => 'Perisai',
+                                        'bantuan' => 'Bantuan',
+                                        'layanan' => 'Layanan',
+                                        'keluarga' => 'Keluarga',
+                                    ])
+                                    ->default('dokumen')
+                                    ->native(false),
+                                Forms\Components\Textarea::make('deskripsi')
+                                    ->label('Deskripsi Singkat')
+                                    ->required()
+                                    ->rows(2),
+                            ])
+                            ->itemLabel(fn (array $state): ?string => $state['jabatan'] ?? null)
+                            ->collapsible()
+                            ->reorderable()
+                            ->minItems(1)
+                            ->maxItems(8)
+                            ->addActionLabel('Tambah unit')
+                            ->columnSpanFull(),
                         Forms\Components\Repeater::make('langkah_alur')
                             ->label('Langkah Alur Pelayanan')
                             ->schema([

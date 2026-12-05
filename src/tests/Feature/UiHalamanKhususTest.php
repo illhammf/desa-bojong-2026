@@ -48,6 +48,27 @@ it('administrator menyimpan pengaturan situs (konten dinamis)', function () {
     expect(PengaturanSitus::count())->toBe(1);
 });
 
+it('administrator menyimpan susunan struktur pelayanan desa', function () {
+    $this->actingAs(Skenario::user('admin'));
+
+    Livewire::test(PengaturanSitusPage::class)
+        ->fillForm([
+            'struktur_organisasi' => [
+                ['jabatan' => 'Kepala Desa', 'nama' => 'Pejabat Uji', 'ikon' => 'pengguna', 'deskripsi' => 'Memimpin pelayanan desa.'],
+                ['jabatan' => 'Petugas Loket', 'nama' => null, 'ikon' => 'bantuan', 'deskripsi' => 'Mendampingi warga di loket.'],
+            ],
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    PengaturanSitus::lupakan();
+    $struktur = PengaturanSitus::ambil()->struktur_organisasi;
+
+    expect($struktur)->toHaveCount(2);
+    expect($struktur[0]['nama'])->toBe('Pejabat Uji');
+    expect($struktur[1]['jabatan'])->toBe('Petugas Loket');
+});
+
 it('pengaturan situs menolak isian yang tidak sah', function (array $isian, string $kolom) {
     $this->actingAs(Skenario::user('admin'));
 

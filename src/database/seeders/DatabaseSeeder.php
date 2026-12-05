@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
                 JenisLayananSeeder::class,
                 PersyaratanSeeder::class,
                 PengaturanSitusSeeder::class,
+                BeritaSeeder::class,
             ]);
 
             // Data contoh hanya untuk pengembangan lokal

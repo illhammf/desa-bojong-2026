@@ -14,6 +14,8 @@ class Dashboard extends BaseDashboard
 {
     protected static ?string $title = 'Dashboard';
 
+    protected static string $view = 'filament.admin.pages.dashboard';
+
     public function getSubheading(): ?string
     {
         $user = auth()->user();
