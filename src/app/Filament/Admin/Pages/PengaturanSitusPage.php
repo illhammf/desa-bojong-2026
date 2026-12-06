@@ -198,7 +198,7 @@ class PengaturanSitusPage extends Page implements HasForms
     {
         $data = $this->form->getState();
 
-        $pengaturan = PengaturanSitus::query()->first() ?? new PengaturanSitus();
+        $pengaturan = PengaturanSitus::query()->first() ?? new PengaturanSitus;
         $pengaturan->fill($data)->save();
         PengaturanSitus::lupakan();
 

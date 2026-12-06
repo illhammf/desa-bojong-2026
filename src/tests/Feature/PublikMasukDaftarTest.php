@@ -68,7 +68,7 @@ it('menampilkan halaman Masuk dengan data dari pengaturan situs', function () {
         ->assertSee('name="email"', false)
         ->assertSee('name="password"', false)
         ->assertSee('Daftar Akun Baru')
-        ->assertSee('&copy; ' . date('Y'), false)
+        ->assertSee('&copy; '.date('Y'), false)
         ->assertDontSee('Lupa Kata Sandi')
         ->assertDontSee('NIK atau');
 });
@@ -180,7 +180,7 @@ it('meminta isian wajib dan mengabaikan masukan yang bukan teks', function () {
 
 it('membatasi percobaan masuk yang gagal berulang', function () {
     foreach (range(1, AutentikasiService::MAKS_PERCOBAAN) as $ke) {
-        $this->from('/masuk')->post('/masuk', ['email' => 'warga@demo.test', 'password' => 'salah-' . $ke]);
+        $this->from('/masuk')->post('/masuk', ['email' => 'warga@demo.test', 'password' => 'salah-'.$ke]);
     }
 
     $this->from('/masuk')->post('/masuk', ['email' => 'warga@demo.test', 'password' => 'password'])

@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    name: Tes PHP, format, dan audit
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src
+
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Siapkan PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gd, intl, mbstring, pdo_sqlite, sqlite3, zip
+          coverage: none
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ runner.os }}-${{ hashFiles('src/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Cache npm
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('src/package-lock.json') }}
+          restore-keys: npm-${{ runner.os }}-
+
+      - name: Salin konfigurasi lingkungan
+        run: cp .env.example .env
+
+      - name: Pasang dependensi PHP
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Buat kunci aplikasi
+        run: php artisan key:generate --force
+
+      - name: Pasang dan bangun aset admin
+        run: |
+          npm ci
+          npm run build
+
+      - name: Jalankan Pest
+        run: php artisan test --compact
+
+      - name: Periksa format Pint
+        run: vendor/bin/pint --test
+
+      - name: Audit dependensi Composer
+        run: composer audit --no-interaction
+
+  e2e:
+    name: Playwright dan axe
+    runs-on: ubuntu-latest
+    needs: php
+
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Siapkan PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gd, intl, mbstring, pdo_sqlite, sqlite3, zip
+          coverage: none
+
+      - name: Siapkan lingkungan Laravel
+        working-directory: src
+        run: |
+          cp .env.example .env
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci
+          npm run build
+
+      - name: Pasang dependensi E2E
+        working-directory: e2e
+        run: npm ci
+
+      - name: Pasang Chromium
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Jalankan E2E
+        working-directory: e2e
+        run: npm test
+
+      - name: Simpan laporan Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+          retention-days: 7

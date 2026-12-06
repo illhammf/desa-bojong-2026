@@ -114,9 +114,9 @@ class LaporanPage extends Page implements HasTable
         $fmt = fn (string $t): string => Carbon::parse($t)->translatedFormat('d F Y');
 
         return match (true) {
-            (bool) ($dari && $sampai) => $fmt($dari) . ' - ' . $fmt($sampai),
-            (bool) $dari => 'Sejak ' . $fmt($dari),
-            default => 'Sampai ' . $fmt($sampai),
+            (bool) ($dari && $sampai) => $fmt($dari).' - '.$fmt($sampai),
+            (bool) $dari => 'Sejak '.$fmt($dari),
+            default => 'Sampai '.$fmt($sampai),
         };
     }
 

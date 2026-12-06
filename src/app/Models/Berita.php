@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\OptimasiGambarBerita;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
@@ -33,10 +34,29 @@ class Berita extends Model
             }
         });
 
+        // Ganti gambar lewat panel: berkas lama beserta kartunya tidak boleh tertinggal.
+        static::updated(function (Berita $berita) {
+            if (! $berita->wasChanged('gambar')) {
+                return;
+            }
+
+            $lama = $berita->getOriginal('gambar');
+
+            if (filled($lama) && $lama !== $berita->gambar) {
+                Storage::disk('public')->delete([
+                    $lama,
+                    OptimasiGambarBerita::jalurKartu($lama),
+                ]);
+            }
+        });
+
         // Jangan tinggalkan gambar yatim di disk publik saat berita dihapus.
         static::deleting(function (Berita $berita) {
             if (filled($berita->gambar)) {
-                Storage::disk('public')->delete($berita->gambar);
+                Storage::disk('public')->delete([
+                    $berita->gambar,
+                    OptimasiGambarBerita::jalurKartu($berita->gambar),
+                ]);
             }
         });
     }
@@ -57,6 +77,20 @@ class Berita extends Model
     public function gambarUrl(): ?string
     {
         return filled($this->gambar) ? Storage::disk('public')->url($this->gambar) : null;
+    }
+
+    /** Versi kecil untuk kartu dan daftar samping; jatuh kembali ke gambar utama bila belum ada. */
+    public function gambarKartuUrl(): ?string
+    {
+        if (blank($this->gambar)) {
+            return null;
+        }
+
+        $kartu = OptimasiGambarBerita::jalurKartu($this->gambar);
+
+        return $kartu !== $this->gambar && Storage::disk('public')->exists($kartu)
+            ? Storage::disk('public')->url($kartu)
+            : $this->gambarUrl();
     }
 
     public function kategoriTampil(): string

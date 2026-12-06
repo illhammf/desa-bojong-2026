@@ -275,13 +275,13 @@
                     </div>
 
                     <h3 class="judul-jam-bantuan">Jam Layanan Balai Desa</h3>
-                    <div class="jam-layanan">
+                    <dl class="jam-layanan">
                         @forelse ($tampilan->jam() as [$hari, $waktu])
                             <div><dt>{{ $hari }}</dt><dd>{{ $waktu ?: 'Tutup' }}</dd></div>
                         @empty
                             <div><dt>Jam layanan</dt><dd>Hubungi kantor desa</dd></div>
                         @endforelse
-                    </div>
+                    </dl>
 
                     <a class="tombol tombol-emas" href="{{ route('profil') }}#bantuan">Lihat pusat bantuan <x-publik.ikon nama="panah-kanan" :ukuran="16" /></a>
                     <p class="catatan-kecil">Surat resmi diambil langsung di Balai Desa dengan tanda tangan basah dan stempel desa.</p>

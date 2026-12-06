@@ -107,7 +107,7 @@ class PermohonanSeeder extends Seeder
 
         foreach ($dokumen as [$namaSyarat, $statusVerifikasi]) {
             $syarat = Persyaratan::where('jenis_layanan_id', $layanan->id)->where('nama_persyaratan', $namaSyarat)->first();
-            $namaFile = Str::slug($namaSyarat, '_') . '.pdf';
+            $namaFile = Str::slug($namaSyarat, '_').'.pdf';
             $path = "dokumen/{$permohonan->id}/{$namaFile}";
             $isi = $this->pdfContoh("Contoh {$namaSyarat}");
 
@@ -138,7 +138,7 @@ class PermohonanSeeder extends Seeder
             '<< /Type /Catalog /Pages 2 0 R >>',
             '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
             '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 144] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
-            '<< /Length ' . strlen($isi) . " >>\nstream\n{$isi}\nendstream",
+            '<< /Length '.strlen($isi)." >>\nstream\n{$isi}\nendstream",
             '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
         ];
 
@@ -146,16 +146,16 @@ class PermohonanSeeder extends Seeder
         $offset = [];
         foreach ($objek as $i => $o) {
             $offset[] = strlen($pdf);
-            $pdf .= ($i + 1) . " 0 obj\n{$o}\nendobj\n";
+            $pdf .= ($i + 1)." 0 obj\n{$o}\nendobj\n";
         }
 
         $xref = strlen($pdf);
-        $pdf .= "xref\n0 " . (count($objek) + 1) . "\n0000000000 65535 f \n";
+        $pdf .= "xref\n0 ".(count($objek) + 1)."\n0000000000 65535 f \n";
         foreach ($offset as $o) {
             $pdf .= sprintf("%010d 00000 n \n", $o);
         }
         $pdf .= 'trailer
-<< /Size ' . (count($objek) + 1) . " /Root 1 0 R >>\nstartxref\n{$xref}\n%%EOF";
+<< /Size '.(count($objek) + 1)." /Root 1 0 R >>\nstartxref\n{$xref}\n%%EOF";
 
         return $pdf;
     }

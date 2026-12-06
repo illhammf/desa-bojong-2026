@@ -6,7 +6,6 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
-use Spatie\Activitylog\Models\Activity;
 use Tests\Support\Skenario;
 
 uses(RefreshDatabase::class);

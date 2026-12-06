@@ -88,7 +88,7 @@ class SiapkanProduksi extends Command
         });
 
         $this->info('Basis data siap untuk produksi.');
-        $this->line('  Data acuan : ' . Role::count() . ' peran, ' . JenisLayanan::count() . ' layanan, ' . Persyaratan::count() . ' persyaratan, pengaturan situs');
+        $this->line('  Data acuan : '.Role::count().' peran, '.JenisLayanan::count().' layanan, '.Persyaratan::count().' persyaratan, pengaturan situs');
         $this->line("  Super Admin pertama dibuat: {$email}");
         $this->newLine();
         $this->line('Langkah berikutnya: masuk di /admin, lalu jalankan: php artisan app:periksa-produksi');

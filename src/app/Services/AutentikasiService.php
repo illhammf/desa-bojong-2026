@@ -42,7 +42,7 @@ class AutentikasiService
             throw ValidationException::withMessages($galat);
         }
 
-        $kunci = 'masuk:' . sha1($email . '|' . ($ip ?? request()->ip() ?? 'tidak-diketahui'));
+        $kunci = 'masuk:'.sha1($email.'|'.($ip ?? request()->ip() ?? 'tidak-diketahui'));
 
         if (RateLimiter::tooManyAttempts($kunci, self::MAKS_PERCOBAAN)) {
             $detik = RateLimiter::availableIn($kunci);

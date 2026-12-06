@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\BeritaResource\Pages;
 use App\Models\Berita;
+use App\Support\OptimasiGambarBerita;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Forms\Set;
@@ -12,6 +13,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class BeritaResource extends Resource
 {
@@ -153,10 +155,10 @@ class BeritaResource extends Resource
                             ->label('Gambar Berita')
                             ->image()
                             ->disk('public')
-                            ->directory('berita')
-                            ->visibility('public')
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => OptimasiGambarBerita::simpan($file))
                             ->maxSize(3072)
-                            ->helperText('Opsional. Maksimal 3 MB. Rasio yang disarankan 16:9.')
+                            ->helperText('Opsional. Maksimal 3 MB; otomatis diperkecil ke 1600 px dan disimpan sebagai WebP. Rasio yang disarankan 16:9.')
                             ->columnSpanFull(),
                     ])
                     ->columns(2),

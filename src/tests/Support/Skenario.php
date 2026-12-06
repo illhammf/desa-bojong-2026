@@ -30,7 +30,7 @@ class Skenario
     public static function buatUser(string $peran, string $email, string $status = 'aktif'): User
     {
         $user = User::create([
-            'name' => ucfirst($peran) . ' Uji',
+            'name' => ucfirst($peran).' Uji',
             'email' => $email,
             'no_hp' => '081200000077',
             'status_akun' => $status,

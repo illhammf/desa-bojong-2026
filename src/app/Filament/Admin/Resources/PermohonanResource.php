@@ -97,7 +97,7 @@ class PermohonanResource extends Resource
                 Tables\Columns\TextColumn::make('masyarakat.nik')
                     ->label('NIK')
                     ->searchable()
-                    ->formatStateUsing(fn (?string $state): string => $state ? substr($state, 0, 6) . '******' . substr($state, -4) : '-'),
+                    ->formatStateUsing(fn (?string $state): string => $state ? substr($state, 0, 6).'******'.substr($state, -4) : '-'),
                 Tables\Columns\TextColumn::make('layanan.nama_layanan')
                     ->label('Jenis Layanan')
                     ->searchable()

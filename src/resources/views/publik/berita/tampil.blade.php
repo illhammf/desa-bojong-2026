@@ -1,9 +1,59 @@
 @php
     $paragraf = preg_split('/\R{2,}/u', trim((string) $berita->isi)) ?: [];
     $paragraf = array_values(array_filter(array_map('trim', $paragraf), fn (string $item) => $item !== ''));
+    $tautanBerita = route('berita.tampil', $berita->slug);
+    $gambarBerita = $berita->gambarUrl() ? url($berita->gambarUrl()) : asset('img/sosial-beranda.png');
+    $penerbit = \App\Models\PengaturanSitus::ambil()->nama_instansi ?: 'Pemerintah Desa Bojong';
+    $skemaBerita = [
+        '@type' => 'NewsArticle',
+        '@id' => $tautanBerita . '#artikel',
+        'headline' => $berita->judul,
+        'description' => $berita->ringkasanTampil(155),
+        'image' => [$gambarBerita],
+        'datePublished' => $berita->tanggal_terbit?->toIso8601String(),
+        'dateModified' => $berita->updated_at?->toIso8601String(),
+        'author' => [
+            '@type' => 'Person',
+            'name' => $berita->penulisTampil(),
+        ],
+        'publisher' => [
+            '@type' => 'Organization',
+            'name' => $penerbit,
+            'logo' => [
+                '@type' => 'ImageObject',
+                'url' => asset('img/lambang-desa.svg'),
+            ],
+        ],
+        'mainEntityOfPage' => [
+            '@type' => 'WebPage',
+            '@id' => $tautanBerita,
+        ],
+        'articleSection' => $berita->kategoriTampil(),
+        'inLanguage' => 'id-ID',
+    ];
+    $remahBerita = [
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => route('beranda.publik')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Berita', 'item' => route('berita.index')],
+            ['@type' => 'ListItem', 'position' => 3, 'name' => $berita->judul, 'item' => $tautanBerita],
+        ],
+    ];
 @endphp
 
-<x-publik.kerangka :judul="$berita->judul" :judul-halaman="$berita->judul" :deskripsi-halaman="$berita->ringkasanTampil(155)" halaman-aktif="berita">
+<x-publik.kerangka
+    :judul="$berita->judul"
+    :judul-halaman="$berita->judul"
+    :deskripsi-halaman="$berita->ringkasanTampil(155)"
+    halaman-aktif="berita"
+    tipe-halaman="article"
+    :gambar-sosial="$gambarBerita"
+    :terbit-pada="$berita->tanggal_terbit?->toIso8601String()"
+    :diperbarui-pada="$berita->updated_at?->toIso8601String()"
+    :url-kanonis="$tautanBerita"
+    :bagian-artikel="$berita->kategoriTampil()"
+    :data-terstruktur="[$skemaBerita, $remahBerita]"
+>
     <section class="kepala-halaman kepala-halaman-berita kepala-halaman-berita-detail">
         <div class="wadah">
             <nav class="remah" aria-label="Breadcrumb">

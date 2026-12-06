@@ -54,7 +54,7 @@
             @if ($unggulan)
                 <article class="berita-sorotan akan-muncul">
                     <a class="berita-sorotan-media" href="{{ route('berita.tampil', $unggulan->slug) }}" aria-hidden="true" tabindex="-1">
-                        <x-publik.gambar-berita :berita="$unggulan" utama />
+                        <x-publik.gambar-berita :berita="$unggulan" utama eager />
                         <span class="label-kategori kartu-berita-label">{{ $unggulan->kategoriTampil() }}</span>
                     </a>
                     <div class="berita-sorotan-isi">

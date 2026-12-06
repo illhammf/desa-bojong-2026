@@ -19,18 +19,18 @@ Warga mengajukan permohonan surat secara daring, mengunggah dokumen persyaratan,
 
 | Peran | Kewenangan |
 |---|---|
-| Masyarakat | Registrasi, mengajukan permohonan, memantau status, memperbaiki permohonan (halaman publik, belum dibangun) |
+| Masyarakat | Registrasi, mengajukan permohonan, memantau status, memperbaiki permohonan (portal publik Blade dan ruang warga) |
 | Petugas Desa | Memeriksa dokumen dan mengubah status. Satu-satunya peran yang memverifikasi permohonan |
 | Administrator | Mengelola layanan, persyaratan, akun petugas dan masyarakat, pengaturan situs, laporan |
 | Super Admin | Semua kewenangan Administrator, ditambah mengelola akun Administrator, peran dan izin, serta melihat log aktivitas |
 
 Alur status: Diajukan, Dalam Pemeriksaan, Perlu Perbaikan (kembali ke Dalam Pemeriksaan setelah pemohon memperbaiki), Diproses, Siap Diambil.
 
-**Keadaan saat ini:** backend dan panel pengelola (Filament) sudah selesai dan teruji. Halaman publik untuk masyarakat (Blade) belum dibangun. Kemajuan per kebutuhan ada di `TRACEABILITY.md`.
+**Keadaan saat ini:** backend, panel pengelola (Filament), dan portal publik (Blade) sudah tersedia dan teruji. Portal publik mencakup beranda, katalog/detail layanan, profil desa, berita, masuk/daftar, ruang warga, formulir pengajuan, status/riwayat, serta halaman sukses dan galat. Kemajuan per kebutuhan ada di `TRACEABILITY.md`.
 
 ## 2. Teknologi
 
-Laravel 12, PHP 8.3, Filament 3.3 (panel pengelola di `/admin`), Livewire 3, MariaDB 10.11, Nginx, Docker Compose. Pengujian memakai Pest. Paket utama: `spatie/laravel-permission` (peran), `spatie/laravel-activitylog` (log aktivitas), `bezhansalleh/filament-shield` (izin pada panel).
+Laravel 12, PHP 8.3, Filament 3.3 (panel pengelola di `/admin`), Livewire 3, MariaDB 10.11, Nginx, Docker Compose. Pengujian memakai Pest, Playwright, dan axe-core. Paket utama: `spatie/laravel-permission` (peran), `spatie/laravel-activitylog` (log aktivitas), `bezhansalleh/filament-shield` (izin pada panel).
 
 ## 3. Menjalankan untuk pengembangan
 
@@ -75,6 +75,9 @@ Jalankan dari folder proyek. `dca` pada catatan pengembang adalah singkatan `doc
 | Menjalankan artisan | `docker compose exec php php artisan <perintah>` |
 | Seluruh tes | `docker compose exec php php artisan test` |
 | Tes tertentu | `docker compose exec php php artisan test --filter='NamaKelasTest'` (mencocokkan nama kelas atau nama tes, bukan nama berkas) |
+| Uji end-to-end (Playwright + axe) | `cd e2e && npm test` (menyalakan server SQLite sementara; lihat bagian 9) |
+| Format kode | `docker compose exec php vendor/bin/pint` (tambahkan `--test` untuk hanya memeriksa) |
+| Bangun aset panel admin | `docker compose exec php npm run build` |
 | Gerbang mutu sebelum commit | `scripts/gerbang-mutu.sh --cepat` (sekitar 3 menit) |
 | Gerbang mutu lengkap | `scripts/gerbang-mutu.sh` (sekitar 3 sampai 6 menit, menghidupkan ulang kontainer php) |
 | Cadangan dan uji pemulihan | `scripts/cadangkan.sh` dan `scripts/uji-pemulihan.sh` (lihat `PEMULIHAN.md`) |
@@ -86,7 +89,7 @@ Jalankan dari folder proyek. `dca` pada catatan pengembang adalah singkatan `doc
 
 ## 5. Arsitektur
 
-Aturan bisnis ditempatkan pada lapisan service dan kebijakan, bukan pada tampilan, sehingga panel Filament dan halaman publik kelak memanggil aturan yang sama (NFR-23).
+Aturan bisnis ditempatkan pada lapisan service dan kebijakan, bukan pada tampilan, sehingga panel Filament dan halaman publik memanggil aturan yang sama (NFR-23).
 
 | Lapisan | Lokasi | Tanggung jawab |
 |---|---|---|
@@ -122,7 +125,20 @@ Melalui panel pengelola: daftar layanan dan kategorinya, persyaratan tiap layana
 
 ## 9. Pengujian
 
-Pengujian memakai Pest dengan basis data SQLite di memori. Berkas ada di `tests/Feature`, dengan pembantu skenario di `tests/Support/Skenario.php`. Tes mencakup alur status, pengajuan dan perbaikan, hak akses per peran, panel Filament (Livewire), log aktivitas, kegagalan penyimpanan, dan kondisi startup.
+Pengujian memakai Pest dengan basis data SQLite di memori. Berkas ada di `tests/Feature`, dengan pembantu skenario di `tests/Support/Skenario.php`. Tes mencakup alur status, pengajuan dan perbaikan, hak akses per peran, panel Filament (Livewire), log aktivitas, kegagalan penyimpanan, kondisi startup, SEO, dan optimasi gambar berita.
+
+Uji end-to-end memakai Playwright + axe-core di folder `e2e/`. Prasyarat: `src/vendor` sudah terpasang dan PHP tersedia di `PATH`. Perintah:
+
+```bash
+cd e2e
+npm ci
+npx playwright install chromium
+npm test
+```
+
+Secara bawaan Playwright menjalankan `scripts/e2e-server.sh`, yang membuat basis data SQLite sementara di `/tmp/opencode` dan menyalakan `php artisan serve` di `http://127.0.0.1:8000`. Untuk menguji instance Docker yang sudah berjalan, isi `E2E_BASE_URL=https://desa-bojong.test npm test`. Uji mencakup halaman publik, overflow horizontal pada lebar 320–768 px, alur masuk warga/admin, berita, tema gelap, menu seluler, metadata SEO, dan pemeriksaan aksesibilitas WCAG 2.1 AA.
+
+CI GitHub Actions (`.github/workflows/ci.yml`) menjalankan Pest, Pint, `composer audit`, build aset, lalu Playwright + axe pada setiap push ke `main` dan setiap pull request.
 
 Catatan untuk menulis tes panel Filament:
 - Penilaian tombol tampil atau tersembunyi memakai model yang sudah dimuat ulang (`refresh()`). Model lama memberi hasil keliru.
@@ -132,6 +148,8 @@ Catatan untuk menulis tes panel Filament:
 ## 10. Gerbang mutu
 
 `scripts/gerbang-mutu.sh` memeriksa hal-hal yang tidak terlihat oleh tes di memori: rahasia atau data pribadi yang terlacak Git, penjaga `project:init` pada entrypoint, sintaks PHP, kerentanan dependensi, tes penuh, kondisi basis data asli setelah kontainer dihidupkan ulang (tanpa izin liar, log tidak dapat diubah), konsistensi data, dan uji pemulihan cadangan. Proses berhenti pada kegagalan pertama dan menjelaskan sebabnya.
+
+Gerbang yang sama juga berjalan tanpa Docker di CI: Pest, `vendor/bin/pint --test`, `composer audit`, build Vite, Playwright, dan axe. Jalankan `vendor/bin/pint` sebelum commit agar pemeriksaan format tidak gagal.
 
 ## 11. Pencadangan dan pemulihan
 
@@ -151,7 +169,7 @@ Nilai bawaan pengembangan **tidak boleh** dipakai di produksi. Jalankan `php art
 
 ## 13. Alur kerja Git (NFR-26)
 
-Cabang utama `main`. Pesan commit berawalan jenis perubahan: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`. Jalankan `scripts/gerbang-mutu.sh --cepat` sebelum commit biasa dan versi lengkap sebelum perubahan besar. Setelah `git pull` yang mengubah `php/` atau `docker-compose.yml`, jalankan `docker compose up -d --build`.
+Cabang utama `main`. Pesan commit berawalan jenis perubahan: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`. Jalankan `scripts/gerbang-mutu.sh --cepat` sebelum commit biasa dan versi lengkap sebelum perubahan besar. Setiap push ke `main` dan pull request menjalankan `.github/workflows/ci.yml` (Pest, Pint, audit, build, Playwright, axe); jangan merge sebelum hijau. Setelah `git pull` yang mengubah `php/` atau `docker-compose.yml`, jalankan `docker compose up -d --build`.
 
 ## 14. Masalah yang pernah terjadi dan pelajarannya
 

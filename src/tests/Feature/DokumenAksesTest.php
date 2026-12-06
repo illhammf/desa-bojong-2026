@@ -42,5 +42,5 @@ it('berkas yang hilang dari penyimpanan menghasilkan 404', function () {
 });
 
 it('berkas tidak dapat dibuka lewat URL publik', function () {
-    $this->get('/storage/' . $this->dokumen->lokasi_file)->assertNotFound();
+    $this->get('/storage/'.$this->dokumen->lokasi_file)->assertNotFound();
 });

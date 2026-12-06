@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Publik;
 
 use App\Http\Controllers\Controller;
 use App\Models\Berita;
+use App\Models\PengaturanSitus;
 use App\Support\TampilanSitus;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class BeritaPublikController extends Controller
 {
@@ -49,6 +51,22 @@ class BeritaPublikController extends Controller
         return view('publik.berita.index', compact(
             'tampilan', 'berita', 'unggulan', 'lainnya', 'semuaKategori', 'cari', 'kategori'
         ));
+    }
+
+    public function feed(): Response
+    {
+        $berita = Berita::terbit()
+            ->orderByDesc('tanggal_terbit')
+            ->orderByDesc('id')
+            ->limit(20)
+            ->get();
+
+        $namaSitus = PengaturanSitus::ambil()->nama_situs ?: 'Pemerintah Desa Bojong';
+
+        return response()
+            ->view('publik.berita.feed', compact('berita', 'namaSitus'))
+            ->header('Content-Type', 'application/rss+xml; charset=UTF-8')
+            ->header('Cache-Control', 'public, max-age=1800');
     }
 
     public function tampil(string $slug): View

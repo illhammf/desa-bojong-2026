@@ -45,7 +45,7 @@ class PeriksaKonsistensi extends Command
         foreach ($masalah as $baris) {
             $this->error($baris);
         }
-        $this->error(count($masalah) . " masalah ditemukan pada {$total} permohonan.");
+        $this->error(count($masalah)." masalah ditemukan pada {$total} permohonan.");
 
         return self::FAILURE;
     }

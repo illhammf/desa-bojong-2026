@@ -53,6 +53,6 @@ class JenisLayananController extends Controller
 
     public static function slug(JenisLayanan $layanan): string
     {
-        return Str::slug($layanan->nama_layanan . '-' . $layanan->kode);
+        return Str::slug($layanan->nama_layanan.'-'.$layanan->kode);
     }
 }

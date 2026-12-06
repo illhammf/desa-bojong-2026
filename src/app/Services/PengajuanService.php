@@ -55,9 +55,7 @@ class PengajuanService
         'uploaded' => ':attribute gagal diunggah. Periksa ukuran berkas dan koneksi, lalu coba lagi.',
     ];
 
-    public function __construct(private AlurStatusService $alur)
-    {
-    }
+    public function __construct(private AlurStatusService $alur) {}
 
     /**
      * @param  array<int|string, mixed>  $isian  [persyaratan_id => nilai]
@@ -263,7 +261,7 @@ class PengajuanService
             } else {
                 $kunci = "berkas.{$p->id}";
                 $perlu = $p->wajib && ! in_array($p->id, $dokumenAda, true);
-                $aturan[$kunci] = [$perlu ? 'required' : 'nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:' . self::MAKS_KB];
+                $aturan[$kunci] = [$perlu ? 'required' : 'nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:'.self::MAKS_KB];
                 $atribut[$kunci] = $p->nama_persyaratan;
                 $pesan["{$kunci}.required"] = "Dokumen {$p->nama_persyaratan} wajib diunggah.";
             }
@@ -354,7 +352,7 @@ class PengajuanService
             throw ValidationException::withMessages(["berkas.{$idSyarat}" => 'Format berkas tidak didukung.']);
         }
 
-        $path = Storage::disk('local')->putFileAs("dokumen/{$permohonan->id}", $file, Str::uuid() . '.' . $ekstensi);
+        $path = Storage::disk('local')->putFileAs("dokumen/{$permohonan->id}", $file, Str::uuid().'.'.$ekstensi);
 
         if ($path === false) {
             throw new DomainException('Berkas gagal disimpan. Silakan coba lagi.');
@@ -380,7 +378,7 @@ class PengajuanService
         $dasar = preg_replace('/[^\pL\pN\s._()-]+/u', '', $dasar) ?? '';
         $dasar = Str::limit(trim($dasar), 80, '');
 
-        return ($dasar !== '' ? $dasar : 'berkas') . '.' . $ekstensi;
+        return ($dasar !== '' ? $dasar : 'berkas').'.'.$ekstensi;
     }
 
     /** @param  array<int, string>  $path */

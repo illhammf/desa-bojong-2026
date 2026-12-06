@@ -135,6 +135,34 @@ it('menghapus berkas gambar saat berita dihapus', function () {
     Storage::disk('public')->assertMissing('berita/uji-hapus.png');
 });
 
+it('memakai thumbnail dan menghapus gambar utama beserta kartunya', function () {
+    Storage::disk('public')->put('berita/uji.webp', 'gambar utama');
+    Storage::disk('public')->put('berita/uji-kartu.webp', 'gambar kartu');
+
+    $berita = beritaUji(['slug' => 'berita-thumbnail', 'gambar' => 'berita/uji.webp']);
+
+    expect($berita->gambarKartuUrl())->toEndWith('berita/uji-kartu.webp');
+
+    $berita->delete();
+
+    Storage::disk('public')->assertMissing('berita/uji.webp');
+    Storage::disk('public')->assertMissing('berita/uji-kartu.webp');
+});
+
+it('menghapus gambar lama beserta kartunya saat gambar berita diganti', function () {
+    Storage::disk('public')->put('berita/lama.webp', 'gambar lama');
+    Storage::disk('public')->put('berita/lama-kartu.webp', 'kartu lama');
+    Storage::disk('public')->put('berita/baru.webp', 'gambar baru');
+
+    $berita = beritaUji(['slug' => 'berita-ganti-gambar', 'gambar' => 'berita/lama.webp']);
+
+    $berita->update(['gambar' => 'berita/baru.webp']);
+
+    Storage::disk('public')->assertMissing('berita/lama.webp');
+    Storage::disk('public')->assertMissing('berita/lama-kartu.webp');
+    Storage::disk('public')->assertExists('berita/baru.webp');
+});
+
 it('hanya admin dan super admin yang dapat mengelola berita', function () {
     $this->actingAs(Skenario::user('petugas'));
     Livewire::test(ListBeritas::class)->assertForbidden();

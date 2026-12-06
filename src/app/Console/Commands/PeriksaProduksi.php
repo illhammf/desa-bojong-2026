@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
+use Throwable;
 
 class PeriksaProduksi extends Command
 {
@@ -74,7 +75,7 @@ class PeriksaProduksi extends Command
         if (config('app.env') === 'production') {
             $this->ok('APP_ENV = production');
         } else {
-            $this->gagal('APP_ENV harus production (saat ini: ' . config('app.env') . ')');
+            $this->gagal('APP_ENV harus production (saat ini: '.config('app.env').')');
         }
 
         if (config('app.debug')) {
@@ -171,7 +172,7 @@ class PeriksaProduksi extends Command
                 if (Hash::check('password', (string) $user->password)) {
                     $lemah++;
                 }
-            } catch (\Throwable) {
+            } catch (Throwable) {
                 // Hash bukan bcrypt: tidak mungkin berupa kata sandi bawaan ini.
             }
         });

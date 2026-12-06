@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\JenisLayanan;
+use App\Models\Permohonan;
 use App\Models\Persyaratan;
+use App\Policies\AksesPermohonanPolicy;
 use App\Policies\KelolaLayananPolicy;
 use App\Policies\LogAktivitasPolicy;
 use App\Policies\PersyaratanPolicy;
@@ -39,6 +41,6 @@ it('tidak ada berkas kebijakan hasil generate Shield untuk resource yang dikecua
 });
 
 it('mendaftarkan kebijakan akses permohonan secara eksplisit', function () {
-    expect(\Illuminate\Support\Facades\Gate::getPolicyFor(\App\Models\Permohonan::class))
-        ->toBeInstanceOf(\App\Policies\AksesPermohonanPolicy::class);
+    expect(Gate::getPolicyFor(Permohonan::class))
+        ->toBeInstanceOf(AksesPermohonanPolicy::class);
 });

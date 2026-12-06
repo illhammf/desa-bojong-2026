@@ -2,6 +2,8 @@
 
 use App\Enums\StatusPermohonan as S;
 use App\Filament\Admin\Resources\PermohonanResource;
+use App\Models\JenisLayanan;
+use App\Models\Persyaratan;
 use App\Services\AlurStatusService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -91,6 +93,6 @@ it('seluruh permission tidak membuka master data bagi Petugas', function () {
     berikanSemuaIzin('petugas');
     $petugas = Skenario::user('petugas')->fresh();
 
-    expect($petugas->can('viewAny', App\Models\JenisLayanan::class))->toBeFalse();
-    expect($petugas->can('create', App\Models\Persyaratan::class))->toBeFalse();
+    expect($petugas->can('viewAny', JenisLayanan::class))->toBeFalse();
+    expect($petugas->can('create', Persyaratan::class))->toBeFalse();
 });

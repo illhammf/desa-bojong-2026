@@ -24,7 +24,7 @@ beforeEach(function () {
 
 it('tidak ada rute untuk membuat, mencetak, atau mengunduh surat', function () {
     $mencurigakan = collect(Route::getRoutes()->getRoutes())
-        ->map(fn ($rute) => $rute->uri() . ' ' . ($rute->getName() ?? ''))
+        ->map(fn ($rute) => $rute->uri().' '.($rute->getName() ?? ''))
         ->filter(fn (string $rute) => preg_match('/surat|cetak|print|unduh/i', $rute) === 1)
         ->values()
         ->all();

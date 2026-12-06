@@ -105,7 +105,7 @@ class LogAktivitasResource extends Resource
                         ->state(fn (Activity $record): string => $record->causer?->name ?? 'Sistem / tamu'),
                     Infolists\Components\TextEntry::make('objek')
                         ->label('Objek')
-                        ->state(fn (Activity $record): string => $record->subject_type ? class_basename($record->subject_type) . ' #' . $record->subject_id : '-'),
+                        ->state(fn (Activity $record): string => $record->subject_type ? class_basename($record->subject_type).' #'.$record->subject_id : '-'),
                     Infolists\Components\TextEntry::make('data')
                         ->label('Data perubahan')
                         ->state(fn (Activity $record): string => json_encode($record->properties, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES))

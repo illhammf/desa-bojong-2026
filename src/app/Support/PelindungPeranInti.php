@@ -49,7 +49,7 @@ class PelindungPeranInti
         Notification::make()
             ->danger()
             ->title('Peran inti tidak dapat dihapus')
-            ->body('Peran ' . $inti->implode(', ') . ' dipakai langsung oleh sistem. Tidak ada peran yang dihapus.')
+            ->body('Peran '.$inti->implode(', ').' dipakai langsung oleh sistem. Tidak ada peran yang dihapus.')
             ->persistent()
             ->send();
 

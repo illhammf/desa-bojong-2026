@@ -8,13 +8,14 @@ use App\Models\JenisLayanan;
 use App\Models\Masyarakat;
 use App\Models\Persyaratan;
 use App\Models\Petugas;
+use App\Models\User;
 use App\Services\AlurStatusService;
 use App\Services\PenggunaService;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
-use Spatie\Permission\Models\Permission;
 use Spatie\Activitylog\Models\Activity;
+use Spatie\Permission\Models\Permission;
 use Tests\Support\Skenario;
 
 uses(RefreshDatabase::class);
@@ -71,8 +72,8 @@ it('super admin dapat mengelola semua akun kecuali menghapus dirinya sendiri', f
 });
 
 it('petugas dan masyarakat tidak dapat mengelola akun', function () {
-    expect($this->petugas->can('viewAny', App\Models\User::class))->toBeFalse();
-    expect($this->warga->can('viewAny', App\Models\User::class))->toBeFalse();
+    expect($this->petugas->can('viewAny', User::class))->toBeFalse();
+    expect($this->warga->can('viewAny', User::class))->toBeFalse();
 });
 
 // ------------------------------------------------------------ master data

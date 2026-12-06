@@ -112,7 +112,7 @@ class ViewPermohonan extends ViewRecord
 
         Notification::make()
             ->success()
-            ->title('Status diperbarui: ' . $ke->getLabel())
+            ->title('Status diperbarui: '.$ke->getLabel())
             ->send();
 
         $this->redirect(PermohonanResource::getUrl('view', ['record' => $this->record]));

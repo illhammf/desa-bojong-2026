@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
-use Illuminate\Database\Eloquent\Model;
 use Throwable;
 
 class PengaturanSitus extends Model
@@ -35,10 +35,10 @@ class PengaturanSitus extends Model
         }
 
         try {
-            return static::$memo = static::query()->first() ?? new static();
+            return static::$memo = static::query()->first() ?? new static;
         } catch (Throwable) {
             // Tabel belum ada (misalnya sebelum migrate): jangan sampai memutus halaman.
-            return new static();
+            return new static;
         }
     }
 

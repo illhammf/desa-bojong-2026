@@ -1,6 +1,6 @@
 # TRACEABILITY: Kebutuhan BRD terhadap Kode dan Bukti
 
-> Terakhir diperbarui: 2026-12-05. Acuan: BRD v2 (FR-01..51, BR-01..33, NFR).
+> Terakhir diperbarui: 2026-12-06. Acuan: BRD v2 (FR-01..51, BR-01..33, NFR).
 > ✅ terbukti tes otomatis (`dca test`) | 🟡 ada tapi belum teruji otomatis atau baru sebagian | 🧩 logika siap, menunggu halaman Blade | ❌ belum ada
 
 ## Fungsional (FR)
@@ -61,10 +61,13 @@
 ## Fitur pendukung di luar FR (redesign 2026-12)
 | Fitur | Status | Bukti / Catatan |
 |---|---|---|
-| Berita dan informasi desa | ✅ | Tabel/model `Berita`, `BeritaSeeder` (4 kabar), `BeritaResource` (admin/super admin; CRUD + unggah gambar + unggulan + draf/terbit), halaman `/berita` dan `/berita/{slug}` dengan pencarian, filter kategori, sorotan, kartu, beranda, serta dark mode. `PublikBeritaTest` (8 tes: hanya terbit, tanggal masa depan, pencarian/filter, create panel, slug unik, hapus gambar, role) dan uji peramban buat/ubah/hapus/unggah gambar tanpa error konsol. |
+| Berita dan informasi desa | ✅ | Tabel/model `Berita`, `BeritaSeeder` (4 kabar), `BeritaResource` (admin/super admin; CRUD + unggah gambar + unggulan + draf/terbit), halaman `/berita` dan `/berita/{slug}` dengan pencarian, filter kategori, sorotan, kartu, beranda, serta dark mode. `PublikBeritaTest` (9 tes: hanya terbit, tanggal masa depan, pencarian/filter, create panel, slug unik, hapus gambar, role) dan uji peramban buat/ubah/hapus/unggah gambar tanpa error konsol. |
 | Struktur pelayanan desa | ✅ | Repeater `struktur_organisasi` di Pengaturan Situs, migrasi pengisi awal, komponen `x-publik.struktur-pelayanan` di beranda dan profil. `UiHalamanKhususTest` (simpan susunan) dan `PublikBeritaTest` (tampil di beranda). Nama pejabat boleh kosong; tidak ada data pejabat yang dikarang. |
 | Login dan dashboard admin kustom | ✅ | Login layar penuh dengan tautan portal, banner sambutan + aksi cepat sesuai peran, sidebar/footer identitas, avatar inisial lokal, grafik ungu tanpa sumbu donat dan label yang terpotong, dialog hapus berbahasa Indonesia. Uji peramban desktop/ponsel: 200, tanpa overflow/error konsol; role petugas hanya melihat menu pelayanan. |
-| Portal publik putih-ungu responsif | ✅ | `publik.css`/`publik.js` tanpa build step; tinjauan 1440×950 dan 390×844 pada beranda, berita, profil, login/dashboard admin. `PublikBerandaLayananTest`, `PublikBeritaTest`, `PublikMasukDaftarTest`, `HalamanGalatTest`, `PanelAksesTest`. |
+| Portal publik putih-ungu responsif | ✅ | `publik.css`/`publik.js` tanpa build step. Playwright memeriksa 8 halaman pada lebar 320, 360, 390, 430, dan 768 px: tanpa overflow horizontal, tanpa galat konsol, menu seluler, tema gelap, pencarian, dan metadata SEO. `PublikBerandaLayananTest`, `PublikBeritaTest`, `PublikMasukDaftarTest`, `HalamanGalatTest`, `PanelAksesTest`. |
+| SEO, peta situs, dan feed | ✅ | Canonical, Open Graph/Twitter, JSON-LD `GovernmentOrganization`/`WebSite`/`NewsArticle`/`BreadcrumbList`, `/sitemap.xml`, `/robots.txt`, dan `/berita/feed.xml`. `SeoPublikTest` (6 tes) dan uji Playwright metadata halaman. |
+| Optimasi gambar berita | ✅ | `OptimasiGambarBerita` mengubah unggahan ke WebP maks 1600 px dan membuat kartu 720 px; komponen `gambar-berita` memakai `srcset`, berita utama `eager`/`fetchpriority`; penggantian dan penghapusan berita membersihkan gambar utama beserta kartunya. `OptimasiGambarBeritaTest` (2 tes) dan `PublikBeritaTest`. |
+| Header keamanan dan cache Nginx | ✅ | Middleware `SecurityHeaders` memasang nosniff, frame, referrer, permissions, COOP, dan HSTS pada HTTPS. Nginx menambahkan gzip, cache aset, HSTS, serta `fastcgi_hide_header` agar header tidak ganda. `SeoPublikTest` memeriksa header respons. |
 
 ## Aturan Bisnis (BR)
 | Kode | Status | Bukti / Catatan |
@@ -94,20 +97,21 @@
 | NFR-06 | HTTPS | 🟡 | Lokal HTTPS. Produksi menunggu sertifikat. |
 | NFR-07/08/10 | Kinerja (95% ≤ 3 dtk, ≤ 5 dtk, 20 pengguna) | ❌ | Belum diukur. |
 | NFR-09 | Umpan balik unggahan | 🟡 | Input berkas menampilkan nama/ukuran dan kesalahan ukuran; belum diuji manual di peramban. |
-| NFR-11..15 | Bahasa Indonesia, navigasi, responsif | 🟡 | Halaman publik memakai Bahasa Indonesia, navigasi seluler, CSS responsif, dan animasi yang menghormati `prefers-reduced-motion`. Tinjauan peramban 2026-12-05 pada 1440×950 dan 390×844 untuk beranda, berita, profil, login admin, dan dashboard: tanpa overflow horizontal atau error konsol. Uji lintas peramban/perangkat fisik belum dilakukan. |
+| NFR-11..15 | Bahasa Indonesia, navigasi, responsif | ✅ | Halaman publik memakai Bahasa Indonesia, navigasi seluler, CSS responsif, dan animasi yang menghormati `prefers-reduced-motion`. Playwright 74 tes (2026-12-06) memeriksa 8 halaman pada lebar 320, 360, 390, 430, dan 768 px tanpa overflow horizontal atau galat konsol; axe-core tidak menemukan pelanggaran serius/kritis pada halaman publik dan login admin. Uji perangkat fisik dan peramban selain Chromium belum dilakukan. |
 | NFR-16 | Gagal simpan tidak tampil sebagai sukses | ✅ | `KegagalanSimpanTest` (pengajuan dan perbaikan yang gagal tidak meninggalkan permohonan, dokumen, atau berkas; dokumen lama tetap utuh; pengajuan dapat diulang) |
 | NFR-17 | Kirim ganda tidak menggandakan | ✅ | `PengajuanTest` |
 | NFR-18 | Pencadangan dan pemulihan | ✅ | `scripts/uji-pemulihan.sh` di MariaDB sungguhan: 19 dari 19 tabel identik (jumlah baris + checksum), 11 berkas identik (SHA-256), aplikasi lolos pada data pulihan. Skrip: `cadangkan.sh`, `pulihkan.sh`. Panduan: `docs/PEMULIHAN.md`. |
 | NFR-19 | Pesan gangguan tanpa rincian teknis | ✅ | `HalamanGalatTest` (403/404/419/429/500/503 berbahasa Indonesia; galat sistem tanpa rincian teknis saat debug mati). Di produksi pastikan lewat `dca app:periksa-produksi` (`ProduksiTest`). |
-| NFR-20..22 | Kompatibilitas peramban dan layar | 🟡 | Breakpoint dan komponen responsif tersedia; tinjauan Chromium desktop/ponsel 2026-12-05 lulus. Perlu uji peramban lain (Firefox/Safari) dan ukuran layar target sebelum produksi. |
+| NFR-20..22 | Kompatibilitas peramban dan layar | 🟡 | Breakpoint dan komponen responsif tersedia; Playwright 2026-12-06 lulus untuk Chromium pada 320–768 px. Perlu uji peramban lain (Firefox/Safari) dan perangkat fisik sebelum produksi. |
 | NFR-23 | Pemisahan tanggung jawab | ✅ | Bukti struktural, bukan tes otomatis: aturan bisnis berada pada lapisan Service dan Kebijakan yang terpisah dari tampilan (panel Filament hanya memanggilnya), diuraikan pada `docs/PANDUAN.md` bagian 5; tiap lapisan memiliki tes sendiri. |
 | NFR-24 | Layanan dan persyaratan tanpa ubah kode | ✅ | `PengajuanTest` (isian ditambah admin), `SeederTest` |
-| NFR-25 | Dokumentasi cara menjalankan | ✅ | `docs/PANDUAN.md` (menjalankan, arsitektur, pengujian, produksi), `README.md`, `docs/PEMULIHAN.md`. Disarankan diuji oleh rekan pada mesin yang bersih. |
+| NFR-25 | Dokumentasi cara menjalankan | ✅ | `README.md` (tujuan, Docker, tanpa Docker, E2E, alur kontribusi, akun demo), `CONTRIBUTORS.md`, `docs/PANDUAN.md`, dan `docs/PEMULIHAN.md`. CI `.github/workflows/ci.yml` memasang dependensi dari nol pada setiap pull request. Disarankan tetap diuji oleh rekan pada mesin yang bersih. |
 | NFR-26 | Git | ✅ | Repo GitHub. |
 | NFR-27 | Referensi valid | ✅ | Kunci asing + `PengajuanTest` |
 | NFR-28 | Nomor unik | ✅ | Indeks unik + `PengajuanTest` |
 | NFR-29 | Status konsisten dengan riwayat | ✅ | `KonsistensiTest`; pengaman model menolak ubah status di luar service; `dca app:periksa-konsistensi` untuk data nyata. |
 | Tambahan | Pencatatan aktivitas | ✅ | `AuditTest` |
+| Tambahan | Kesiapan rilis tanpa Docker | ✅ | CI: Pest, Pint, `composer audit`, build Vite, Playwright, dan axe. E2E 74 tes lulus 2026-12-06. |
 
 ## Celah backend yang tersisa (urut prioritas)
 1. Uji HTTP end-to-end alur warga: formulir dinamis, unggahan dokumen, status/riwayat, perbaikan, dan akses milik sendiri. Beranda, berita, katalog, detail layanan, profil, login, dan panel admin sudah diuji HTTP/visual.

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use LogicException;
 
 class Permohonan extends Model
 {
@@ -29,7 +30,7 @@ class Permohonan extends Model
     {
         static::updating(function (Permohonan $p) {
             if ($p->isDirty('status') && ! static::$izinUbahStatus) {
-                throw new \LogicException('Status permohonan hanya dapat diubah melalui AlurStatusService.');
+                throw new LogicException('Status permohonan hanya dapat diubah melalui AlurStatusService.');
             }
         });
     }

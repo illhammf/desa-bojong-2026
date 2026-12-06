@@ -67,7 +67,7 @@ class TampilanSitus
     {
         $pertama = $this->jam()[0] ?? null;
 
-        return $pertama ? trim($pertama[0] . ($pertama[1] !== '' ? ': ' . $pertama[1] : '')) : '';
+        return $pertama ? trim($pertama[0].($pertama[1] !== '' ? ': '.$pertama[1] : '')) : '';
     }
 
     public function kontak(): string

@@ -4,8 +4,90 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#4a2070">
-    <title>{{ $judulHalaman !== '' ? $judulHalaman . ' | ' : '' }}{{ $situs->nama_situs ?: 'Pemerintah Desa Bojong' }}</title>
-    @if ($deskripsiHalaman)<meta name="description" content="{{ $deskripsiHalaman }}">@endif
+    <link rel="icon" href="{{ asset('img/lambang-desa.svg') }}" type="image/svg+xml">
+    @php
+        $namaSitusMeta = $situs->nama_situs ?: ($situs->nama_instansi ?: 'Pemerintah Desa Bojong');
+        $judulMeta = ($judulHalaman !== '' ? $judulHalaman . ' | ' : '') . $namaSitusMeta;
+        $deskripsiMeta = $deskripsiHalaman ?: ($situs->tagline ?: 'Portal pelayanan administrasi Desa Bojong: cek persyaratan, ajukan permohonan, dan pantau status secara daring.');
+        $gambarMeta = $gambarSosial ?: ($situs->fotoUrl() ?: asset('img/sosial-beranda.png'));
+        if (! str_starts_with($gambarMeta, 'http') && ! str_starts_with($gambarMeta, '//')) {
+            $gambarMeta = url($gambarMeta);
+        }
+        $kanonisMeta = $urlKanonis ?: url()->current();
+        $logoMeta = $situs->logoUrl() ? url($situs->logoUrl()) : asset('img/lambang-desa.svg');
+        $alamatMeta = array_filter([
+            '@type' => 'PostalAddress',
+            'streetAddress' => $situs->alamat_kantor ?: 'Balai Desa Bojong, Kecamatan Cikupa',
+            'addressLocality' => 'Kabupaten Tangerang',
+            'addressRegion' => 'Banten',
+            'postalCode' => $situs->kode_pos ?: null,
+            'addressCountry' => 'ID',
+        ]);
+        $kontakMeta = array_filter([
+            '@type' => 'ContactPoint',
+            'contactType' => 'customer service',
+            'telephone' => $situs->telepon ?: null,
+            'email' => $situs->email ?: null,
+            'availableLanguage' => 'id',
+        ]);
+        $organisasiMeta = array_filter([
+            '@type' => 'GovernmentOrganization',
+            '@id' => route('beranda.publik') . '#organisasi',
+            'name' => $situs->nama_instansi ?: 'Pemerintah Desa Bojong',
+            'url' => route('beranda.publik'),
+            'logo' => $logoMeta,
+            'image' => $gambarMeta,
+            'address' => $alamatMeta,
+            'contactPoint' => $kontakMeta ?: null,
+        ]);
+        $skemaMeta = [
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                $organisasiMeta,
+                [
+                    '@type' => 'WebSite',
+                    '@id' => route('beranda.publik') . '#situs',
+                    'url' => route('beranda.publik'),
+                    'name' => $namaSitusMeta,
+                    'inLanguage' => 'id-ID',
+                    'publisher' => ['@id' => route('beranda.publik') . '#organisasi'],
+                    'potentialAction' => [
+                        '@type' => 'SearchAction',
+                        'target' => route('layanan.daftar') . '?q={search_term_string}',
+                        'query-input' => 'required name=search_term_string',
+                    ],
+                ],
+            ],
+        ];
+        foreach ($dataTerstruktur as $tambahanSkema) {
+            if (is_array($tambahanSkema) && $tambahanSkema !== []) {
+                $skemaMeta['@graph'][] = $tambahanSkema;
+            }
+        }
+    @endphp
+    <title>{{ $judulMeta }}</title>
+    @if ($deskripsiMeta)<meta name="description" content="{{ $deskripsiMeta }}">@endif
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="{{ $kanonisMeta }}">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:type" content="{{ $tipeHalaman }}">
+    <meta property="og:site_name" content="{{ $namaSitusMeta }}">
+    <meta property="og:title" content="{{ $judulMeta }}">
+    <meta property="og:description" content="{{ $deskripsiMeta }}">
+    <meta property="og:url" content="{{ $kanonisMeta }}">
+    <meta property="og:image" content="{{ $gambarMeta }}">
+    <meta property="og:image:alt" content="{{ $gambarSosial ? 'Gambar berita ' . $judulHalaman : 'Portal pelayanan ' . $namaSitusMeta }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $judulMeta }}">
+    <meta name="twitter:description" content="{{ $deskripsiMeta }}">
+    <meta name="twitter:image" content="{{ $gambarMeta }}">
+    @if ($tipeHalaman === 'article' && $terbitPada)
+        <meta property="article:published_time" content="{{ $terbitPada }}">
+        <meta property="article:modified_time" content="{{ $diperbaruiPada ?: $terbitPada }}">
+        <meta property="article:section" content="{{ $bagianArtikel ?: 'Berita Desa' }}">
+    @endif
+    <link rel="alternate" type="application/rss+xml" title="Berita {{ $namaSitusMeta }}" href="{{ route('berita.feed') }}">
+    <script type="application/ld+json">{!! json_encode($skemaMeta, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     <script>
         (() => {
             try {
@@ -16,7 +98,7 @@
                 document.documentElement.dataset.tema = 'terang';
             }
         })();
-        window.SITUS_LAYANAN = {!! json_encode($situs->jam()) !!};
+        window.SITUS_LAYANAN = {!! json_encode($situs->jam(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};
     </script>
     <link rel="preload" href="{{ asset('fonts/plus-jakarta-sans/plus-jakarta-sans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('css/publik.css') }}?v={{ file_exists(public_path('css/publik.css')) ? filemtime(public_path('css/publik.css')) : 1 }}">

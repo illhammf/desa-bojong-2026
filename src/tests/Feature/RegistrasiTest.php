@@ -97,7 +97,7 @@ it('menerima berbagai penulisan nomor seluler dan menyimpannya tanpa spasi atau 
 
     $i = 10;
     foreach ($kasus as $ketik => $tersimpan) {
-        $user = $this->svc->daftar([...$this->masukan, 'nik' => '36031901019000' . $i, 'email' => "nomor{$i}@uji.test", 'no_hp' => $ketik]);
+        $user = $this->svc->daftar([...$this->masukan, 'nik' => '36031901019000'.$i, 'email' => "nomor{$i}@uji.test", 'no_hp' => $ketik]);
         expect($user->no_hp)->toBe($tersimpan);
         $i++;
     }

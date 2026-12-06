@@ -1,0 +1,20 @@
+{
+    "name": "desa-bojong-e2e",
+    "private": true,
+    "version": "1.0.0",
+    "type": "module",
+    "description": "Uji end-to-end Portal Desa Bojong dengan Playwright dan axe.",
+    "scripts": {
+        "test": "playwright test",
+        "test:ui": "playwright test --ui",
+        "test:headed": "playwright test --headed",
+        "report": "playwright show-report"
+    },
+    "devDependencies": {
+        "@axe-core/playwright": "4.10.2",
+        "@playwright/test": "1.55.1"
+    },
+    "overrides": {
+        "playwright-core": "1.55.1"
+    }
+}

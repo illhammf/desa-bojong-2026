@@ -48,8 +48,8 @@ class DokumenRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('ukuran_file')
                     ->label('Ukuran')
                     ->formatStateUsing(fn ($state): string => (int) $state >= 1048576
-                        ? round($state / 1048576, 1) . ' MB'
-                        : max(1, (int) round($state / 1024)) . ' KB'),
+                        ? round($state / 1048576, 1).' MB'
+                        : max(1, (int) round($state / 1024)).' KB'),
                 Tables\Columns\TextColumn::make('tanggal_upload')
                     ->label('Diunggah')
                     ->dateTime('d M Y, H.i'),

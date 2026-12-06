@@ -48,7 +48,7 @@ it('lolos bila seluruh pengaturan siap produksi', function () {
     config([
         'app.env' => 'production',
         'app.debug' => false,
-        'app.key' => 'base64:' . base64_encode(random_bytes(32)),
+        'app.key' => 'base64:'.base64_encode(random_bytes(32)),
         'app.url' => 'https://desa-bojong.example',
         'app.timezone' => 'Asia/Jakarta',
         'app.locale' => 'id',
@@ -68,7 +68,7 @@ it('menolak bila cookie sesi tidak aman atau tidak ada Super Admin aktif', funct
     config([
         'app.env' => 'production',
         'app.debug' => false,
-        'app.key' => 'base64:' . base64_encode(random_bytes(32)),
+        'app.key' => 'base64:'.base64_encode(random_bytes(32)),
         'app.url' => 'https://desa-bojong.example',
         'session.secure' => false,
     ]);

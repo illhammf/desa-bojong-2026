@@ -2,6 +2,10 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\EditProfile;
+use App\Filament\Pages\Auth\Login;
+use App\Models\PengaturanSitus;
+use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -9,20 +13,21 @@ use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\MenuItem;
 use Filament\Navigation\NavigationGroup;
-use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\MaxWidth;
 use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Joaopaulolndev\FilamentEditProfile\FilamentEditProfilePlugin;
 use Joaopaulolndev\FilamentEditProfile\Pages\EditProfilePage;
-use App\Models\PengaturanSitus;
+use Njxqlus\FilamentProgressbar\FilamentProgressbarPlugin;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -33,13 +38,13 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->brandName(fn (): string => PengaturanSitus::ambil()->nama_situs ?: config('app.name'))
-            ->brandLogo(fn (): string => ($logo = PengaturanSitus::ambil()->logo) ? asset('storage/' . $logo) : asset('img/lambang-desa.svg'))
+            ->brandLogo(fn (): string => ($logo = PengaturanSitus::ambil()->logo) ? asset('storage/'.$logo) : asset('img/lambang-desa.svg'))
             ->brandLogoHeight('2.5rem')
-            ->favicon(fn (): string => ($logo = PengaturanSitus::ambil()->logo) ? asset('storage/' . $logo) : asset('img/lambang-desa.svg'))
+            ->favicon(fn (): string => ($logo = PengaturanSitus::ambil()->logo) ? asset('storage/'.$logo) : asset('img/lambang-desa.svg'))
             ->spa()
-            ->login(\App\Filament\Pages\Auth\Login::class)
+            ->login(Login::class)
             ->passwordReset()
-            ->profile(\App\Filament\Pages\Auth\EditProfile::class, isSimple: false)
+            ->profile(EditProfile::class, isSimple: false)
             ->defaultThemeMode(ThemeMode::Light)
             ->font('Plus Jakarta Sans')
             ->colors([
@@ -50,11 +55,11 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarCollapsibleOnDesktop()
             ->renderHook(
                 PanelsRenderHook::SIDEBAR_FOOTER,
-                fn (): \Illuminate\Contracts\View\View => view('filament.admin.components.sidebar-footer'),
+                fn (): View => view('filament.admin.components.sidebar-footer'),
             )
             ->renderHook(
                 PanelsRenderHook::BODY_END,
-                fn (): \Illuminate\Contracts\View\View => view('filament.admin.components.mobile-sidebar'),
+                fn (): View => view('filament.admin.components.mobile-sidebar'),
             )
             ->discoverResources(in: app_path('Filament/Admin/Resources'), for: 'App\\Filament\\Admin\\Resources')
             ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\\Filament\\Admin\\Pages')
@@ -80,7 +85,7 @@ class AdminPanelProvider extends PanelProvider
                 //     ->icon('heroicon-m-user-circle'),
             ])
             ->plugins([
-                \BezhanSalleh\FilamentShield\FilamentShieldPlugin::make()
+                FilamentShieldPlugin::make()
                     ->gridColumns([
                         'default' => 2,
                         'lg' => 3,
@@ -94,8 +99,8 @@ class AdminPanelProvider extends PanelProvider
                         'default' => 2,
                         'lg' => 3,
                     ]),
-                \Njxqlus\FilamentProgressbar\FilamentProgressbarPlugin::make()->color('#6D3AA0'),
-                \Joaopaulolndev\FilamentEditProfile\FilamentEditProfilePlugin::make()
+                FilamentProgressbarPlugin::make()->color('#6D3AA0'),
+                FilamentEditProfilePlugin::make()
                     ->slug('my-profile')
                     ->setTitle('My Profile')
                     ->shouldRegisterNavigation(false)

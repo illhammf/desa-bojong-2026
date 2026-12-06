@@ -1,9 +1,9 @@
 <?php
 
 use App\Enums\StatusPermohonan as S;
-use App\Filament\Admin\Resources\LogAktivitasResource;
 use App\Filament\Admin\Pages\LaporanPage;
 use App\Filament\Admin\Pages\PengaturanSitusPage;
+use App\Filament\Admin\Resources\LogAktivitasResource;
 use App\Filament\Admin\Widgets\PermohonanTerbaruWidget;
 use App\Filament\Admin\Widgets\StatistikPengelolaWidget;
 use App\Filament\Admin\Widgets\StatistikPetugasWidget;

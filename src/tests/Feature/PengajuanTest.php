@@ -4,7 +4,6 @@ use App\Enums\StatusPermohonan as S;
 use App\Enums\StatusVerifikasiDokumen as V;
 use App\Models\Permohonan;
 use App\Models\Persyaratan;
-use App\Models\User;
 use App\Services\PengajuanService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -29,11 +28,11 @@ it('menolak pengajuan kosong dan menyebut tiap bagian yang kurang', function () 
 
     foreach ([
         'alasan_pengajuan',
-        'isian.' . Skenario::idSyarat('Jenis Usaha'),
-        'isian.' . Skenario::idSyarat('Nama Usaha'),
-        'isian.' . Skenario::idSyarat('Alamat Usaha'),
-        'berkas.' . Skenario::idSyarat('KTP'),
-        'berkas.' . Skenario::idSyarat('Dokumentasi Tempat Usaha'),
+        'isian.'.Skenario::idSyarat('Jenis Usaha'),
+        'isian.'.Skenario::idSyarat('Nama Usaha'),
+        'isian.'.Skenario::idSyarat('Alamat Usaha'),
+        'berkas.'.Skenario::idSyarat('KTP'),
+        'berkas.'.Skenario::idSyarat('Dokumentasi Tempat Usaha'),
     ] as $kunci) {
         expect($galat)->toContain($kunci);
     }
@@ -48,7 +47,7 @@ it('menolak berkas berbahaya atau lebih dari 5 MB dan menerima tepat 5 MB', func
         $ktp => Skenario::exe(),
         $foto => Skenario::pdf('besar.pdf', 5121),
     ]));
-    expect($galat)->toContain("berkas.$ktp")->toContain("berkas.$foto");
+    expect($galat)->toContain("berkas.{$ktp}")->toContain("berkas.{$foto}");
     expect(Permohonan::count())->toBe(0);
 
     $p = $this->svc->ajukan($this->warga, $this->siu, Skenario::ALASAN, Skenario::isianSiu(), [
@@ -163,7 +162,7 @@ it('memvalidasi isian bertipe pilihan dan menyesuaikan persyaratan dengan jenis 
     $galat = Skenario::galat(fn () => $this->svc->ajukan($this->warga, $kk, 'Pindah domisili keluarga', [$jenis => 'Lainnya'], [
         $ktp => Skenario::pdf(), $nikah => Skenario::pdf(),
     ]));
-    expect($galat)->toContain("isian.$jenis");
+    expect($galat)->toContain("isian.{$jenis}");
 
     // Surat Pindah opsional (menunggu konfirmasi desa), jadi tidak diwajibkan.
     $p = $this->svc->ajukan($this->warga, $kk, 'Pindah domisili keluarga', [$jenis => 'Pindah'], [
@@ -227,8 +226,8 @@ it('menolak perbaikan yang mengosongkan isian wajib atau membawa berkas berbahay
     $idNama = Skenario::idSyarat('Nama Usaha');
     $idKtp = Skenario::idSyarat('KTP');
 
-    expect(Skenario::galat(fn () => $this->svc->perbaiki($this->warga, $p->refresh(), null, [$idNama => ''], [])))->toContain("isian.$idNama");
-    expect(Skenario::galat(fn () => $this->svc->perbaiki($this->warga, $p->refresh(), null, [], [$idKtp => Skenario::exe()])))->toContain("berkas.$idKtp");
+    expect(Skenario::galat(fn () => $this->svc->perbaiki($this->warga, $p->refresh(), null, [$idNama => ''], [])))->toContain("isian.{$idNama}");
+    expect(Skenario::galat(fn () => $this->svc->perbaiki($this->warga, $p->refresh(), null, [], [$idKtp => Skenario::exe()])))->toContain("berkas.{$idKtp}");
     expect($p->refresh()->status)->toBe(S::PerluPerbaikan);
 });
 
