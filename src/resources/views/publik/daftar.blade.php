@@ -23,6 +23,13 @@
                         @if ($situs->kontak() !== '')
                             <p class="auth-kontak-utama">{{ $situs->kontak() }}</p>
                         @endif
+                        @if (count($situs->jam()) > 0)
+                            <dl>
+                                @foreach ($situs->jam() as [$hari, $waktu])
+                                    <div><dt>{{ $hari }}</dt><dd>{{ $waktu }}</dd></div>
+                                @endforeach
+                            </dl>
+                        @endif
                     </div>
 
                     @if ($situs->alamat_kantor)

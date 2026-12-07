@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#4a2070">
-    <link rel="icon" href="{{ asset('img/lambang-desa.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ $situs->logoUrl() ?: asset('img/lambang-desa.svg') }}">
     @php
         $namaSitusMeta = $situs->nama_situs ?: ($situs->nama_instansi ?: 'Pemerintah Desa Bojong');
         $judulMeta = ($judulHalaman !== '' ? $judulHalaman . ' | ' : '') . $namaSitusMeta;

@@ -223,6 +223,7 @@
     /* Progres halaman, tombol atas, dan sorotan navigasi ------------------- */
     const garisGulir = pilih('[data-progres-gulir]');
     const tombolAtas = pilih('[data-kembali-atas]');
+    const visualParalaks = pilih('[data-paralaks]');
     let permintaanFrame = 0;
 
     const perbaruiGulir = () => {
@@ -232,6 +233,12 @@
             const progres = maksimal > 0 ? Math.min(1, Math.max(0, window.scrollY / maksimal)) : 0;
             if (garisGulir) garisGulir.style.transform = `scaleX(${progres})`;
             if (tombolAtas) tombolAtas.hidden = window.scrollY < 520;
+            if (visualParalaks) {
+                const geser = layarLebar.matches && !gerakDikurangi.matches
+                    ? Math.min(window.scrollY * 0.08, 32)
+                    : 0;
+                visualParalaks.style.setProperty('--paralaks', `${geser.toFixed(1)}px`);
+            }
             perbaruiKepala();
             permintaanFrame = 0;
         });

@@ -154,6 +154,8 @@ class BeritaResource extends Resource
                         Forms\Components\FileUpload::make('gambar')
                             ->label('Gambar Berita')
                             ->image()
+                            ->imageEditor()
+                            ->imageEditorAspectRatios(['16:9', '4:3', '1:1', null])
                             ->disk('public')
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => OptimasiGambarBerita::simpan($file))

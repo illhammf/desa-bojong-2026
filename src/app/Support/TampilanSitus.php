@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Models\PengaturanSitus;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Pembungkus tampilan atas PengaturanSitus untuk halaman publik: seluruh teks header, footer, dan panel samping
@@ -77,16 +76,11 @@ class TampilanSitus
 
     public function logoUrl(): ?string
     {
-        return $this->url($this->model->logo);
+        return $this->model->logoUrl();
     }
 
     public function fotoUrl(): ?string
     {
-        return $this->url($this->model->foto_beranda);
-    }
-
-    private function url(?string $jalur): ?string
-    {
-        return filled($jalur) ? Storage::disk('public')->url($jalur) : null;
+        return $this->model->fotoUrl();
     }
 }

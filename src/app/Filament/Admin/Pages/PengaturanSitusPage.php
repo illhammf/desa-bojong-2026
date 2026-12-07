@@ -9,6 +9,7 @@ use Filament\Forms\Contracts\HasForms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Illuminate\Support\Facades\Storage;
 
 class PengaturanSitusPage extends Page implements HasForms
 {
@@ -57,6 +58,8 @@ class PengaturanSitusPage extends Page implements HasForms
                         Forms\Components\FileUpload::make('logo')
                             ->label('Logo')
                             ->image()
+                            ->imageEditor()
+                            ->imageEditorAspectRatios(['1:1', '16:9', '4:3', null])
                             ->disk('public')
                             ->directory('situs')
                             ->visibility('public')
@@ -65,6 +68,8 @@ class PengaturanSitusPage extends Page implements HasForms
                         Forms\Components\FileUpload::make('foto_beranda')
                             ->label('Foto Beranda')
                             ->image()
+                            ->imageEditor()
+                            ->imageEditorAspectRatios(['16:9', '4:3', '1:1', null])
                             ->disk('public')
                             ->directory('situs')
                             ->visibility('public')
@@ -84,6 +89,7 @@ class PengaturanSitusPage extends Page implements HasForms
                         Forms\Components\Textarea::make('alamat_kantor')
                             ->label('Alamat Kantor')
                             ->rows(2)
+                            ->helperText('Tampil di header, beranda, profil desa, dan halaman masuk.')
                             ->columnSpanFull(),
                         Forms\Components\TextInput::make('telepon')
                             ->label('Telepon')
@@ -199,8 +205,17 @@ class PengaturanSitusPage extends Page implements HasForms
         $data = $this->form->getState();
 
         $pengaturan = PengaturanSitus::query()->first() ?? new PengaturanSitus;
+        $berkasLama = $pengaturan->only(['logo', 'foto_beranda']);
+
         $pengaturan->fill($data)->save();
         PengaturanSitus::lupakan();
+
+        // Ganti logo/foto berarti berkas lama tidak lagi dirujuk halaman mana pun.
+        foreach ($berkasLama as $kolom => $jalur) {
+            if (filled($jalur) && $pengaturan->{$kolom} !== $jalur) {
+                Storage::disk('public')->delete($jalur);
+            }
+        }
 
         Notification::make()
             ->success()

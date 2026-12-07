@@ -342,7 +342,27 @@ li {
 }
 
 .judul-bagian h2 {
+    position: relative;
     margin-bottom: 8px;
+}
+
+/* Garis aksen tumbuh saat judul bagian mulai terlihat. */
+.judul-bagian h2::after {
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 46px;
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--ungu-600), var(--emas-500));
+    content: '';
+    transform: scaleX(1);
+    transform-origin: left center;
+    transition: transform .55s cubic-bezier(.2, .7, .3, 1) .1s;
+}
+
+.js-gerak .judul-bagian.akan-muncul:not(.terlihat) h2::after {
+    transform: scaleX(0);
 }
 
 .judul-bagian > p:not(.eyebrow) {
@@ -1975,6 +1995,14 @@ html[data-tema="gelap"] .tema-ikon-gelap {
     color: var(--emas-700);
 }
 
+/* Geseran halus mengikuti gulir; hanya aktif di layar lebar lewat JavaScript. */
+@media (min-width: 1000px) {
+    .hero-beranda-visual[data-paralaks] .bingkai-hero {
+        transform: translate3d(0, var(--paralaks, 0px), 0);
+        will-change: transform;
+    }
+}
+
 .kartu-maklumat,
 .kartu-jam {
     display: flex;
@@ -2170,6 +2198,11 @@ html[data-tema="gelap"] .tema-ikon-gelap {
     border-radius: var(--radius-kecil);
     background: var(--ungu-50);
     color: var(--ungu-700);
+    transition: transform var(--transisi), background-color var(--transisi);
+}
+
+.kartu-kategori:hover .kartu-kategori-ikon {
+    transform: translateY(-2px);
 }
 
 .kartu-kategori:nth-child(2) .kartu-kategori-ikon {
@@ -6196,6 +6229,26 @@ html[data-tema="gelap"] .nav-dropdown-tombol.aktif {
     color: var(--emas-400);
 }
 
+/* Aksen ungu tua tidak cukup kontras di atas latar gelap. */
+html[data-tema="gelap"] .eyebrow,
+html[data-tema="gelap"] .label-kategori,
+html[data-tema="gelap"] .tautan-panah,
+html[data-tema="gelap"] .kartu-layanan-tautan,
+html[data-tema="gelap"] .nav-cepat-tautan .nav-cepat-semua {
+    color: #c9a7f0;
+}
+
+html[data-tema="gelap"] .kartu-layanan-meta .ikon,
+html[data-tema="gelap"] .nav-cepat-label .ikon {
+    color: #c9a7f0;
+}
+
+html[data-tema="gelap"] .tautan-panah:hover,
+html[data-tema="gelap"] .kartu-layanan-tautan:hover,
+html[data-tema="gelap"] .nav-cepat-tautan .nav-cepat-semua:hover {
+    color: #e6d7fb;
+}
+
 html[data-tema="gelap"] .tombol-garis {
     color: var(--emas-400);
 }
@@ -7049,21 +7102,22 @@ html[data-tema="gelap"] .peta-teks { fill: var(--tinta-samar); }
 }
 
 .bagan-struktur {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
 }
 
-@media (min-width: 700px) {
-    .bagan-struktur {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+.bagan-puncak {
+    width: 100%;
 }
 
-@media (min-width: 1080px) {
-    .bagan-struktur {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
+/* Di layar sempit bagan dibaca sebagai rantai vertikal: pimpinan lalu unit. */
+.bagan-cabang {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 14px;
 }
 
 .unit-struktur {
@@ -7076,21 +7130,95 @@ html[data-tema="gelap"] .peta-teks { fill: var(--tinta-samar); }
 }
 
 .unit-struktur:hover {
-    border-color: var(--ungu-400, var(--ungu-500));
+    border-color: var(--ungu-500);
     background: var(--kertas);
     transform: translateY(-2px);
 }
 
+.unit-struktur-puncak {
+    border-color: var(--ungu-500);
+    background: var(--kertas-putih);
+    box-shadow: var(--bayang-kecil);
+}
+
+.unit-struktur-anak::before {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    width: 1px;
+    height: 14px;
+    background: var(--garis-kuat);
+    content: '';
+}
+
+/* Mulai layar lebar, cabang disusun mendatar dengan garis bagan. */
 @media (min-width: 1080px) {
-    .unit-struktur:not(:last-child)::after {
+    .bagan-struktur {
+        align-items: center;
+    }
+
+    .bagan-puncak {
+        width: min(100%, 380px);
+    }
+
+    .bagan-cabang {
+        display: grid;
+        grid-template-columns: repeat(var(--jumlah, 1), minmax(0, 1fr));
+        gap: 14px;
+        width: 100%;
+        margin-top: 42px;
+        padding-top: 22px;
+    }
+
+    .bagan-cabang::before {
         position: absolute;
-        top: 50%;
-        right: -7px;
-        width: 14px;
+        top: -42px;
+        left: 50%;
+        width: 1px;
+        height: 42px;
+        background: var(--garis-kuat);
+        content: '';
+    }
+
+    .bagan-cabang::after {
+        position: absolute;
+        top: 0;
+        right: var(--tepi, 25%);
+        left: var(--tepi, 25%);
         height: 1px;
         background: var(--garis-kuat);
         content: '';
     }
+
+    .unit-struktur-anak::before {
+        top: -22px;
+        height: 22px;
+    }
+
+    .unit-struktur-anak::after {
+        position: absolute;
+        top: -25px;
+        left: calc(50% - 3.5px);
+        width: 7px;
+        height: 7px;
+        border: 1px solid var(--ungu-500);
+        border-radius: 50%;
+        background: var(--kertas);
+        content: '';
+    }
+}
+
+.unit-struktur-lencana {
+    display: inline-flex;
+    margin-bottom: 10px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--ungu-100);
+    color: var(--ungu-700);
+    font-size: .58rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
 }
 
 .unit-struktur-nomor {
@@ -7252,4 +7380,19 @@ html[data-tema="gelap"] .unit-struktur {
 
 html[data-tema="gelap"] .unit-struktur:hover {
     background: var(--kertas);
+}
+
+html[data-tema="gelap"] .unit-struktur-puncak {
+    border-color: var(--garis-kuat);
+    background: var(--kertas-putih);
+}
+
+html[data-tema="gelap"] .unit-struktur-nama,
+html[data-tema="gelap"] .unit-struktur-lencana {
+    color: #c9a7f0;
+}
+
+html[data-tema="gelap"] .unit-struktur-ikon {
+    background: var(--ungu-100);
+    color: #d7bcf5;
 }

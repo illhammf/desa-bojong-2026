@@ -13,6 +13,9 @@
             ['jabatan' => 'Petugas Loket', 'nama' => null, 'ikon' => 'bantuan', 'deskripsi' => 'Mendampingi warga, menerima berkas, dan menyerahkan surat siap diambil.'],
         ]);
     }
+
+    $puncak = $unit->first();
+    $anggota = $unit->slice(1)->values();
 @endphp
 
 <section class="bagian bagian-struktur" id="struktur" aria-labelledby="judul-struktur">
@@ -28,18 +31,23 @@
             <a class="tautan-panah" href="{{ route('profil') }}#struktur">Kenali profil desa <x-publik.ikon nama="panah-kanan" :ukuran="15" /></a>
         </div>
 
-        <div class="bagan-struktur">
-            @foreach ($unit as $indeks => $item)
-                <article class="unit-struktur akan-muncul" style="--jeda: {{ min($indeks * 80, 360) }}ms">
-                    <span class="unit-struktur-nomor">{{ str_pad((string) ($indeks + 1), 2, '0', STR_PAD_LEFT) }}</span>
-                    <span class="unit-struktur-ikon"><x-publik.ikon :nama="$item['ikon'] ?? 'dokumen'" :ukuran="21" /></span>
-                    <h3>{{ $item['jabatan'] }}</h3>
-                    @if (filled($item['nama'] ?? null))
-                        <p class="unit-struktur-nama">{{ $item['nama'] }}</p>
-                    @endif
-                    <p>{{ $item['deskripsi'] ?? '' }}</p>
-                </article>
-            @endforeach
+        <div class="bagan-struktur" role="group" aria-label="Bagan struktur pelayanan Desa Bojong">
+            <div class="bagan-puncak">
+                <x-publik.struktur-unit :item="$puncak" :indeks="0" puncak class="akan-muncul" />
+            </div>
+
+            @if ($anggota->isNotEmpty())
+                <div class="bagan-cabang" style="--jumlah: {{ $anggota->count() }}; --tepi: {{ 50 / $anggota->count() }}%">
+                    @foreach ($anggota as $indeks => $item)
+                        <x-publik.struktur-unit
+                            :item="$item"
+                            :indeks="$indeks + 1"
+                            class="akan-muncul"
+                            style="--jeda: {{ min(($indeks + 1) * 80, 360) }}ms"
+                        />
+                    @endforeach
+                </div>
+            @endif
         </div>
 
         <p class="struktur-catatan"><x-publik.ikon nama="informasi" :ukuran="14" /> Bagan ini menggambarkan koordinasi pelayanan. Nama pejabat dapat dilengkapi administrator melalui pengaturan situs.</p>

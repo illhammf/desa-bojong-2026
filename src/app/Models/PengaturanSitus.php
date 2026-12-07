@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Throwable;
@@ -45,6 +46,18 @@ class PengaturanSitus extends Model
     public static function lupakan(): void
     {
         static::$memo = null;
+    }
+
+    /** URL logo unggahan; dipakai header publik, favicon, panel admin, dan semua halaman login. */
+    public function logoUrl(): ?string
+    {
+        return filled($this->logo) ? Storage::disk('public')->url($this->logo) : null;
+    }
+
+    /** URL foto kantor unggahan; jatuh ke ilustrasi bawaan bila kosong. */
+    public function fotoUrl(): ?string
+    {
+        return filled($this->foto_beranda) ? Storage::disk('public')->url($this->foto_beranda) : null;
     }
 
     public function getActivitylogOptions(): LogOptions

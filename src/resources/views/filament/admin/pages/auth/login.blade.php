@@ -1,7 +1,9 @@
 @php
     $situs = \App\Models\PengaturanSitus::ambil();
-    $jamRingkas = \App\Support\TampilanSitus::saatIni()->ringkasJam();
+    $tampilanSitus = \App\Support\TampilanSitus::saatIni();
+    $namaInstansi = $situs->nama_instansi ?: 'Pemerintah Desa Bojong';
     $emailBantuan = $situs->email ?: 'pelayanan@desabojong-tangerang.desa.id';
+    $logoAdmin = $situs->logoUrl() ?: asset('img/lambang-desa.svg');
 @endphp
 
 {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE, scopes: $this->getRenderHookScopes()) }}
@@ -9,7 +11,7 @@
 <div class="fi-auth-shell">
     <header class="fi-auth-bilah">
         <a class="fi-auth-merek" href="{{ url('/') }}" aria-label="Portal Desa Bojong">
-            <img src="{{ asset('img/lambang-desa.svg') }}" alt="" width="38" height="38">
+            <img src="{{ $logoAdmin }}" alt="" width="38" height="38">
             <span>
                 <strong>Desa Bojong</strong>
                 <small>Kecamatan Cikupa &middot; Kabupaten Tangerang</small>
@@ -33,7 +35,7 @@
                 <dl class="fi-sisi-auth-fakta">
                     <div>
                         <dt>Jam layanan</dt>
-                        <dd>{{ $jamRingkas ?: 'Senin - Kamis: 08.00 - 15.00 WIB' }}</dd>
+                        <dd>{{ $tampilanSitus->ringkasJam() ?: 'Jam layanan belum diisi' }}</dd>
                     </div>
                     <div>
                         <dt>Kanal bantuan</dt>
@@ -82,7 +84,7 @@
     </main>
 
     <footer class="fi-auth-kaki">
-        <p>&copy; {{ date('Y') }} Pemerintah Desa Bojong. Portal pelayanan administrasi warga.</p>
+        <p>&copy; {{ date('Y') }} {{ $namaInstansi }}. Portal pelayanan administrasi warga.</p>
         <p><a href="{{ url('/') }}">Beranda publik</a> <span aria-hidden="true">&middot;</span> <a href="{{ url('/profil') }}#bantuan">Pusat bantuan</a></p>
     </footer>
 

@@ -1,0 +1,70 @@
+<?php
+
+use App\Models\PengaturanSitus;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Tests\Support\Skenario;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->seed();
+    Storage::fake('public');
+    PengaturanSitus::lupakan();
+});
+
+it('memakai logo unggahan pada header publik, favicon, dan data terstruktur', function () {
+    Storage::disk('public')->put('situs/logo-uji.png', 'logo');
+    PengaturanSitus::ambil()->update(['logo' => 'situs/logo-uji.png']);
+    PengaturanSitus::lupakan();
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('storage/situs/logo-uji.png', false)
+        ->assertSee('rel="icon"', false)
+        ->assertSee('"logo"', false);
+});
+
+it('memakai logo unggahan pada halaman masuk warga dan panel admin', function () {
+    Storage::disk('public')->put('situs/logo-uji.png', 'logo');
+    PengaturanSitus::ambil()->update(['logo' => 'situs/logo-uji.png']);
+    PengaturanSitus::lupakan();
+
+    $this->get('/masuk')
+        ->assertOk()
+        ->assertSee('storage/situs/logo-uji.png', false);
+
+    $this->get('/admin/login')
+        ->assertOk()
+        ->assertSee('storage/situs/logo-uji.png', false);
+});
+
+it('menampilkan jam layanan dari pengaturan pada beranda, masuk warga, dan panel admin', function () {
+    $jam = "Senin - Jumat: 07.30 - 16.00 WIB\nSabtu: 08.00 - 12.00 WIB";
+    PengaturanSitus::ambil()->update(['jam_layanan' => $jam]);
+    PengaturanSitus::lupakan();
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('Senin - Jumat: 07.30 - 16.00 WIB');
+
+    $this->get('/masuk')
+        ->assertOk()
+        ->assertSee('Senin - Jumat: 07.30 - 16.00 WIB')
+        ->assertSee('Sabtu')
+        ->assertSee('08.00 - 12.00 WIB');
+
+    $this->get('/admin/login')
+        ->assertOk()
+        ->assertSee('Senin - Jumat: 07.30 - 16.00 WIB');
+});
+
+it('menampilkan jam layanan yang sama pada dashboard pengelola', function () {
+    PengaturanSitus::ambil()->update(['jam_layanan' => 'Senin - Jumat: 07.30 - 16.00 WIB']);
+    PengaturanSitus::lupakan();
+
+    $this->actingAs(Skenario::user('admin'))
+        ->get('/admin')
+        ->assertOk()
+        ->assertSee('Senin - Jumat: 07.30 - 16.00 WIB');
+});

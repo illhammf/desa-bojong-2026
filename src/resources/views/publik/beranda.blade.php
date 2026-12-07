@@ -43,7 +43,7 @@
                 </dl>
             </div>
 
-            <div class="hero-beranda-visual akan-muncul">
+            <div class="hero-beranda-visual akan-muncul" data-paralaks>
                 <div class="bingkai-hero">
                     @if ($tampilan->fotoUrl())
                         <img src="{{ $tampilan->fotoUrl() }}" alt="Kantor pelayanan {{ $namaInstansi }}">

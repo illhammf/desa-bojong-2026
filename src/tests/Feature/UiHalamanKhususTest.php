@@ -48,6 +48,29 @@ it('administrator menyimpan pengaturan situs (konten dinamis)', function () {
     expect(PengaturanSitus::count())->toBe(1);
 });
 
+it('alamat kantor yang diubah tampil pada portal publik', function () {
+    $this->actingAs(Skenario::user('admin'));
+    $alamat = 'Jl. Raya Bojong No. 17, Kecamatan Cikupa, Kabupaten Tangerang';
+
+    Livewire::test(PengaturanSitusPage::class)
+        ->assertFormSet(['alamat_kantor' => 'Jl. Raya Bojong No. 01, Kecamatan Cikupa, Kabupaten Tangerang, Banten'])
+        ->fillForm(['alamat_kantor' => $alamat])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    PengaturanSitus::lupakan();
+
+    expect(PengaturanSitus::ambil()->alamat_kantor)->toBe($alamat);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee($alamat);
+
+    $this->get('/profil')
+        ->assertOk()
+        ->assertSee($alamat);
+});
+
 it('administrator menyimpan susunan struktur pelayanan desa', function () {
     $this->actingAs(Skenario::user('admin'));
 

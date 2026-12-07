@@ -3,7 +3,8 @@
     $paragraf = array_values(array_filter(array_map('trim', $paragraf), fn (string $item) => $item !== ''));
     $tautanBerita = route('berita.tampil', $berita->slug);
     $gambarBerita = $berita->gambarUrl() ? url($berita->gambarUrl()) : asset('img/sosial-beranda.png');
-    $penerbit = \App\Models\PengaturanSitus::ambil()->nama_instansi ?: 'Pemerintah Desa Bojong';
+    $penerbit = $tampilan->nama_instansi ?: 'Pemerintah Desa Bojong';
+    $logoPenerbit = $tampilan->logoUrl() ? url($tampilan->logoUrl()) : asset('img/lambang-desa.svg');
     $skemaBerita = [
         '@type' => 'NewsArticle',
         '@id' => $tautanBerita . '#artikel',
@@ -21,7 +22,7 @@
             'name' => $penerbit,
             'logo' => [
                 '@type' => 'ImageObject',
-                'url' => asset('img/lambang-desa.svg'),
+                'url' => $logoPenerbit,
             ],
         ],
         'mainEntityOfPage' => [
