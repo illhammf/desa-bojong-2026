@@ -157,9 +157,9 @@ else
   php artisan project:update || true
 fi
 
-# Step 9: Create storage symbolic link
+# Step 9: Create storage symbolic link (relative agar terbaca host dan container nginx)
 echo "🔗 Creating storage link..."
-php artisan storage:link || true
+php artisan storage:link --relative --force || true
 
 # Step 10: Start cron
 echo "🕒 Starting cron service..."

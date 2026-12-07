@@ -49,7 +49,7 @@ export LOG_CHANNEL=stderr
 
 php artisan optimize:clear >/dev/null
 php artisan migrate:fresh --seed --force >/dev/null
-php artisan storage:link >/dev/null 2>&1 || true
+php artisan storage:link --relative --force >/dev/null 2>&1 || true
 
 echo "E2E server: ${BASE_URL} (SQLite: ${DB})"
 exec php artisan serve --host="$HOST" --port="$PORT" --no-reload

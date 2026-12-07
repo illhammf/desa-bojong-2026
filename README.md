@@ -114,7 +114,7 @@ cp .env.example .env
 touch database/database.sqlite
 php artisan key:generate
 php artisan migrate --seed
-php artisan storage:link
+php artisan storage:link --relative --force
 
 npm ci
 npm run build
@@ -124,6 +124,17 @@ php artisan serve
 Buka <http://127.0.0.1:8000>. Panel admin ada di <http://127.0.0.1:8000/admin>.
 
 Jika memakai MariaDB/MySQL lokal, sesuaikan `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` di `src/.env`, lalu ulangi `php artisan migrate --seed`.
+
+### Gambar unggahan tidak muncul
+
+Jika logo, foto beranda, atau gambar berita menghasilkan 404, symlink `public/storage` biasanya menunjuk path absolut host sehingga tidak terbaca container nginx. Buat ulang sebagai link relatif:
+
+```bash
+cd src
+php artisan storage:link --relative --force
+```
+
+Di Docker, symlink yang benar terlihat seperti `public/storage -> ../storage/app/public`. Perubahan ini langsung berlaku tanpa perlu restart container.
 
 ## Perintah penting
 
