@@ -136,7 +136,7 @@ npx playwright install chromium
 npm test
 ```
 
-Secara bawaan Playwright menjalankan `scripts/e2e-server.sh`, yang membuat basis data SQLite sementara di `/tmp/opencode` dan menyalakan `php artisan serve` di `http://127.0.0.1:8000`. Untuk menguji instance Docker yang sudah berjalan, isi `E2E_BASE_URL=https://desa-bojong.test npm test`. Uji mencakup halaman publik, overflow horizontal pada lebar 320–768 px, alur masuk warga/admin, berita, tema gelap, menu seluler, metadata SEO, dan pemeriksaan aksesibilitas WCAG 2.1 AA.
+Secara bawaan Playwright menjalankan `scripts/e2e-server.sh`, yang membuat basis data SQLite sementara di `/tmp/opencode` dan menyalakan `php artisan serve` di `http://127.0.0.1:8000`. Untuk menguji instance Docker yang sudah berjalan, isi `E2E_BASE_URL=https://desa-bojong.test npm test`. Uji mencakup halaman publik, overflow horizontal pada lebar 320–768 px, alur masuk warga/admin, berita, tema gelap, menu seluler, metadata SEO, dan pemeriksaan aksesibilitas WCAG 2.1 AA (mode terang dan gelap).
 
 CI GitHub Actions (`.github/workflows/ci.yml`) menjalankan Pest, Pint, `composer audit`, build aset, lalu Playwright + axe pada setiap push ke `main` dan setiap pull request.
 
