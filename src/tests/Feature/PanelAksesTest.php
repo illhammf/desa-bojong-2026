@@ -1,7 +1,10 @@
 <?php
 
+use App\Filament\Admin\Widgets\VolumeLayananChart;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 use Tests\Support\Skenario;
 
 uses(RefreshDatabase::class);
@@ -87,4 +90,15 @@ it('halaman laporan menampilkan rekap dan rincian permohonan', function () {
         ->assertSee('Rekapitulasi per Jenis Layanan')
         ->assertSee('Surat Ijin Usaha')
         ->assertSee('REG-SIU-');
+});
+
+it('grafik volume layanan menghitung permohonan tanpa galat kueri', function () {
+    Skenario::ajukanSiu();
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    $this->actingAs(Skenario::user('admin'));
+
+    Livewire::test(VolumeLayananChart::class)
+        ->assertOk()
+        ->assertSee('Volume Permohonan per Layanan')
+        ->assertSee('Surat Ijin Usaha');
 });

@@ -30,7 +30,7 @@ class VolumeLayananChart extends ChartWidget
     {
         $baris = JenisLayanan::query()
             ->withCount('permohonan')
-            ->having('permohonan_count', '>', 0)
+            ->has('permohonan')
             ->orderByDesc('permohonan_count')
             ->limit(10)
             ->get();
