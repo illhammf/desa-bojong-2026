@@ -1,3 +1,19 @@
+@props(['situs' => null, 'judul' => 'Peta lokasi Balai Desa Bojong'])
+
+@php
+    $semat = $situs?->petaEmbedUrl();
+@endphp
+
+@if ($semat)
+    <iframe
+        class="peta-google"
+        src="{{ $semat }}"
+        title="{{ $judul }}"
+        loading="lazy"
+        allowfullscreen
+        referrerpolicy="no-referrer-when-downgrade"
+    ></iframe>
+@else
 <svg class="peta-ilustrasi" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustrasi peta lokasi Balai Desa Bojong">
     <rect class="peta-lapangan" width="1200" height="675" rx="18" />
     <path class="peta-air" d="M0 520 C 220 470, 420 560, 620 520 S 1020 430, 1200 500 V 675 H 0 Z" />
@@ -19,3 +35,5 @@
     <text class="peta-teks" x="600" y="420" text-anchor="middle">Balai Desa Bojong</text>
     <text class="peta-teks peta-teks-kecil" x="600" y="448" text-anchor="middle">Jl. Raya Bojong, Cikupa</text>
 </svg>
+
+@endif

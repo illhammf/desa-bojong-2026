@@ -1,7 +1,7 @@
 @php
     $namaInstansi = $tampilan->nama_instansi ?: 'Pemerintah Desa Bojong';
     $alamat = trim(($tampilan->alamat_kantor ?: 'Balai Desa Bojong, Kecamatan Cikupa, Kabupaten Tangerang') . ' ' . ($tampilan->kode_pos ?: ''));
-    $tautanPeta = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($alamat);
+    $tautanPeta = $tampilan->petaUrl();
     $nomorWa = preg_replace('/\D/', '', (string) $tampilan->whatsapp);
     if (str_starts_with($nomorWa, '0')) {
         $nomorWa = '62' . substr($nomorWa, 1);
@@ -72,7 +72,7 @@
                 </div>
             </section>
 
-            <x-publik.struktur-pelayanan :struktur="$tampilan->struktur_organisasi ?: []" :dalam="true" />
+            <x-publik.struktur-pelayanan :struktur="$tampilan->struktur()" :dalam="true" />
 
             <section class="bagian-profil" id="alur-layanan" aria-labelledby="judul-alur-profil">
                 <div class="judul-bagian akan-muncul">
@@ -144,7 +144,7 @@
                         <p>{{ $tampilan->alamat_kantor ?: 'Kecamatan Cikupa, Kabupaten Tangerang, Banten.' }}@if ($tampilan->kode_pos) Kode pos {{ $tampilan->kode_pos }}.@endif</p>
                     </div>
                     <div class="peta-bingkai">
-                        <x-publik.peta-lokasi />
+                        <x-publik.peta-lokasi :situs="$tampilan" :judul="'Peta lokasi ' . $namaInstansi" />
                     </div>
                     <div class="panel-peta-kaki">
                         <span><x-publik.ikon nama="jam" :ukuran="14" /> {{ $tampilan->ringkasJam() ?: 'Jam layanan belum diisi' }}</span>

@@ -12,7 +12,12 @@
     };
 @endphp
 
-<article class="kartu-layanan" data-kata-layanan="{{ mb_strtolower($layanan->nama_layanan.' '.$kategori.' '.$layanan->deskripsi) }}">
+<article class="kartu-layanan {{ $layanan->fotoUrl() ? 'kartu-layanan-berfoto' : '' }}" data-kata-layanan="{{ mb_strtolower($layanan->nama_layanan.' '.$kategori.' '.$layanan->deskripsi) }}">
+    @if ($layanan->fotoUrl())
+        <a class="kartu-layanan-media" href="{{ route('layanan.detail', $slug) }}" tabindex="-1" aria-hidden="true">
+            <img src="{{ $layanan->fotoUrl() }}" alt="" loading="lazy" width="640" height="360">
+        </a>
+    @endif
     <div class="kartu-layanan-kepala">
         <span class="kartu-layanan-ikon ikon-{{ $ikon }}" aria-hidden="true"><x-publik.ikon :nama="$ikon" :ukuran="21" /></span>
         <span class="kode-layanan">{{ $layanan->kode }}</span>

@@ -171,7 +171,7 @@
         </div>
     </section>
 
-    <x-publik.struktur-pelayanan :struktur="$tampilan->struktur_organisasi ?: []" />
+    <x-publik.struktur-pelayanan :struktur="$tampilan->struktur()" />
 
     <section class="bagian" id="alur-layanan" aria-labelledby="judul-alur">
         <div class="wadah">

@@ -442,6 +442,19 @@
             aturBerkas();
         });
 
+        pilihSemua('[data-pilih-dokumen]', form).forEach((pilihan) => {
+            const berkas = document.getElementById(pilihan.dataset.fileTarget || '');
+            if (!berkas) return;
+
+            const aturWajib = () => {
+                // Dokumen tersimpan yang dipilih menggantikan kewajiban unggah.
+                berkas.required = pilihan.dataset.wajib === '1' && pilihan.value === '';
+            };
+
+            pilihan.addEventListener('change', aturWajib);
+            aturWajib();
+        });
+
         form.addEventListener('submit', () => {
             const tombol = pilih('[data-tombol-kirim]', form);
             if (!tombol) return;
@@ -590,6 +603,16 @@
         history.pushState(null, '', id);
         tujuan.setAttribute('tabindex', '-1');
         fokusTanpaGulir(tujuan);
+    });
+
+    /* Konfirmasi tindakan yang tidak dapat dibatalkan ---------------------- */
+    pilihSemua('form[data-konfirmasi]').forEach((form) => {
+        form.addEventListener('submit', (peristiwa) => {
+            const pesan = form.getAttribute('data-konfirmasi') || 'Lanjutkan tindakan ini?';
+            if (!window.confirm(pesan)) {
+                peristiwa.preventDefault();
+            }
+        });
     });
 
     /* Tutup laci saat layar membesar --------------------------------------- */

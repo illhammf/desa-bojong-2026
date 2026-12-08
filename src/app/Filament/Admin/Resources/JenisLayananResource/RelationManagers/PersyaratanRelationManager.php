@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources\JenisLayananResource\RelationManagers;
 
+use App\Enums\JenisDokumenWarga;
 use App\Enums\TipePersyaratan;
 use App\Models\Persyaratan;
 use Filament\Forms;
@@ -42,6 +43,14 @@ class PersyaratanRelationManager extends RelationManager
                     ->required()
                     ->native(false)
                     ->live(),
+                Forms\Components\Select::make('jenis_dokumen_warga')
+                    ->label('Hubungkan ke Berkas Saya')
+                    ->options(JenisDokumenWarga::pilihan())
+                    ->native(false)
+                    ->searchable()
+                    ->placeholder('Deteksi otomatis dari nama persyaratan')
+                    ->helperText('Bila diisi, warga dapat memakai dokumen tersimpan dari Berkas Saya. Kosongkan untuk deteksi otomatis berdasarkan nama dokumen.')
+                    ->visible(fn (Get $get): bool => ! $isIsian($get)),
                 Forms\Components\Select::make('tipe_input')
                     ->label('Bentuk Isian')
                     ->options([

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\JenisDokumenWarga;
 use App\Enums\TipePersyaratan;
 use App\Models\JenisLayanan;
 use App\Models\Persyaratan;
@@ -24,6 +25,7 @@ class PersyaratanSeeder extends Seeder
                     ['jenis_layanan_id' => $layanan->id, 'nama_persyaratan' => $p['nama']],
                     [
                         'tipe_persyaratan' => $p['tipe'],
+                        'jenis_dokumen_warga' => $p['jenis_dokumen'] ?? null,
                         'tipe_input' => $p['input'],
                         'opsi' => $p['opsi'],
                         'wajib' => $p['wajib'],
@@ -40,6 +42,7 @@ class PersyaratanSeeder extends Seeder
     {
         return [
             'nama' => $nama, 'tipe' => TipePersyaratan::Dokumen->value,
+            'jenis_dokumen' => JenisDokumenWarga::dariNama($nama)?->value,
             'input' => 'teks', 'opsi' => null, 'wajib' => $wajib, 'ket' => $ket,
         ];
     }

@@ -1,8 +1,9 @@
 @php
     $namaInstansi = $situs->nama_instansi ?: 'Pemerintah Desa Bojong';
+    $googleAktif = is_array($google ?? null) && filled($google['email'] ?? null);
 @endphp
 
-<x-publik.kerangka judul="Daftar Akun Masyarakat" judul-halaman="Daftar Akun Masyarakat" deskripsi-halaman="Buat akun warga untuk mengajukan layanan administrasi Desa Bojong secara mandiri.">
+<x-publik.kerangka judul="Daftar Akun Masyarakat" judul-halaman="Daftar Akun Masyarakat" deskripsi-halaman="Buat akun warga untuk mengajukan layanan administrasi Desa Bojong secara mandiri." :bantuan-melayang="false">
     <div class="halaman-auth">
         <div class="wadah">
             <div class="auth-grid auth-grid-daftar">
@@ -39,8 +40,15 @@
 
                 <section class="auth-form" aria-labelledby="judul-daftar">
                     <p class="eyebrow">Formulir mandiri</p>
-                    <h1 id="judul-daftar">Daftar Akun Masyarakat</h1>
-                    <p>Isi data sesuai KTP/KK. Akun digunakan untuk mengajukan dan memantau permohonan layanan desa.</p>
+                    <h1 id="judul-daftar">{{ $googleAktif ? 'Lengkapi Pendaftaran Google' : 'Daftar Akun Masyarakat' }}</h1>
+                    <p>{{ $googleAktif ? 'Email dan nama sudah diambil dari akun Google Anda. Lengkapi NIK, alamat, dan nomor HP sesuai KTP/KK untuk menyelesaikan pendaftaran.' : 'Isi data sesuai KTP/KK. Akun digunakan untuk mengajukan dan memantau permohonan layanan desa.' }}</p>
+
+                    @if ($googleAktif)
+                        <div class="kotak-info kotak-google">
+                            <x-publik.ikon-google :ukuran="18" />
+                            <span>Terhubung dengan Google sebagai <strong>{{ $google['email'] }}</strong>. Anda tidak perlu membuat kata sandi; masuk berikutnya dapat memakai tombol Google.</span>
+                        </div>
+                    @endif
 
                     @if ($errors->any())
                         <div class="kotak-bahaya" role="alert">Periksa kembali isian Anda. Ada {{ $errors->count() }} isian yang perlu diperbaiki.</div>
@@ -51,7 +59,7 @@
 
                         <div class="bidang">
                             <label for="nama">Nama Lengkap <span class="wajib">*</span></label>
-                            <input id="nama" name="nama" type="text" class="kendali" value="{{ old('nama') }}" placeholder="Contoh: Suhendra Bin Sulaiman" autocomplete="name" aria-invalid="{{ $errors->has('nama') ? 'true' : 'false' }}" required>
+                            <input id="nama" name="nama" type="text" class="kendali" value="{{ old('nama', $google['nama'] ?? '') }}" placeholder="Contoh: Suhendra Bin Sulaiman" autocomplete="name" aria-invalid="{{ $errors->has('nama') ? 'true' : 'false' }}" required>
                             <p class="petunjuk">Ketik nama lengkap sesuai e-KTP.</p>
                             @error('nama')<p class="galat" role="alert">{{ $message }}</p>@enderror
                         </div>
@@ -76,8 +84,8 @@
                         <div class="bidang-baris">
                             <div class="bidang">
                                 <label for="email">Alamat Email Aktif <span class="wajib">*</span></label>
-                                <input id="email" name="email" type="email" class="kendali" value="{{ old('email') }}" placeholder="nama@email.com" autocomplete="email" aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" required>
-                                <p class="petunjuk">Dipakai untuk masuk ke akun Anda.</p>
+                                <input id="email" name="email" type="email" class="kendali" value="{{ old('email', $google['email'] ?? '') }}" placeholder="nama@email.com" autocomplete="email" aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" @readonly($googleAktif) required>
+                                <p class="petunjuk">{{ $googleAktif ? 'Email mengikuti akun Google yang terhubung.' : 'Dipakai untuk masuk ke akun Anda.' }}</p>
                                 @error('email')<p class="galat" role="alert">{{ $message }}</p>@enderror
                             </div>
                             <div class="bidang">
@@ -88,23 +96,27 @@
                             </div>
                         </div>
 
-                        <div class="bidang-baris">
-                            <div class="bidang">
-                                <label for="password">Kata Sandi <span class="wajib">*</span></label>
-                                <div class="input-sandi">
-                                    <input id="password" name="password" type="password" class="kendali" placeholder="Minimal 8 karakter" autocomplete="new-password" aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}" required>
-                                    <button type="button" class="tombol-sandi" data-lihat-sandi="password" aria-label="Tampilkan kata sandi">Lihat</button>
+                        @if (! $googleAktif)
+                            <div class="bidang-baris">
+                                <div class="bidang">
+                                    <label for="password">Kata Sandi <span class="wajib">*</span></label>
+                                    <div class="input-sandi">
+                                        <input id="password" name="password" type="password" class="kendali" placeholder="Minimal 8 karakter" autocomplete="new-password" aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}" required>
+                                        <button type="button" class="tombol-sandi" data-lihat-sandi="password" aria-label="Tampilkan kata sandi">Lihat</button>
+                                    </div>
+                                    @error('password')<p class="galat" role="alert">{{ $message }}</p>@enderror
                                 </div>
-                                @error('password')<p class="galat" role="alert">{{ $message }}</p>@enderror
-                            </div>
-                            <div class="bidang">
-                                <label for="password_confirmation">Konfirmasi Kata Sandi <span class="wajib">*</span></label>
-                                <div class="input-sandi">
-                                    <input id="password_confirmation" name="password_confirmation" type="password" class="kendali" placeholder="Ulangi kata sandi" autocomplete="new-password" required>
-                                    <button type="button" class="tombol-sandi" data-lihat-sandi="password_confirmation" aria-label="Tampilkan konfirmasi kata sandi">Lihat</button>
+                                <div class="bidang">
+                                    <label for="password_confirmation">Konfirmasi Kata Sandi <span class="wajib">*</span></label>
+                                    <div class="input-sandi">
+                                        <input id="password_confirmation" name="password_confirmation" type="password" class="kendali" placeholder="Ulangi kata sandi" autocomplete="new-password" required>
+                                        <button type="button" class="tombol-sandi" data-lihat-sandi="password_confirmation" aria-label="Tampilkan konfirmasi kata sandi">Lihat</button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        @else
+                            <p class="petunjuk auth-catatan-google">Dengan mendaftar, akun ini terhubung ke Google. Anda tetap dapat membuat kata sandi nanti melalui menu Lupa Kata Sandi bila ingin masuk tanpa Google.</p>
+                        @endif
 
                         <div class="kotak-pernyataan">
                             <label class="cek">
@@ -114,7 +126,7 @@
                             @error('pernyataan')<p class="galat" role="alert">{{ $message }}</p>@enderror
                         </div>
 
-                        <button type="submit" class="tombol tombol-utama tombol-blok">Daftar Akun Masyarakat <x-publik.ikon nama="panah-kanan" :ukuran="16" /></button>
+                        <button type="submit" class="tombol tombol-utama tombol-blok">{{ $googleAktif ? 'Selesaikan Pendaftaran' : 'Daftar Akun Masyarakat' }} <x-publik.ikon nama="panah-kanan" :ukuran="16" /></button>
                     </form>
 
                     <p class="auth-kaki">Sudah memiliki akun terdaftar? <a href="{{ route('login') }}">Masuk</a></p>

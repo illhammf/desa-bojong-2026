@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Publik;
 use App\Enums\StatusPermohonan;
 use App\Enums\TipePersyaratan;
 use App\Http\Controllers\Controller;
+use App\Models\DokumenWarga;
 use App\Models\JenisLayanan;
 use App\Models\Permohonan;
+use App\Models\Persyaratan;
 use App\Models\User;
 use App\Services\PengajuanService;
 use App\Support\TampilanSitus;
@@ -14,6 +16,7 @@ use DomainException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -67,6 +70,7 @@ class PermohonanWargaController extends Controller
                     (array) $request->input('isian', []),
                     (array) $request->file('berkas', []),
                     $request->string('token_pengajuan')->toString(),
+                    (array) $request->input('dokumen_warga', []),
                 );
             } catch (DomainException $e) {
                 throw ValidationException::withMessages(['form' => $e->getMessage()]);
@@ -79,8 +83,12 @@ class PermohonanWargaController extends Controller
         $tampilan = TampilanSitus::saatIni();
         $token = (string) Str::uuid();
         $tipeIsian = TipePersyaratan::Isian;
+        $nilaiIsian = $this->isianAwal($warga, $layanan->persyaratan);
+        $dokumenWargaTersedia = $this->dokumenTersedia($warga, $layanan->persyaratan);
 
-        return view('publik.permohonan.buat', compact('warga', 'layanan', 'tampilan', 'token', 'tipeIsian'));
+        return view('publik.permohonan.buat', compact(
+            'warga', 'layanan', 'tampilan', 'token', 'tipeIsian', 'nilaiIsian', 'dokumenWargaTersedia'
+        ));
     }
 
     public function berhasil(Permohonan $permohonan, Request $request): View
@@ -121,6 +129,7 @@ class PermohonanWargaController extends Controller
                     $request->input('keterangan'),
                     (array) $request->input('isian', []),
                     (array) $request->file('berkas', []),
+                    (array) $request->input('dokumen_warga', []),
                 );
             } catch (DomainException $e) {
                 throw ValidationException::withMessages(['form' => $e->getMessage()]);
@@ -137,8 +146,85 @@ class PermohonanWargaController extends Controller
         $nilaiIsian = $permohonan->isian->pluck('nilai_isian', 'persyaratan_id');
         $dokumenTersimpan = $permohonan->dokumen->keyBy('persyaratan_id');
         $tipeIsian = TipePersyaratan::Isian;
+        $dokumenWargaTersedia = $this->dokumenTersedia($request->user(), $layanan->persyaratan);
 
-        return view('publik.permohonan.perbaiki', compact('permohonan', 'layanan', 'tampilan', 'nilaiIsian', 'dokumenTersimpan', 'tipeIsian'));
+        return view('publik.permohonan.perbaiki', compact(
+            'permohonan', 'layanan', 'tampilan', 'nilaiIsian', 'dokumenTersimpan', 'tipeIsian', 'dokumenWargaTersedia'
+        ));
+    }
+
+    /**
+     * Isian yang sudah diketahui dari profil warga, agar formulir tidak meminta
+     * NIK, nama, alamat, atau nomor HP yang sama berulang kali.
+     *
+     * @param  Collection<int, Persyaratan>  $persyaratan
+     * @return array<int, string>
+     */
+    private function isianAwal(User $warga, Collection $persyaratan): array
+    {
+        $masyarakat = $warga->masyarakat;
+        $hasil = [];
+
+        foreach ($persyaratan as $syarat) {
+            if ($syarat->tipe_persyaratan !== TipePersyaratan::Isian) {
+                continue;
+            }
+
+            $nama = mb_strtolower($syarat->nama_persyaratan);
+            $nilai = match (true) {
+                str_contains($nama, 'nik'),
+                str_contains($nama, 'nomor ktp'),
+                str_contains($nama, 'nomor kartu tanda penduduk') => $masyarakat?->nik,
+                str_contains($nama, 'nama lengkap'),
+                trim($nama) === 'nama' => $warga->name,
+                str_contains($nama, 'alamat')
+                && ! str_contains($nama, 'usaha')
+                && ! str_contains($nama, 'kantor')
+                && ! str_contains($nama, 'sekolah')
+                && ! str_contains($nama, 'acara') => $masyarakat?->alamat,
+                str_contains($nama, 'email') => $warga->email,
+                str_contains($nama, 'nomor hp'),
+                str_contains($nama, 'no. hp'),
+                str_contains($nama, 'no hp'),
+                str_contains($nama, 'telepon'),
+                str_contains($nama, 'whatsapp') => $warga->no_hp,
+                default => null,
+            };
+
+            if (filled($nilai)) {
+                $hasil[$syarat->id] = (string) $nilai;
+            }
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * Dokumen Berkas Saya yang cocok untuk tiap persyaratan dokumen.
+     * Persyaratan tanpa pemetaan jenis menampilkan semua dokumen warga.
+     *
+     * @param  Collection<int, Persyaratan>  $persyaratan
+     * @return array<int, Collection<int, DokumenWarga>>
+     */
+    private function dokumenTersedia(User $warga, Collection $persyaratan): array
+    {
+        $semua = $warga->dokumenWarga()->get();
+        $perJenis = $semua->groupBy(fn ($dokumen): string => $dokumen->jenis()->value);
+        $hasil = [];
+
+        foreach ($persyaratan as $syarat) {
+            if ($syarat->tipe_persyaratan !== TipePersyaratan::Dokumen) {
+                continue;
+            }
+
+            $jenis = $syarat->jenis_dokumen_warga;
+
+            $hasil[$syarat->id] = $jenis
+                ? ($perJenis->get($jenis->value) ?? collect())
+                : $semua;
+        }
+
+        return $hasil;
     }
 
     private function pastikanWarga(User $warga): void

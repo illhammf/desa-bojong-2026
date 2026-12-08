@@ -7,15 +7,19 @@
 
     if ($unit->isEmpty()) {
         $unit = collect([
-            ['jabatan' => 'Kepala Desa', 'nama' => null, 'ikon' => 'pengguna', 'deskripsi' => 'Penanggung jawab kebijakan, pelayanan, dan keterbukaan informasi desa.'],
-            ['jabatan' => 'Sekretariat Desa', 'nama' => null, 'ikon' => 'dokumen', 'deskripsi' => 'Mengoordinasikan administrasi, data kependudukan, dan keuangan desa.'],
-            ['jabatan' => 'Seksi Pelayanan', 'nama' => null, 'ikon' => 'perisai', 'deskripsi' => 'Memeriksa kelengkapan permohonan dan menyiapkan surat resmi.'],
-            ['jabatan' => 'Petugas Loket', 'nama' => null, 'ikon' => 'bantuan', 'deskripsi' => 'Mendampingi warga, menerima berkas, dan menyerahkan surat siap diambil.'],
+            ['jabatan' => 'Kepala Desa', 'nama' => null, 'tingkat' => 'puncak', 'ikon' => 'pengguna', 'foto_url' => null, 'deskripsi' => 'Penanggung jawab kebijakan, pelayanan, dan keterbukaan informasi desa.'],
+            ['jabatan' => 'Wakil Kepala Desa', 'nama' => null, 'tingkat' => 'wakil', 'ikon' => 'pengguna', 'foto_url' => null, 'deskripsi' => 'Membantu Kepala Desa dalam koordinasi pelayanan dan pemerintahan desa.'],
+            ['jabatan' => 'Sekretariat Desa', 'nama' => null, 'tingkat' => 'unit', 'ikon' => 'dokumen', 'foto_url' => null, 'deskripsi' => 'Mengoordinasikan administrasi, data kependudukan, dan keuangan desa.'],
+            ['jabatan' => 'Seksi Pelayanan', 'nama' => null, 'tingkat' => 'unit', 'ikon' => 'perisai', 'foto_url' => null, 'deskripsi' => 'Memeriksa kelengkapan permohonan dan menyiapkan surat resmi.'],
+            ['jabatan' => 'Petugas Loket', 'nama' => null, 'tingkat' => 'unit', 'ikon' => 'bantuan', 'foto_url' => null, 'deskripsi' => 'Mendampingi warga, menerima berkas, dan menyerahkan surat siap diambil.'],
         ]);
     }
 
-    $puncak = $unit->first();
-    $anggota = $unit->slice(1)->values();
+    $puncak = $unit->firstWhere('tingkat', 'puncak') ?? $unit->first();
+    $sisa = $unit->reject(fn ($item) => $item === $puncak)->values();
+    $wakil = $sisa->where('tingkat', 'wakil')->values();
+    $anggota = $sisa->whereNotIn('tingkat', ['wakil'])->values();
+    $nomor = 0;
 @endphp
 
 <section class="bagian bagian-struktur" id="struktur" aria-labelledby="judul-struktur">
@@ -26,31 +30,54 @@
             <div class="judul-bagian akan-muncul">
                 <p class="eyebrow">Pemerintahan desa</p>
                 <h2 id="judul-struktur">Satu struktur, satu arah pelayanan</h2>
-                <p>Setiap unit memiliki peran yang saling melengkapi, dari kebijakan desa sampai pendampingan di loket pelayanan.</p>
+                <p>Setiap pejabat dan unit memiliki peran yang saling melengkapi, dari kebijakan desa sampai pendampingan di loket pelayanan.</p>
             </div>
             <a class="tautan-panah" href="{{ route('profil') }}#struktur">Kenali profil desa <x-publik.ikon nama="panah-kanan" :ukuran="15" /></a>
         </div>
 
         <div class="bagan-struktur" role="group" aria-label="Bagan struktur pelayanan Desa Bojong">
+            @php
+                $nomorPuncak = $nomor++;
+            @endphp
             <div class="bagan-puncak">
-                <x-publik.struktur-unit :item="$puncak" :indeks="0" puncak class="akan-muncul" />
+                <x-publik.struktur-unit :item="$puncak" :indeks="$nomorPuncak" puncak class="akan-muncul" />
             </div>
 
-            @if ($anggota->isNotEmpty())
-                <div class="bagan-cabang" style="--jumlah: {{ $anggota->count() }}; --tepi: {{ 50 / $anggota->count() }}%">
-                    @foreach ($anggota as $indeks => $item)
+            @if ($wakil->isNotEmpty())
+                <div class="bagan-wakil" style="--jumlah: {{ $wakil->count() }}">
+                    @foreach ($wakil as $item)
+                        @php
+                            $nomorWakil = $nomor++;
+                        @endphp
                         <x-publik.struktur-unit
                             :item="$item"
-                            :indeks="$indeks + 1"
+                            :indeks="$nomorWakil"
+                            wakil
                             class="akan-muncul"
-                            style="--jeda: {{ min(($indeks + 1) * 80, 360) }}ms"
+                            style="--jeda: {{ min($loop->iteration * 80, 320) }}ms"
+                        />
+                    @endforeach
+                </div>
+            @endif
+
+            @if ($anggota->isNotEmpty())
+                <div class="bagan-cabang" style="--jumlah: {{ $anggota->count() }}; --tepi: {{ 50 / max($anggota->count(), 1) }}%">
+                    @foreach ($anggota as $item)
+                        @php
+                            $nomorAnggota = $nomor++;
+                        @endphp
+                        <x-publik.struktur-unit
+                            :item="$item"
+                            :indeks="$nomorAnggota"
+                            class="akan-muncul"
+                            style="--jeda: {{ min($loop->iteration * 80, 360) }}ms"
                         />
                     @endforeach
                 </div>
             @endif
         </div>
 
-        <p class="struktur-catatan"><x-publik.ikon nama="informasi" :ukuran="14" /> Bagan ini menggambarkan koordinasi pelayanan. Nama pejabat dapat dilengkapi administrator melalui pengaturan situs.</p>
+        <p class="struktur-catatan"><x-publik.ikon nama="informasi" :ukuran="14" /> Bagan ini menggambarkan koordinasi pelayanan. Foto, nama, dan urutan pejabat dapat diubah administrator melalui Pengaturan Situs.</p>
     @if (! $dalam)
         </div>
     @endif

@@ -6,6 +6,7 @@ use App\Enums\StatusPermohonan;
 use App\Enums\StatusVerifikasiDokumen;
 use App\Enums\TipePersyaratan;
 use App\Models\Dokumen;
+use App\Models\DokumenWarga;
 use App\Models\IsianPermohonan;
 use App\Models\JenisLayanan;
 use App\Models\Permohonan;
@@ -61,8 +62,9 @@ class PengajuanService
      * @param  array<int|string, mixed>  $isian  [persyaratan_id => nilai]
      * @param  array<int|string, mixed>  $berkas  [persyaratan_id => UploadedFile]
      * @param  string|null  $token  UUID yang dibuat saat form ditampilkan, mencegah kirim ganda
+     * @param  array<int|string, mixed>  $dokumenWarga  [persyaratan_id => dokumen_warga_id] dari Berkas Saya
      */
-    public function ajukan(User $pemohon, JenisLayanan $layanan, ?string $alasan, array $isian, array $berkas, ?string $token = null): Permohonan
+    public function ajukan(User $pemohon, JenisLayanan $layanan, ?string $alasan, array $isian, array $berkas, ?string $token = null, array $dokumenWarga = []): Permohonan
     {
         $this->pastikanMasyarakat($pemohon);
 
@@ -76,7 +78,7 @@ class PengajuanService
         $alasan = $alasan === null ? null : trim($alasan);
 
         try {
-            return Cache::lock("pengajuan:pengguna:{$pemohon->id}", 20)->block(10, function () use ($pemohon, $layanan, $alasan, $isian, $berkas, $kunciToken) {
+            return Cache::lock("pengajuan:pengguna:{$pemohon->id}", 20)->block(10, function () use ($pemohon, $layanan, $alasan, $isian, $berkas, $dokumenWarga, $kunciToken) {
                 if ($kunciToken && ($sudah = $this->dariToken($kunciToken, $pemohon))) {
                     return $sudah;
                 }
@@ -87,9 +89,10 @@ class PengajuanService
                 }
 
                 $persyaratan = $this->persyaratanAktif($layanan);
-                $this->validasi($persyaratan, $alasan, $isian, $berkas);
+                $dokumenPilihan = $this->dokumenWargaTerpilih($pemohon, $persyaratan, $dokumenWarga, $berkas);
+                $this->validasi($persyaratan, $alasan, $isian, $berkas, [], array_keys($dokumenPilihan));
 
-                $permohonan = $this->simpanBaru($pemohon, $layanan, $alasan, $persyaratan, $isian, $berkas);
+                $permohonan = $this->simpanBaru($pemohon, $layanan, $alasan, $persyaratan, $isian, $berkas, $dokumenPilihan);
 
                 if ($kunciToken) {
                     Cache::put($kunciToken, $permohonan->id, now()->addMinutes(30));
@@ -107,8 +110,9 @@ class PengajuanService
      *
      * @param  array<int|string, mixed>  $isian  hanya isian yang diubah
      * @param  array<int|string, mixed>  $berkas  hanya dokumen pengganti
+     * @param  array<int|string, mixed>  $dokumenWarga  [persyaratan_id => dokumen_warga_id] dari Berkas Saya
      */
-    public function perbaiki(User $pemohon, Permohonan $permohonan, ?string $keterangan, array $isian, array $berkas): Permohonan
+    public function perbaiki(User $pemohon, Permohonan $permohonan, ?string $keterangan, array $isian, array $berkas, array $dokumenWarga = []): Permohonan
     {
         $this->pastikanMasyarakat($pemohon);
 
@@ -125,12 +129,12 @@ class PengajuanService
         }
 
         try {
-            return Cache::lock("pengajuan:perbaikan:{$permohonan->id}", 20)->block(10, function () use ($permohonan, $keterangan, $isian, $berkas) {
+            return Cache::lock("pengajuan:perbaikan:{$permohonan->id}", 20)->block(10, function () use ($pemohon, $permohonan, $keterangan, $isian, $berkas, $dokumenWarga) {
                 $baru = [];
                 $lama = [];
 
                 try {
-                    $hasil = DB::transaction(function () use ($permohonan, $keterangan, $isian, $berkas, &$baru, &$lama) {
+                    $hasil = DB::transaction(function () use ($pemohon, $permohonan, $keterangan, $isian, $berkas, $dokumenWarga, &$baru, &$lama) {
                         $p = Permohonan::query()->lockForUpdate()->findOrFail($permohonan->id);
 
                         if ($p->status !== StatusPermohonan::PerluPerbaikan) {
@@ -140,17 +144,20 @@ class PengajuanService
                         $persyaratan = $this->persyaratanAktif($p->layanan);
                         $isianAda = $p->isian()->pluck('nilai_isian', 'persyaratan_id')->all();
                         $dokumenAda = $p->dokumen()->whereNotNull('persyaratan_id')->pluck('persyaratan_id')->all();
+                        $dokumenPilihan = $this->dokumenWargaTerpilih($pemohon, $persyaratan, $dokumenWarga, $berkas);
 
-                        $this->validasi($persyaratan, null, $isian, $berkas, $isianAda, $dokumenAda, false);
+                        $this->validasi($persyaratan, null, $isian, $berkas, $isianAda, array_merge($dokumenAda, array_keys($dokumenPilihan)), false);
 
                         $this->simpanIsian($p, $isian);
 
                         foreach ($berkas as $idSyarat => $file) {
-                            foreach ($p->dokumen()->where('persyaratan_id', $idSyarat)->get() as $dokumenLama) {
-                                $lama[] = $dokumenLama->lokasi_file;
-                                $dokumenLama->delete();
-                            }
+                            $this->hapusDokumenLama($p, (int) $idSyarat, $lama);
                             $this->simpanBerkas($p, $file, (int) $idSyarat, $baru);
+                        }
+
+                        foreach ($dokumenPilihan as $idSyarat => $sumber) {
+                            $this->hapusDokumenLama($p, (int) $idSyarat, $lama);
+                            $this->salinDokumenWarga($p, $sumber, (int) $idSyarat, $baru);
                         }
 
                         $this->alur->ubah(
@@ -278,13 +285,13 @@ class PengajuanService
     }
 
     /** Menyimpan permohonan baru. Bila nomor bentrok (pengajuan bersamaan), diulang otomatis. */
-    private function simpanBaru(User $pemohon, JenisLayanan $layanan, ?string $alasan, Collection $persyaratan, array $isian, array $berkas): Permohonan
+    private function simpanBaru(User $pemohon, JenisLayanan $layanan, ?string $alasan, Collection $persyaratan, array $isian, array $berkas, array $dokumenWarga = []): Permohonan
     {
         for ($coba = 1; ; $coba++) {
             $tersimpan = [];
 
             try {
-                return DB::transaction(function () use ($pemohon, $layanan, $alasan, $isian, $berkas, &$tersimpan) {
+                return DB::transaction(function () use ($pemohon, $layanan, $alasan, $isian, $berkas, $dokumenWarga, &$tersimpan) {
                     $tahun = (int) now()->year;
                     $urut = (int) Permohonan::where('tahun', $tahun)->max('urut') + 1;
 
@@ -303,6 +310,10 @@ class PengajuanService
 
                     foreach ($berkas as $idSyarat => $file) {
                         $this->simpanBerkas($permohonan, $file, (int) $idSyarat, $tersimpan);
+                    }
+
+                    foreach ($dokumenWarga as $idSyarat => $sumber) {
+                        $this->salinDokumenWarga($permohonan, $sumber, (int) $idSyarat, $tersimpan);
                     }
 
                     $this->alur->catatAwal($permohonan);
@@ -340,6 +351,100 @@ class PengajuanService
                 ['nilai_isian' => $nilai]
             );
         }
+    }
+
+    /** @return array<int, DokumenWarga> */
+    private function dokumenWargaTerpilih(User $pemohon, Collection $persyaratan, array $dipilih, array $berkas): array
+    {
+        $hasil = [];
+        $syaratDokumen = $persyaratan
+            ->filter(fn ($p): bool => $p->tipe_persyaratan === TipePersyaratan::Dokumen)
+            ->keyBy('id');
+
+        foreach ($dipilih as $idSyarat => $idDokumen) {
+            $idSyarat = (int) $idSyarat;
+
+            // Berkas baru selalu menang atas dokumen tersimpan untuk syarat yang sama.
+            if ($idDokumen === null || $idDokumen === '' || isset($berkas[$idSyarat])) {
+                continue;
+            }
+
+            $syarat = $syaratDokumen->get($idSyarat);
+
+            if (! $syarat || ! is_numeric($idDokumen)) {
+                throw ValidationException::withMessages([
+                    "dokumen_warga.{$idSyarat}" => 'Pilihan dokumen tidak sesuai dengan persyaratan layanan.',
+                ]);
+            }
+
+            $dokumen = DokumenWarga::query()
+                ->whereKey((int) $idDokumen)
+                ->where('user_id', $pemohon->id)
+                ->first();
+
+            if (! $dokumen) {
+                throw ValidationException::withMessages([
+                    "dokumen_warga.{$idSyarat}" => 'Dokumen tidak ditemukan di Berkas Saya. Pilih dokumen lain atau unggah berkas baru.',
+                ]);
+            }
+
+            if ($syarat->jenis_dokumen_warga && $dokumen->jenis() !== $syarat->jenis_dokumen_warga) {
+                throw ValidationException::withMessages([
+                    "dokumen_warga.{$idSyarat}" => 'Jenis dokumen yang dipilih tidak sesuai dengan persyaratan ini.',
+                ]);
+            }
+
+            if ($dokumen->tanggal_berakhir && $dokumen->tanggal_berakhir->lt(today())) {
+                throw ValidationException::withMessages([
+                    "dokumen_warga.{$idSyarat}" => 'Dokumen ini sudah kedaluwarsa. Perbarui di Berkas Saya atau unggah berkas baru.',
+                ]);
+            }
+
+            if (! Storage::disk('local')->exists($dokumen->lokasi_file)) {
+                throw ValidationException::withMessages([
+                    "dokumen_warga.{$idSyarat}" => 'Berkas tersimpan tidak ditemukan. Unggah ulang dokumen ini di Berkas Saya.',
+                ]);
+            }
+
+            $hasil[$idSyarat] = $dokumen;
+        }
+
+        return $hasil;
+    }
+
+    /** @param  array<int, string>  $lama */
+    private function hapusDokumenLama(Permohonan $permohonan, int $idSyarat, array &$lama): void
+    {
+        foreach ($permohonan->dokumen()->where('persyaratan_id', $idSyarat)->get() as $dokumenLama) {
+            $lama[] = $dokumenLama->lokasi_file;
+            $dokumenLama->delete();
+        }
+    }
+
+    /** Salin dokumen Berkas Saya ke arsip permohonan agar perubahan di Berkas Saya tidak mengubah arsip. */
+    private function salinDokumenWarga(Permohonan $permohonan, DokumenWarga $sumber, int $idSyarat, array &$tersimpan): Dokumen
+    {
+        $ekstensi = self::MIME_EKSTENSI[$sumber->tipe_file] ?? (pathinfo($sumber->nama_file, PATHINFO_EXTENSION) ?: 'pdf');
+        $tujuan = "dokumen/{$permohonan->id}/".Str::uuid().'.'.$ekstensi;
+
+        if (! Storage::disk('local')->copy($sumber->lokasi_file, $tujuan)) {
+            throw ValidationException::withMessages([
+                "dokumen_warga.{$idSyarat}" => 'Dokumen tersimpan gagal dipakai. Silakan unggah berkas baru.',
+            ]);
+        }
+
+        $tersimpan[] = $tujuan;
+
+        return Dokumen::create([
+            'permohonan_id' => $permohonan->id,
+            'persyaratan_id' => $idSyarat,
+            'nama_file' => $sumber->nama_file,
+            'lokasi_file' => $tujuan,
+            'tipe_file' => $sumber->tipe_file,
+            'ukuran_file' => (int) $sumber->ukuran_file,
+            'status_verifikasi' => StatusVerifikasiDokumen::BelumDiperiksa,
+            'tanggal_upload' => now(),
+        ]);
     }
 
     /** Berkas disimpan di disk privat dengan nama acak; nama asli hanya menjadi label. */

@@ -2,15 +2,18 @@
 
 namespace App\Models;
 
+use App\Notifications\ResetPasswordNotification;
 use Database\Factories\UserFactory;
-use Filament\Models\Contracts\FilamentUser;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasAvatar;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
@@ -31,6 +34,8 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         'avatar_url',
         'name',
         'email',
+        'google_id',
+        'email_verified_at',
         'no_hp',
         'status_akun',
         'password',
@@ -61,8 +66,8 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function getFilamentAvatarUrl(): ?string
     {
-        if ($this->avatar_url) {
-            return asset('storage/'.$this->avatar_url);
+        if ($url = $this->avatarUrl()) {
+            return $url;
         }
 
         // Avatar lokal berisi inisial: tidak bergantung pada layanan pihak ketiga
@@ -86,6 +91,24 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         return 'data:image/svg+xml;base64,'.base64_encode($svg);
     }
 
+    public function avatarUrl(): ?string
+    {
+        return filled($this->avatar_url) ? Storage::disk('public')->url($this->avatar_url) : null;
+    }
+
+    /** Foto profil publik, atau null bila warga belum mengunggahnya. */
+    public function inisial(): string
+    {
+        $kata = preg_split('/\s+/u', trim((string) $this->name)) ?: [];
+        $inisial = '';
+
+        foreach (array_slice($kata, 0, 2) as $potongan) {
+            $inisial .= mb_strtoupper(mb_substr($potongan, 0, 1));
+        }
+
+        return $inisial !== '' ? $inisial : '?';
+    }
+
     /** Profil tambahan per peran (SRS 6.3). Super Admin tidak punya tabel profil. */
     public function admin(): HasOne
     {
@@ -102,9 +125,20 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         return $this->hasOne(Masyarakat::class, 'user_id');
     }
 
+    public function dokumenWarga(): HasMany
+    {
+        return $this->hasMany(DokumenWarga::class)->latest('id');
+    }
+
     public function isAktif(): bool
     {
         return $this->status_akun === 'aktif';
+    }
+
+    /** Notifikasi kata sandi memakai template Bahasa Indonesia dan rute publik. */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
     }
 
     /** Panel hanya untuk pengelola yang aktif. Masyarakat ditolak (FR-32). */

@@ -65,6 +65,16 @@ class PengaturanSitusPage extends Page implements HasForms
                             ->visibility('public')
                             ->maxSize(2048)
                             ->helperText('Maksimal 2 MB. Dipakai juga sebagai ikon tab browser.'),
+                        Forms\Components\FileUpload::make('favicon')
+                            ->label('Favicon')
+                            ->disk('public')
+                            ->directory('situs')
+                            ->visibility('public')
+                            ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml', 'image/x-icon', 'image/vnd.microsoft.icon'])
+                            ->maxSize(1024)
+                            ->imagePreviewHeight('56')
+                            ->helperText('Ikon tab browser. Disarankan PNG/SVG persegi. Bila kosong, logo dipakai sebagai favicon.')
+                            ->columnSpanFull(),
                         Forms\Components\FileUpload::make('foto_beranda')
                             ->label('Foto Beranda')
                             ->image()
@@ -77,6 +87,22 @@ class PengaturanSitusPage extends Page implements HasForms
                             ->helperText('Foto kantor balai desa pada bagian atas beranda.'),
                     ])
                     ->columns(2),
+
+                Forms\Components\Section::make('Peta dan Lokasi')
+                    ->description('Atur peta yang tampil di halaman profil dan tombol buka Google Maps.')
+                    ->schema([
+                        Forms\Components\Textarea::make('google_maps_embed')
+                            ->label('Kode Semat Google Maps')
+                            ->rows(4)
+                            ->helperText('Di Google Maps pilih Bagikan → Sematkan peta, lalu tempel seluruh kode iframe di sini. Hanya alamat https://www.google.com/maps/embed yang dipakai.')
+                            ->columnSpanFull(),
+                        Forms\Components\TextInput::make('google_maps_url')
+                            ->label('Tautan Google Maps')
+                            ->url()
+                            ->maxLength(2048)
+                            ->helperText('Tautan untuk tombol “Buka di Google Maps”. Boleh tautan bagikan biasa. Bila kosong, sistem memakai pencarian alamat kantor.')
+                            ->columnSpanFull(),
+                    ]),
 
                 Forms\Components\Section::make('Instansi dan Kontak')
                     ->schema([
@@ -134,6 +160,16 @@ class PengaturanSitusPage extends Page implements HasForms
                         Forms\Components\Repeater::make('struktur_organisasi')
                             ->label('Struktur Pelayanan Desa')
                             ->schema([
+                                Forms\Components\Select::make('tingkat')
+                                    ->label('Tingkat / Posisi Bagan')
+                                    ->options([
+                                        'puncak' => 'Puncak (Kepala Desa)',
+                                        'wakil' => 'Wakil Kepala Desa',
+                                        'unit' => 'Unit / Seksi / Petugas',
+                                    ])
+                                    ->default('unit')
+                                    ->native(false)
+                                    ->helperText('Pilih satu Puncak, satu Wakil, dan sisanya Unit. Urutan kartu mengikuti urutan di daftar ini.'),
                                 Forms\Components\TextInput::make('jabatan')
                                     ->label('Jabatan / Unit')
                                     ->required()
@@ -142,8 +178,18 @@ class PengaturanSitusPage extends Page implements HasForms
                                     ->label('Nama Pejabat')
                                     ->maxLength(100)
                                     ->helperText('Boleh dikosongkan.'),
+                                Forms\Components\FileUpload::make('foto')
+                                    ->label('Foto Pejabat')
+                                    ->image()
+                                    ->imageEditor()
+                                    ->imageEditorAspectRatios(['1:1', '3:4', '4:3', null])
+                                    ->disk('public')
+                                    ->directory('struktur')
+                                    ->visibility('public')
+                                    ->maxSize(2048)
+                                    ->helperText('Opsional. Bila kosong, kartu memakai ikon jabatan. Maksimal 2 MB.'),
                                 Forms\Components\Select::make('ikon')
-                                    ->label('Ikon')
+                                    ->label('Ikon Bila Tanpa Foto')
                                     ->options([
                                         'pengguna' => 'Pengguna',
                                         'dokumen' => 'Dokumen',
@@ -156,15 +202,16 @@ class PengaturanSitusPage extends Page implements HasForms
                                     ->native(false),
                                 Forms\Components\Textarea::make('deskripsi')
                                     ->label('Deskripsi Singkat')
-                                    ->required()
-                                    ->rows(2),
+                                    ->rows(2)
+                                    ->helperText('Tampil sebagai penjelasan singkat di bawah nama.')
+                                    ->columnSpanFull(),
                             ])
-                            ->itemLabel(fn (array $state): ?string => $state['jabatan'] ?? null)
+                            ->itemLabel(fn (array $state): ?string => trim(($state['jabatan'] ?? '').(filled($state['nama'] ?? null) ? ' — '.$state['nama'] : '')) ?: null)
                             ->collapsible()
                             ->reorderable()
                             ->minItems(1)
-                            ->maxItems(8)
-                            ->addActionLabel('Tambah unit')
+                            ->maxItems(12)
+                            ->addActionLabel('Tambah pejabat atau unit')
                             ->columnSpanFull(),
                         Forms\Components\Repeater::make('langkah_alur')
                             ->label('Langkah Alur Pelayanan')
@@ -205,16 +252,25 @@ class PengaturanSitusPage extends Page implements HasForms
         $data = $this->form->getState();
 
         $pengaturan = PengaturanSitus::query()->first() ?? new PengaturanSitus;
-        $berkasLama = $pengaturan->only(['logo', 'foto_beranda']);
+        $berkasLama = $pengaturan->only(['logo', 'favicon', 'foto_beranda']);
+        $fotoStrukturLama = collect($pengaturan->struktur_organisasi ?? [])
+            ->pluck('foto')->filter(fn ($jalur) => is_string($jalur) && $jalur !== '')->unique();
 
         $pengaturan->fill($data)->save();
         PengaturanSitus::lupakan();
 
-        // Ganti logo/foto berarti berkas lama tidak lagi dirujuk halaman mana pun.
+        // Ganti logo/favicon/foto berarti berkas lama tidak lagi dirujuk halaman mana pun.
         foreach ($berkasLama as $kolom => $jalur) {
             if (filled($jalur) && $pengaturan->{$kolom} !== $jalur) {
                 Storage::disk('public')->delete($jalur);
             }
+        }
+
+        $fotoStrukturBaru = collect($pengaturan->struktur_organisasi ?? [])
+            ->pluck('foto')->filter(fn ($jalur) => is_string($jalur) && $jalur !== '')->unique();
+
+        foreach ($fotoStrukturLama->diff($fotoStrukturBaru) as $jalur) {
+            Storage::disk('public')->delete($jalur);
         }
 
         Notification::make()

@@ -28,6 +28,7 @@ class Kerangka extends Component
         public ?string $urlKanonis = null,
         public ?string $bagianArtikel = null,
         public array $dataTerstruktur = [],
+        public bool $bantuanMelayang = true,
     ) {
         $this->judulHalaman ??= $judul;
         $this->situs = TampilanSitus::saatIni();

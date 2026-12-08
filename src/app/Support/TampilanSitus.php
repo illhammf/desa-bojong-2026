@@ -79,8 +79,34 @@ class TampilanSitus
         return $this->model->logoUrl();
     }
 
+    public function faviconUrl(): ?string
+    {
+        return $this->model->faviconUrl();
+    }
+
     public function fotoUrl(): ?string
     {
         return $this->model->fotoUrl();
+    }
+
+    public function petaEmbedUrl(): ?string
+    {
+        return $this->model->petaEmbedUrl();
+    }
+
+    public function petaUrl(): string
+    {
+        return $this->model->petaUrl();
+    }
+
+    public function whatsappUrl(): ?string
+    {
+        return $this->model->whatsappUrl();
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function struktur(): array
+    {
+        return $this->model->strukturTampil();
     }
 }

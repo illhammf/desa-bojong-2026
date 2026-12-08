@@ -4,7 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#4a2070">
-    <link rel="icon" href="{{ $situs->logoUrl() ?: asset('img/lambang-desa.svg') }}">
+    @php
+        $faviconMeta = $situs->faviconUrl() ?: asset('img/lambang-desa.svg');
+    @endphp
+    <link rel="icon" href="{{ $faviconMeta }}">
+    <link rel="apple-touch-icon" href="{{ $faviconMeta }}">
     @php
         $namaSitusMeta = $situs->nama_situs ?: ($situs->nama_instansi ?: 'Pemerintah Desa Bojong');
         $judulMeta = ($judulHalaman !== '' ? $judulHalaman . ' | ' : '') . $namaSitusMeta;
@@ -115,7 +119,7 @@
         } elseif ($nomorWhatsapp !== '' && ! str_starts_with($nomorWhatsapp, '62')) {
             $nomorWhatsapp = '62' . $nomorWhatsapp;
         }
-        $tautanPeta = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode(($situs->alamat_kantor ?: 'Balai Desa Bojong, Cikupa, Tangerang') . ' ' . ($situs->kode_pos ?: ''));
+        $tautanPeta = $situs->petaUrl();
         $inisialPengguna = auth()->check() ? mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) : '';
     @endphp
 
@@ -184,7 +188,11 @@
                 @auth
                     <div class="menu-pengguna" data-dropdown>
                         <button type="button" class="tombol-akun" data-dropdown-tombol aria-expanded="false" aria-haspopup="true">
-                            <span class="avatar-inisial" aria-hidden="true">{{ $inisialPengguna }}</span>
+                            @if (auth()->user()->avatarUrl())
+                                <img class="avatar-inisial avatar-foto" src="{{ auth()->user()->avatarUrl() }}" alt="" width="34" height="34">
+                            @else
+                                <span class="avatar-inisial" aria-hidden="true">{{ $inisialPengguna }}</span>
+                            @endif
                             <span class="tombol-akun-teks"><small>Masuk sebagai</small><strong>{{ auth()->user()->name }}</strong></span>
                             <x-publik.ikon nama="panah-bawah" :ukuran="14" />
                         </button>
@@ -192,6 +200,8 @@
                             <a href="{{ route('beranda') }}"><x-publik.ikon nama="beranda" :ukuran="17" /><span>Dashboard</span></a>
                             @if (auth()->user()->hasRole('masyarakat'))
                                 <a href="{{ route('permohonan.index') }}"><x-publik.ikon nama="dokumen" :ukuran="17" /><span>Permohonan saya</span></a>
+                                <a href="{{ route('berkas.index') }}"><x-publik.ikon nama="dokumen" :ukuran="17" /><span>Berkas saya</span></a>
+                                <a href="{{ route('biodata.edit') }}"><x-publik.ikon nama="pengguna" :ukuran="17" /><span>Biodata saya</span></a>
                             @endif
                             <a href="{{ route('layanan.daftar') }}"><x-publik.ikon nama="layanan" :ukuran="17" /><span>Katalog layanan</span></a>
                             <form method="POST" action="{{ route('keluar') }}" data-form-keluar>
@@ -333,6 +343,10 @@
             <a class="laci-tautan-kecil" href="{{ route('profil') }}#alur-layanan">Alur pelayanan</a>
             <a class="laci-tautan-kecil" href="{{ route('profil') }}#jam-layanan">Jam layanan</a>
             <a class="laci-tautan-kecil" href="{{ route('profil') }}#bantuan">Pusat bantuan</a>
+            @if (auth()->check() && auth()->user()->hasRole('masyarakat'))
+                <a class="laci-tautan-kecil" href="{{ route('berkas.index') }}">Berkas saya</a>
+                <a class="laci-tautan-kecil" href="{{ route('biodata.edit') }}">Biodata saya</a>
+            @endif
         </div>
         <div class="laci-aksi">
             @auth
@@ -369,10 +383,12 @@
 
     <button type="button" class="tombol-kembali-atas" data-kembali-atas aria-label="Kembali ke bagian atas" title="Kembali ke atas" hidden><x-publik.ikon nama="panah-atas" :ukuran="20" /></button>
 
-    <a class="tombol-wa-kontak {{ $nomorWhatsapp === '' ? 'tanpa-nomor' : '' }}" href="{{ $nomorWhatsapp !== '' ? 'https://wa.me/'.$nomorWhatsapp : route('profil').'#bantuan' }}" @if ($nomorWhatsapp !== '') target="_blank" rel="noopener" @endif aria-label="{{ $nomorWhatsapp !== '' ? 'Hubungi layanan melalui WhatsApp' : 'Buka pusat bantuan' }}">
-        <x-publik.ikon nama="whatsapp" :ukuran="24" />
-        <span>{{ $nomorWhatsapp !== '' ? 'WhatsApp layanan' : 'Pusat bantuan' }}</span>
-    </a>
+    @if ($bantuanMelayang)
+        <a class="tombol-wa-kontak {{ $nomorWhatsapp === '' ? 'tanpa-nomor' : '' }}" href="{{ $nomorWhatsapp !== '' ? 'https://wa.me/'.$nomorWhatsapp : route('profil').'#bantuan' }}" @if ($nomorWhatsapp !== '') target="_blank" rel="noopener" @endif aria-label="{{ $nomorWhatsapp !== '' ? 'Hubungi layanan melalui WhatsApp' : 'Buka pusat bantuan' }}" title="{{ $nomorWhatsapp !== '' ? 'WhatsApp layanan' : 'Pusat bantuan' }}">
+            <x-publik.ikon nama="whatsapp" :ukuran="24" />
+            <span class="sr-only">{{ $nomorWhatsapp !== '' ? 'WhatsApp layanan' : 'Pusat bantuan' }}</span>
+        </a>
+    @endif
 
     <script src="{{ asset('js/publik.js') }}?v={{ file_exists(public_path('js/publik.js')) ? filemtime(public_path('js/publik.js')) : 1 }}" defer></script>
 </body>

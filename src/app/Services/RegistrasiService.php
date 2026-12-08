@@ -45,12 +45,14 @@ class RegistrasiService
 
     /**
      * @param  array<string, mixed>  $input  nama, nik, alamat, email, no_hp, password, password_confirmation, pernyataan
+     * @param  string|null  $googleId  ID Google tepercaya dari callback OAuth; bukan dari isian pengguna
      *
      * @throws ValidationException
      */
-    public function daftar(array $input): User
+    public function daftar(array $input, ?string $googleId = null): User
     {
         $data = $this->rapikan($input);
+        $dariGoogle = filled($googleId);
 
         Validator::make($data, [
             'nama' => ['required', 'string', 'min:2', 'max:255'],
@@ -58,18 +60,20 @@ class RegistrasiService
             'alamat' => ['required', 'string', 'min:5', 'max:500'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')],
             'no_hp' => ['required', 'regex:/^(\+62|62|0)8[0-9]{7,11}$/'],
-            'password' => ['required', 'string', 'min:8', 'max:72', 'confirmed'],
+            'password' => [$dariGoogle ? 'nullable' : 'required', 'string', 'min:8', 'max:72', 'confirmed'],
             'pernyataan' => ['accepted'],
         ], self::PESAN, self::ATRIBUT)->validate();
 
         try {
-            return DB::transaction(function () use ($data) {
+            return DB::transaction(function () use ($data, $googleId, $dariGoogle) {
                 $user = User::create([
                     'name' => $data['nama'],
                     'email' => $data['email'],
+                    'google_id' => $googleId,
+                    'email_verified_at' => $dariGoogle ? now() : null,
                     'no_hp' => $data['no_hp'],
                     'status_akun' => 'aktif',
-                    'password' => $data['password'],
+                    'password' => $dariGoogle && blank($data['password']) ? Str::random(40) : $data['password'],
                 ]);
 
                 $user->assignRole('masyarakat');
@@ -103,8 +107,8 @@ class RegistrasiService
             'alamat' => trim($teks('alamat')),
             'email' => Str::lower(trim($teks('email'))),
             'no_hp' => preg_replace('/[\s\-]+/', '', $teks('no_hp')),
-            'password' => $teks('password'),
-            'password_confirmation' => $teks('password_confirmation'),
+            'password' => ($kataSandi = $teks('password')) !== '' ? $kataSandi : null,
+            'password_confirmation' => ($konfirmasi = $teks('password_confirmation')) !== '' ? $konfirmasi : null,
             'pernyataan' => $input['pernyataan'] ?? null,
         ];
     }

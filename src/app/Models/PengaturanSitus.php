@@ -15,8 +15,9 @@ class PengaturanSitus extends Model
     protected $table = 'pengaturan_situs';
 
     protected $fillable = [
-        'nama_situs', 'tagline', 'logo', 'foto_beranda',
+        'nama_situs', 'tagline', 'logo', 'favicon', 'foto_beranda',
         'nama_instansi', 'alamat_kantor', 'kode_pos', 'telepon', 'whatsapp', 'email', 'jam_layanan',
+        'google_maps_embed', 'google_maps_url',
         'judul_hero', 'deskripsi_hero', 'pengumuman', 'judul_informasi', 'isi_informasi',
         'struktur_organisasi', 'langkah_alur', 'catatan_pengambilan', 'teks_footer',
     ];
@@ -54,10 +55,167 @@ class PengaturanSitus extends Model
         return filled($this->logo) ? Storage::disk('public')->url($this->logo) : null;
     }
 
+    /** URL favicon khusus; bila belum diunggah, logo dipakai sebagai ikon tab. */
+    public function faviconUrl(): ?string
+    {
+        return filled($this->favicon)
+            ? Storage::disk('public')->url($this->favicon)
+            : $this->logoUrl();
+    }
+
     /** URL foto kantor unggahan; jatuh ke ilustrasi bawaan bila kosong. */
     public function fotoUrl(): ?string
     {
         return filled($this->foto_beranda) ? Storage::disk('public')->url($this->foto_beranda) : null;
+    }
+
+    /**
+     * Ambil URL semat Google Maps dari kode iframe yang ditempel Administrator.
+     * Hanya iframe Google Maps yang diterima agar halaman publik tidak dapat
+     * dipakai menyematkan situs sembarang.
+     */
+    public function petaEmbedUrl(): ?string
+    {
+        $nilai = trim((string) $this->google_maps_embed);
+
+        if ($nilai === '') {
+            return null;
+        }
+
+        if (preg_match('/<iframe\b[^>]*\bsrc\s*=\s*["\']([^"\']+)["\']/i', $nilai, $cocok)) {
+            $nilai = html_entity_decode($cocok[1], ENT_QUOTES | ENT_HTML5);
+        }
+
+        $nilai = trim(html_entity_decode($nilai, ENT_QUOTES | ENT_HTML5));
+
+        if (! preg_match('#^https://#i', $nilai)) {
+            return null;
+        }
+
+        $bagian = parse_url($nilai);
+        $host = strtolower((string) ($bagian['host'] ?? ''));
+        $jalur = (string) ($bagian['path'] ?? '');
+
+        if (! in_array($host, ['www.google.com', 'google.com', 'maps.google.com', 'www.google.co.id', 'maps.google.co.id'], true)) {
+            return null;
+        }
+
+        if (! str_contains($jalur, '/maps')) {
+            return null;
+        }
+
+        return $nilai;
+    }
+
+    /** Tautan "Buka di Google Maps"; memakai tautan khusus bila ada, atau pencarian alamat. */
+    public function petaUrl(): string
+    {
+        $tautan = trim((string) $this->google_maps_url);
+
+        if ($tautan !== '' && preg_match('#^https?://#i', $tautan)) {
+            return $tautan;
+        }
+
+        $alamat = trim(implode(' ', array_filter([
+            $this->alamat_kantor,
+            $this->kode_pos ? 'Kode Pos '.$this->kode_pos : null,
+        ])));
+
+        return 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($alamat !== '' ? $alamat : 'Balai Desa Bojong, Cikupa, Tangerang');
+    }
+
+    /**
+     * Bagan siap tampil: urutan dipertahankan dari repeater, tingkat lama ditebak
+     * dari jabatan, dan foto diubah menjadi URL publik.
+     *
+     * @return list<array{jabatan: string, nama: string|null, ikon: string, deskripsi: string, foto: string|null, foto_url: string|null, tingkat: string, inisial: string}>
+     */
+    public function strukturTampil(): array
+    {
+        $mentah = $this->struktur_organisasi;
+
+        if (! is_array($mentah)) {
+            return [];
+        }
+
+        $hasil = [];
+
+        foreach (array_values($mentah) as $indeks => $item) {
+            if (! is_array($item) || blank($item['jabatan'] ?? null)) {
+                continue;
+            }
+
+            $jabatan = trim((string) $item['jabatan']);
+            $nama = filled($item['nama'] ?? null) ? trim((string) $item['nama']) : null;
+            $tingkat = (string) ($item['tingkat'] ?? '');
+
+            if (! in_array($tingkat, ['puncak', 'wakil', 'unit'], true)) {
+                $tingkat = $indeks === 0
+                    ? 'puncak'
+                    : (str_contains(mb_strtolower($jabatan), 'wakil') ? 'wakil' : 'unit');
+            }
+
+            $foto = filled($item['foto'] ?? null) ? trim((string) $item['foto']) : null;
+
+            $hasil[] = [
+                'jabatan' => $jabatan,
+                'nama' => $nama,
+                'ikon' => (string) ($item['ikon'] ?? 'dokumen'),
+                'deskripsi' => trim((string) ($item['deskripsi'] ?? '')),
+                'foto' => $foto,
+                'foto_url' => $foto ? Storage::disk('public')->url($foto) : null,
+                'tingkat' => $tingkat,
+                'inisial' => $this->inisialDari($nama ?: $jabatan),
+            ];
+        }
+
+        // Hanya satu puncak. Bila Administrator lupa menandainya, unit pertama menjadi puncak.
+        $sudahAdaPuncak = false;
+        foreach ($hasil as $indeks => &$item) {
+            if ($item['tingkat'] === 'puncak') {
+                if ($sudahAdaPuncak) {
+                    $item['tingkat'] = 'unit';
+                }
+                $sudahAdaPuncak = true;
+            }
+        }
+        unset($item);
+
+        if (! $sudahAdaPuncak && $hasil !== []) {
+            $hasil[0]['tingkat'] = 'puncak';
+        }
+
+        return $hasil;
+    }
+
+    private function inisialDari(string $teks): string
+    {
+        $kata = preg_split('/\s+/u', trim($teks)) ?: [];
+        $inisial = '';
+
+        foreach (array_slice($kata, 0, 2) as $potongan) {
+            $inisial .= mb_strtoupper(mb_substr($potongan, 0, 1));
+        }
+
+        return $inisial !== '' ? $inisial : '?';
+    }
+
+    /** Tautan wa.me dengan nomor Indonesia yang sudah dinormalkan. */
+    public function whatsappUrl(): ?string
+    {
+        $nomor = preg_replace('/\D/', '', (string) $this->whatsapp);
+
+        if ($nomor === '') {
+            return null;
+        }
+
+        if (str_starts_with($nomor, '0')) {
+            $nomor = '62'.substr($nomor, 1);
+        } elseif (! str_starts_with($nomor, '62')) {
+            $nomor = '62'.$nomor;
+        }
+
+        return 'https://wa.me/'.$nomor;
     }
 
     public function getActivitylogOptions(): LogOptions

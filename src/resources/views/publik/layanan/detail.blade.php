@@ -5,7 +5,7 @@
     $labelAjukan = $wargaMasuk ? 'Ajukan Layanan Ini' : (auth()->check() ? 'Kembali ke Panel Anda' : 'Masuk untuk Mengajukan');
     $jumlahDokumen = $layanan->persyaratan->filter(fn ($syarat) => $syarat->tipe_persyaratan->value === 'dokumen')->count();
     $jumlahIsian = $layanan->persyaratan->count() - $jumlahDokumen;
-    $tautanPeta = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode(($tampilan->alamat_kantor ?: 'Balai Desa Bojong, Cikupa, Tangerang') . ' ' . ($tampilan->kode_pos ?: ''));
+    $tautanPeta = $tampilan->petaUrl();
 @endphp
 
 <x-publik.kerangka :judul="$layanan->nama_layanan" :judul-halaman="$layanan->nama_layanan" deskripsi-halaman="Informasi layanan dan persyaratan untuk mengajukan {{ $layanan->nama_layanan }} di Desa Bojong." halaman-aktif="layanan">
@@ -18,6 +18,12 @@
                 <span aria-hidden="true">/</span>
                 <span aria-current="page">{{ $layanan->nama_layanan }}</span>
             </nav>
+
+            @if ($layanan->fotoUrl())
+                <figure class="detail-foto-layanan">
+                    <img src="{{ $layanan->fotoUrl() }}" alt="Ilustrasi layanan {{ $layanan->nama_layanan }}" width="1280" height="720">
+                </figure>
+            @endif
 
             <div class="detail-kepala">
                 <div>

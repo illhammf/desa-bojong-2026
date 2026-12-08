@@ -51,3 +51,32 @@ test('aksesibilitas beranda mode gelap', async ({ page }) => {
 
     expect(serius, JSON.stringify(ringkasPelanggaran(serius), null, 2)).toEqual([]);
 });
+
+test('aksesibilitas halaman warga mode gelap', async ({ page }) => {
+    await kunjungi(page, '/masuk');
+    await page.locator('[data-tema-toggle]:visible').first().click();
+    await expect(page.locator('html')).toHaveAttribute('data-tema', 'gelap');
+
+    async function periksaHalaman() {
+        const hasil = await new AxeBuilder({ page })
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+            .analyze();
+
+        const serius = hasil.violations.filter((item) => ['serious', 'critical'].includes(item.impact));
+
+        expect(serius, JSON.stringify(ringkasPelanggaran(serius), null, 2)).toEqual([]);
+    }
+
+    await periksaHalaman();
+
+    await page.fill('#email', 'warga@demo.test');
+    await page.fill('#password', 'password');
+    await page.getByRole('button', { name: /Masuk ke Sistem/i }).click();
+    await page.waitForURL('**/beranda');
+
+    for (const jalur of ['/berkas', '/biodata']) {
+        await kunjungi(page, jalur);
+        await expect(page.locator('html')).toHaveAttribute('data-tema', 'gelap');
+        await periksaHalaman();
+    }
+});

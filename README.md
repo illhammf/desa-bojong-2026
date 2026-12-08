@@ -125,6 +125,22 @@ Buka <http://127.0.0.1:8000>. Panel admin ada di <http://127.0.0.1:8000/admin>.
 
 Jika memakai MariaDB/MySQL lokal, sesuaikan `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` di `src/.env`, lalu ulangi `php artisan migrate --seed`.
 
+### Login Google (opsional)
+
+Login Google memakai Laravel Socialite. Isi kredensial OAuth di `src/.env`:
+
+```dotenv
+GOOGLE_CLIENT_ID=isi-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=isi-client-secret
+GOOGLE_REDIRECT_URI=https://desa-bojong.test/auth/google/callback
+```
+
+Daftarkan redirect URI yang sama di Google Cloud Console. Bila `GOOGLE_REDIRECT_URI` dikosongkan, aplikasi memakai `${APP_URL}/auth/google/callback`. Tanpa kredensial, tombol Google tetap tampil tetapi menampilkan pesan bahwa login Google belum diaktifkan; warga tetap dapat masuk dengan email dan kata sandi.
+
+### Email lupa kata sandi
+
+Halaman lupa kata sandi memakai password broker Laravel dan notifikasi email. Pada pengembangan lokal, `MAIL_MAILER=log` sehingga tautan reset hanya tercatat di `src/storage/logs/laravel.log`. Untuk produksi, atur `MAIL_MAILER=smtp` beserta `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, dan `MAIL_FROM_ADDRESS`, lalu uji alur lupa kata sandi dari halaman `/lupa-kata-sandi`.
+
 ### Gambar unggahan tidak muncul
 
 Jika logo, foto beranda, atau gambar berita menghasilkan 404, symlink `public/storage` biasanya menunjuk path absolut host sehingga tidak terbaca container nginx. Buat ulang sebagai link relatif:
@@ -279,4 +295,4 @@ Dibangun untuk Balai Desa Bojong. Pertanyaan dan usulan perbaikan dipersilakan l
 
 note:
 
-> terakhir update Senin, 7 Desember 2026 pukul 20:31
+> terakhir update Selasa, 8 Desember 2026 pukul 09:42

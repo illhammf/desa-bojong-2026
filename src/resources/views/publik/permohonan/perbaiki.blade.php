@@ -35,11 +35,11 @@
             <div class="form-layout">
                 <form method="POST" action="{{ route('permohonan.perbaiki', $permohonan) }}" enctype="multipart/form-data" class="panel-formulir" data-form-pengajuan>
                     @csrf
-                    @if ($errors->has('form') || $errors->has('isian') || $errors->has('berkas'))
+                    @if ($errors->has('form') || $errors->has('isian') || $errors->has('berkas') || $errors->has('dokumen_warga'))
                         <div class="kotak-bahaya" role="alert">
                             <strong>Perbaikan belum terkirim.</strong>
                             <ul>
-                                @foreach (array_merge($errors->get('form'), $errors->get('isian'), $errors->get('berkas')) as $pesan)
+                                @foreach (array_merge($errors->get('form'), $errors->get('isian'), $errors->get('berkas'), $errors->get('dokumen_warga')) as $pesan)
                                     <li>{{ $pesan }}</li>
                                 @endforeach
                             </ul>

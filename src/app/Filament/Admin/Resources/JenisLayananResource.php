@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Resources;
 use App\Filament\Admin\Resources\JenisLayananResource\Pages;
 use App\Filament\Admin\Resources\JenisLayananResource\RelationManagers\PersyaratanRelationManager;
 use App\Models\JenisLayanan;
+use App\Support\OptimasiGambar;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Forms\Set;
@@ -12,6 +13,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class JenisLayananResource extends Resource
 {
@@ -61,6 +63,19 @@ class JenisLayananResource extends Resource
                             ->maxLength(50)
                             ->datalist(fn (): array => JenisLayanan::query()->whereNotNull('kategori')->distinct()->orderBy('kategori')->pluck('kategori')->all())
                             ->helperText('Mengelompokkan layanan pada halaman publik. Pilih yang sudah ada atau ketik kategori baru.'),
+                        Forms\Components\FileUpload::make('foto')
+                            ->label('Foto Layanan')
+                            ->image()
+                            ->imageEditor()
+                            ->imageEditorAspectRatios(['16:9', '4:3', '1:1', null])
+                            ->disk('public')
+                            ->directory('layanan')
+                            ->visibility('public')
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => OptimasiGambar::simpan($file, 'layanan', 1280, 82))
+                            ->maxSize(3072)
+                            ->helperText('Opsional. Tampil pada kartu dan halaman detail layanan. Maksimal 3 MB, otomatis diperkecil dan disimpan sebagai WebP. Rasio yang disarankan 16:9.')
+                            ->columnSpanFull(),
                         Forms\Components\Textarea::make('deskripsi')
                             ->label('Deskripsi')
                             ->rows(3)
@@ -84,6 +99,12 @@ class JenisLayananResource extends Resource
         return $table
             ->defaultSort('id')
             ->columns([
+                Tables\Columns\ImageColumn::make('foto')
+                    ->label('Foto')
+                    ->disk('public')
+                    ->height(44)
+                    ->width(66)
+                    ->defaultImageUrl(asset('img/lambang-desa.svg')),
                 Tables\Columns\TextColumn::make('kode')
                     ->label('Kode')
                     ->badge()

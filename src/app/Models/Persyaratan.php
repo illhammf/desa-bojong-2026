@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\JenisDokumenWarga;
 use App\Enums\TipePersyaratan;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -17,12 +18,13 @@ class Persyaratan extends Model
     protected $table = 'persyaratan';
 
     protected $fillable = [
-        'jenis_layanan_id', 'nama_persyaratan', 'tipe_persyaratan', 'tipe_input',
+        'jenis_layanan_id', 'nama_persyaratan', 'tipe_persyaratan', 'jenis_dokumen_warga', 'tipe_input',
         'opsi', 'wajib', 'keterangan', 'urutan', 'aktif',
     ];
 
     protected $casts = [
         'tipe_persyaratan' => TipePersyaratan::class,
+        'jenis_dokumen_warga' => JenisDokumenWarga::class,
         'opsi' => 'array',
         'wajib' => 'boolean',
         'aktif' => 'boolean',

@@ -33,11 +33,11 @@
                     @csrf
                     <input type="hidden" name="token_pengajuan" value="{{ old('token_pengajuan', $token) }}">
 
-                    @if ($errors->has('form') || $errors->has('isian') || $errors->has('berkas'))
+                    @if ($errors->has('form') || $errors->has('isian') || $errors->has('berkas') || $errors->has('dokumen_warga'))
                         <div class="kotak-bahaya" role="alert">
                             <strong>Permohonan belum terkirim.</strong>
                             <ul>
-                                @foreach (array_merge($errors->get('form'), $errors->get('isian'), $errors->get('berkas')) as $pesan)
+                                @foreach (array_merge($errors->get('form'), $errors->get('isian'), $errors->get('berkas'), $errors->get('dokumen_warga')) as $pesan)
                                     <li>{{ $pesan }}</li>
                                 @endforeach
                             </ul>
@@ -77,7 +77,7 @@
                                 <p>Kolom bertanda <span class="wajib">*</span> harus dilengkapi sebelum permohonan dikirim.</p>
                             </div>
                         </div>
-                        @include('publik.permohonan._fields', ['nilaiIsian' => collect(), 'dokumenTersimpan' => collect(), 'perbaikan' => false])
+                        @include('publik.permohonan._fields', ['dokumenTersimpan' => collect(), 'perbaikan' => false, 'dokumenWargaTersedia' => $dokumenWargaTersedia])
                     </section>
 
                     <div class="catatan-kirim">
@@ -96,6 +96,9 @@
                 </form>
 
                 <aside class="ringkasan-form">
+                    @if ($layanan->fotoUrl())
+                        <img class="ringkasan-form-foto" src="{{ $layanan->fotoUrl() }}" alt="Ilustrasi layanan {{ $layanan->nama_layanan }}" loading="lazy" width="640" height="360">
+                    @endif
                     <div class="ringkasan-form-kepala">
                         <span class="kartu-layanan-ikon"><x-publik.ikon nama="dokumen" :ukuran="19" /></span>
                         <span class="label-kategori">{{ $layanan->kategori ?: 'Layanan Umum' }}</span>

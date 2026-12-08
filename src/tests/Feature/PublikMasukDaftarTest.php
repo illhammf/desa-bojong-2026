@@ -80,7 +80,8 @@ it('menampilkan telepon dan WhatsApp bila diisi, dan tetap rapi saat kosong', fu
 
     $this->get('/masuk')
         ->assertOk()
-        ->assertSee('Bantuan Teknis: (021) 5961234 / 081200001111')
+        ->assertSee('Bantuan Teknis')
+        ->assertDontSee('Bantuan Teknis: (021) 5961234 / 081200001111')
         ->assertSee('Telepon: (021) 5961234')
         ->assertSee('WhatsApp: 081200001111');
 });

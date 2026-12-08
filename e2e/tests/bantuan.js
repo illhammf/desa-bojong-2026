@@ -103,4 +103,5 @@ export const halamanPublik = [
     },
     { jalur: '/masuk', judul: /masuk/i },
     { jalur: '/daftar', judul: /daftar/i },
+    { jalur: '/lupa-kata-sandi', judul: /lupa|lupa kata sandi/i },
 ];

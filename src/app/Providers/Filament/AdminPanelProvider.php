@@ -40,7 +40,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName(fn (): string => PengaturanSitus::ambil()->nama_situs ?: config('app.name'))
             ->brandLogo(fn (): string => PengaturanSitus::ambil()->logoUrl() ?: asset('img/lambang-desa.svg'))
             ->brandLogoHeight('2.5rem')
-            ->favicon(fn (): string => PengaturanSitus::ambil()->logoUrl() ?: asset('img/lambang-desa.svg'))
+            ->favicon(fn (): string => PengaturanSitus::ambil()->faviconUrl() ?: asset('img/lambang-desa.svg'))
             ->spa()
             ->login(Login::class)
             ->passwordReset()

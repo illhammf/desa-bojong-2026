@@ -4,8 +4,12 @@ use App\Http\Controllers\DokumenController;
 use App\Http\Controllers\Publik\BerandaPublikController;
 use App\Http\Controllers\Publik\BerandaWargaController;
 use App\Http\Controllers\Publik\BeritaPublikController;
+use App\Http\Controllers\Publik\BerkasWargaController;
+use App\Http\Controllers\Publik\BiodataController;
 use App\Http\Controllers\Publik\DaftarController;
+use App\Http\Controllers\Publik\GoogleController;
 use App\Http\Controllers\Publik\JenisLayananController;
+use App\Http\Controllers\Publik\LupaKataSandiController;
 use App\Http\Controllers\Publik\MasukController;
 use App\Http\Controllers\Publik\PermohonanWargaController;
 use App\Http\Controllers\Publik\ProfilDesaController;
@@ -44,6 +48,9 @@ Route::get('/robots.txt', fn () => response(
     ."Disallow: /admin\n"
     ."Disallow: /permohonan\n"
     ."Disallow: /dokumen\n"
+    ."Disallow: /berkas\n"
+    ."Disallow: /biodata\n"
+    ."Disallow: /auth\n"
     ."Disallow: /status\n\n"
     .'Sitemap: '.route('sitemap')."\n",
     200,
@@ -66,6 +73,22 @@ Route::get('/daftar', [DaftarController::class, 'tampil'])->name('daftar');
 Route::post('/daftar', [DaftarController::class, 'proses'])
     ->middleware('throttle:10,1')
     ->name('daftar.proses');
+
+// Pemulihan kata sandi dan login Google.
+Route::get('/lupa-kata-sandi', [LupaKataSandiController::class, 'tampilPermintaan'])->name('lupa-kata-sandi');
+Route::post('/lupa-kata-sandi', [LupaKataSandiController::class, 'kirimTautan'])
+    ->middleware('throttle:6,1')
+    ->name('lupa-kata-sandi.kirim');
+Route::get('/reset-kata-sandi/{token}', [LupaKataSandiController::class, 'tampilReset'])->name('reset-kata-sandi');
+Route::post('/reset-kata-sandi', [LupaKataSandiController::class, 'simpanReset'])
+    ->middleware('throttle:6,1')
+    ->name('reset-kata-sandi.simpan');
+Route::get('/auth/google', [GoogleController::class, 'redirect'])
+    ->middleware('throttle:20,1')
+    ->name('google.redirect');
+Route::get('/auth/google/callback', [GoogleController::class, 'callback'])
+    ->middleware('throttle:20,1')
+    ->name('google.callback');
 Route::post('/keluar', [MasukController::class, 'keluar'])
     ->middleware('auth')
     ->name('keluar');
@@ -74,6 +97,22 @@ Route::get('/beranda', BerandaWargaController::class)
     ->name('beranda');
 
 Route::middleware(['auth', PastikanAkunAktif::class])->group(function () {
+    Route::get('/berkas', [BerkasWargaController::class, 'index'])->name('berkas.index');
+    Route::post('/berkas', [BerkasWargaController::class, 'simpan'])
+        ->middleware('throttle:20,1')
+        ->name('berkas.simpan');
+    Route::get('/berkas/{dokumenWarga}', [BerkasWargaController::class, 'tampil'])->name('berkas.tampil');
+    Route::delete('/berkas/{dokumenWarga}', [BerkasWargaController::class, 'hapus'])->name('berkas.hapus');
+
+    Route::get('/biodata', [BiodataController::class, 'edit'])->name('biodata.edit');
+    Route::put('/biodata', [BiodataController::class, 'perbarui'])->name('biodata.perbarui');
+    Route::post('/biodata/avatar', [BiodataController::class, 'avatar'])
+        ->middleware('throttle:10,1')
+        ->name('biodata.avatar');
+    Route::put('/biodata/kata-sandi', [BiodataController::class, 'kataSandi'])
+        ->middleware('throttle:10,1')
+        ->name('biodata.kata-sandi');
+
     Route::get('/permohonan', [PermohonanWargaController::class, 'index'])->name('permohonan.index');
     Route::match(['get', 'post'], '/permohonan/buat/{layanan}', [PermohonanWargaController::class, 'buat'])->name('permohonan.buat');
     Route::get('/permohonan/{permohonan}/berhasil', [PermohonanWargaController::class, 'berhasil'])->name('permohonan.berhasil');
