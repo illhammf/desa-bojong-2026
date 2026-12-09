@@ -1,20 +1,42 @@
 @props(['item', 'indeks', 'puncak' => false, 'wakil' => false])
 
+@php
+    $nama = filled($item['nama'] ?? null) ? $item['nama'] : null;
+    $label = $puncak ? 'Pimpinan' : ($wakil ? 'Wakil' : null);
+    $inisial = $item['inisial'] ?? '';
+    if ($inisial === '') {
+        $kata = preg_split('/\s+/u', trim((string) ($nama ?: ($item['jabatan'] ?? '')))) ?: [];
+        $inisial = '';
+        foreach (array_slice($kata, 0, 2) as $potongan) {
+            $inisial .= mb_strtoupper(mb_substr($potongan, 0, 1));
+        }
+        $inisial = $inisial !== '' ? $inisial : '?';
+    }
+@endphp
+
 <article {{ $attributes->class(['unit-struktur', 'unit-struktur-puncak' => $puncak, 'unit-struktur-wakil' => $wakil, 'unit-struktur-anak' => ! $puncak && ! $wakil]) }}>
-    <span class="unit-struktur-nomor">{{ str_pad((string) ($indeks + 1), 2, '0', STR_PAD_LEFT) }}</span>
-    @if ($puncak || $wakil)
-        <span class="unit-struktur-lencana">{{ $puncak ? 'Pimpinan' : 'Wakil' }}</span>
-    @endif
-    @if (filled($item['foto_url'] ?? null))
-        <img class="unit-struktur-foto" src="{{ $item['foto_url'] }}" alt="Foto {{ $item['nama'] ?: $item['jabatan'] }}" loading="lazy" width="120" height="120">
-    @else
-        <span class="unit-struktur-ikon"><x-publik.ikon :nama="$item['ikon'] ?? 'dokumen'" :ukuran="21" /></span>
-    @endif
-    <h3>{{ $item['jabatan'] }}</h3>
-    @if (filled($item['nama'] ?? null))
-        <p class="unit-struktur-nama">{{ $item['nama'] }}</p>
-    @endif
-    @if (filled($item['deskripsi'] ?? null))
-        <p>{{ $item['deskripsi'] }}</p>
-    @endif
+    <div class="unit-struktur-media">
+        @if (filled($item['foto_url'] ?? null))
+            <img class="unit-struktur-foto" src="{{ $item['foto_url'] }}" alt="Foto {{ $nama ?: $item['jabatan'] }}" loading="lazy" width="800" height="600">
+        @else
+            <div class="unit-struktur-tanpa-foto" aria-hidden="true">
+                <span class="unit-struktur-inisial">{{ $inisial }}</span>
+                <span class="unit-struktur-ikon"><x-publik.ikon :nama="$item['ikon'] ?? 'dokumen'" :ukuran="20" /></span>
+            </div>
+        @endif
+        <span class="unit-struktur-nomor">{{ str_pad((string) ($indeks + 1), 2, '0', STR_PAD_LEFT) }}</span>
+        @if ($label)
+            <span class="unit-struktur-lencana">{{ $label }}</span>
+        @endif
+    </div>
+
+    <div class="unit-struktur-isi">
+        <h3>{{ $item['jabatan'] }}</h3>
+        @if ($nama)
+            <p class="unit-struktur-nama">{{ $nama }}</p>
+        @endif
+        @if (filled($item['deskripsi'] ?? null))
+            <p>{{ $item['deskripsi'] }}</p>
+        @endif
+    </div>
 </article>

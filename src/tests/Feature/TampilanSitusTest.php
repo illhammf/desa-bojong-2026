@@ -22,7 +22,18 @@ it('memakai logo unggahan pada header publik, favicon, dan data terstruktur', fu
         ->assertOk()
         ->assertSee('storage/situs/logo-uji.png', false)
         ->assertSee('rel="icon"', false)
+        ->assertSee('?v=', false)
         ->assertSee('"logo"', false);
+});
+
+it('menyajikan favicon.ico langsung dari logo unggahan', function () {
+    Storage::disk('public')->put('situs/logo-uji.png', 'logo');
+    PengaturanSitus::ambil()->update(['logo' => 'situs/logo-uji.png']);
+    PengaturanSitus::lupakan();
+
+    $this->get('/favicon.ico')
+        ->assertOk()
+        ->assertHeader('Accept-Ranges', 'bytes');
 });
 
 it('memakai logo unggahan pada halaman masuk warga dan panel admin', function () {

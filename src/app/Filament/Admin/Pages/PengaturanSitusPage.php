@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Pages;
 
 use App\Models\PengaturanSitus;
+use App\Support\OptimasiGambar;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
@@ -10,6 +11,7 @@ use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class PengaturanSitusPage extends Page implements HasForms
 {
@@ -182,12 +184,14 @@ class PengaturanSitusPage extends Page implements HasForms
                                     ->label('Foto Pejabat')
                                     ->image()
                                     ->imageEditor()
-                                    ->imageEditorAspectRatios(['1:1', '3:4', '4:3', null])
+                                    ->imageEditorAspectRatios(['4:3', '3:2', '1:1', null])
                                     ->disk('public')
                                     ->directory('struktur')
                                     ->visibility('public')
-                                    ->maxSize(2048)
-                                    ->helperText('Opsional. Bila kosong, kartu memakai ikon jabatan. Maksimal 2 MB.'),
+                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                    ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => OptimasiGambar::simpan($file, 'struktur', 1000, 82))
+                                    ->maxSize(3072)
+                                    ->helperText('Opsional. Foto tampil besar dan persegi panjang; rasio 4:3 disarankan. Maksimal 3 MB, otomatis diperkecil dan disimpan sebagai WebP.'),
                                 Forms\Components\Select::make('ikon')
                                     ->label('Ikon Bila Tanpa Foto')
                                     ->options([
@@ -210,7 +214,7 @@ class PengaturanSitusPage extends Page implements HasForms
                             ->collapsible()
                             ->reorderable()
                             ->minItems(1)
-                            ->maxItems(12)
+                            ->maxItems(30)
                             ->addActionLabel('Tambah pejabat atau unit')
                             ->columnSpanFull(),
                         Forms\Components\Repeater::make('langkah_alur')

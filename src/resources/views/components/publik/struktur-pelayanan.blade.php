@@ -44,7 +44,8 @@
             </div>
 
             @if ($wakil->isNotEmpty())
-                <div class="bagan-wakil" style="--jumlah: {{ $wakil->count() }}">
+                <p class="bagan-label">Wakil Kepala Desa</p>
+                <div class="bagan-wakil">
                     @foreach ($wakil as $item)
                         @php
                             $nomorWakil = $nomor++;
@@ -61,7 +62,8 @@
             @endif
 
             @if ($anggota->isNotEmpty())
-                <div class="bagan-cabang" style="--jumlah: {{ $anggota->count() }}; --tepi: {{ 50 / max($anggota->count(), 1) }}%">
+                <p class="bagan-label">Unit, seksi, dan petugas pelayanan</p>
+                <div class="bagan-cabang">
                     @foreach ($anggota as $item)
                         @php
                             $nomorAnggota = $nomor++;

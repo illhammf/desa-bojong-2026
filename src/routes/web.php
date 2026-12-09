@@ -15,7 +15,9 @@ use App\Http\Controllers\Publik\PermohonanWargaController;
 use App\Http\Controllers\Publik\ProfilDesaController;
 use App\Http\Controllers\Publik\SitemapController;
 use App\Http\Middleware\PastikanAkunAktif;
+use App\Models\PengaturanSitus;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 /* NOTE: Do Not Remove
@@ -33,6 +35,23 @@ Livewire::setScriptRoute(function ($handle) {
 / END
 */
 Route::get('/', [BerandaPublikController::class, 'tampilkan'])->name('beranda.publik');
+
+// Sebagian peramban tetap meminta /favicon.ico langsung, termasuk saat masuk lewat
+// penanda buku. Sajikan logo/favicon unggahan, bukan berkas statis kosong.
+Route::get('/favicon.ico', function () {
+    $situs = PengaturanSitus::ambil();
+    $jalur = filled($situs->favicon) ? $situs->favicon : $situs->logo;
+
+    if (filled($jalur) && Storage::disk('public')->exists($jalur)) {
+        return response()->file(
+            Storage::disk('public')->path($jalur),
+            ['Cache-Control' => 'public, max-age=86400'],
+        );
+    }
+
+    return redirect(asset('img/lambang-desa.svg'));
+})->name('favicon');
+
 Route::get('/profil', ProfilDesaController::class)->name('profil');
 Route::get('/layanan', [JenisLayananController::class, 'daftar'])->name('layanan.daftar');
 Route::get('/layanan/{slug}', [JenisLayananController::class, 'detail'])->name('layanan.detail');

@@ -58,9 +58,14 @@ class PengaturanSitus extends Model
     /** URL favicon khusus; bila belum diunggah, logo dipakai sebagai ikon tab. */
     public function faviconUrl(): ?string
     {
-        return filled($this->favicon)
-            ? Storage::disk('public')->url($this->favicon)
-            : $this->logoUrl();
+        $jalur = filled($this->favicon) ? $this->favicon : $this->logo;
+
+        if (blank($jalur)) {
+            return null;
+        }
+
+        // Versi berubah saat berkas diganti agar favicon lama tidak tersangkut di cache peramban.
+        return Storage::disk('public')->url($jalur).'?v='.substr(md5((string) $jalur), 0, 8);
     }
 
     /** URL foto kantor unggahan; jatuh ke ilustrasi bawaan bila kosong. */
