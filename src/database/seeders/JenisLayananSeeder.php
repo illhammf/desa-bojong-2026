@@ -9,29 +9,31 @@ class JenisLayananSeeder extends Seeder
 {
     /**
      * 20 layanan administrasi Balai Desa Bojong (SRS 6.4.1): [kode, nama, kategori awal].
-     * Kategori mengikuti empat kelompok pada halaman publik desain; Admin dapat mengubahnya lewat Filament.
+     * Kategori mengikuti revisi pihak desa: KK/KTP masuk Keluarga, domisili
+     * (termasuk domisili yayasan) masuk Domisili, dan layanan usaha memakai
+     * nama Surat Keterangan Usaha.
      * firstOrCreate: perubahan yang dibuat Admin lewat Filament tidak tertimpa.
      */
     public const DAFTAR = [
-        ['DOMY', 'Surat Keterangan Domisili Yayasan', 'Kependudukan & Domisili'],
-        ['DOMU', 'Surat Keterangan Domisili Usaha', 'Keterangan Usaha & Ekonomi'],
-        ['KK',   'Surat Pembuatan KK', 'Kependudukan & Domisili'],
-        ['KTP',  'Surat Pembuatan KTP', 'Kependudukan & Domisili'],
-        ['PND',  'Surat Keterangan Pindah', 'Kependudukan & Domisili'],
+        ['DOMY', 'Surat Keterangan Domisili Yayasan', 'Domisili'],
+        ['DOMU', 'Surat Keterangan Domisili Usaha', 'Usaha & Ekonomi'],
+        ['KK',   'Surat Pembuatan KK', 'Keluarga'],
+        ['KTP',  'Surat Pembuatan KTP', 'Keluarga'],
+        ['PND',  'Surat Keterangan Pindah', 'Kependudukan'],
         ['SKTM', 'Surat Keterangan Tidak Mampu', 'Keterangan Umum'],
-        ['BDN',  'Surat Keterangan Beda Nama KTP/KK', 'Kependudukan & Domisili'],
-        ['MNS',  'Surat Keterangan Menikah Secara Negeri', 'Keluarga & Catatan Sipil'],
-        ['MNB',  'Surat Keterangan Menikah (Buku Nikah)', 'Keluarga & Catatan Sipil'],
-        ['WLI',  'Surat Keterangan Wali Nikah', 'Keluarga & Catatan Sipil'],
-        ['BMN',  'Surat Keterangan Belum Pernah Menikah', 'Keterangan Umum'],
-        ['AKT',  'Surat Pembuatan Akte Kelahiran', 'Keluarga & Catatan Sipil'],
-        ['KLR',  'Surat Keterangan Kelahiran', 'Keluarga & Catatan Sipil'],
-        ['KMT',  'Surat Keterangan Kematian', 'Keluarga & Catatan Sipil'],
-        ['WRS',  'Surat Keterangan Ahli Waris', 'Keluarga & Catatan Sipil'],
+        ['BDN',  'Surat Keterangan Beda Nama KTP/KK', 'Kependudukan'],
+        ['MNS',  'Surat Keterangan Menikah Secara Negeri', 'Keluarga'],
+        ['MNB',  'Surat Keterangan Menikah (Buku Nikah)', 'Keluarga'],
+        ['WLI',  'Surat Keterangan Wali Nikah', 'Keluarga'],
+        ['BMN',  'Surat Keterangan Belum Pernah Menikah', 'Keluarga'],
+        ['AKT',  'Surat Pembuatan Akta Kelahiran', 'Keluarga'],
+        ['KLR',  'Surat Keterangan Kelahiran', 'Keluarga'],
+        ['KMT',  'Surat Keterangan Kematian', 'Keluarga'],
+        ['WRS',  'Surat Keterangan Ahli Waris', 'Keluarga'],
         ['BMR',  'Surat Keterangan Belum Memiliki Rumah', 'Keterangan Umum'],
         ['KRM',  'Surat Keterangan Ijin Keramaian', 'Keterangan Umum'],
-        ['DOM',  'Surat Keterangan Domisili', 'Kependudukan & Domisili'],
-        ['SIU',  'Surat Ijin Usaha', 'Keterangan Usaha & Ekonomi'],
+        ['DOM',  'Surat Keterangan Domisili', 'Domisili'],
+        ['SIU',  'Surat Keterangan Usaha', 'Usaha & Ekonomi'],
         ['UMM',  'Surat Keterangan Umum', 'Keterangan Umum'],
     ];
 

@@ -116,6 +116,34 @@
                         </form>
                     </section>
 
+                    <section class="panel-akun" aria-labelledby="judul-identitas">
+                        <div class="panel-akun-kepala">
+                            <span class="kartu-layanan-ikon ikon-penduduk"><x-publik.ikon nama="kotak" :ukuran="20" /></span>
+                            <div>
+                                <h2 id="judul-identitas">Identitas dan dokumen pribadi</h2>
+                                <p>KTP, KK, akta, dan dokumen identitas lain disimpan sekali di Berkas Saya, lalu otomatis ditawarkan saat Anda mengajukan layanan.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid-identitas">
+                            @foreach ($identitasDokumen as $item)
+                                <article class="kartu-identitas {{ $item['jumlah'] > 0 ? 'lengkap' : 'kosong' }}">
+                                    <span class="kartu-identitas-ikon"><x-publik.ikon :nama="$item['jenis']->ikon()" :ukuran="19" /></span>
+                                    <div>
+                                        <strong>{{ $item['jenis']->label() }}</strong>
+                                        <small>{{ $item['jumlah'] > 0 ? $item['jumlah'].' dokumen tersimpan' : 'Belum ada dokumen' }}</small>
+                                    </div>
+                                    <a href="{{ route('berkas.index', ['jenis' => $item['jenis']->value]) }}">{{ $item['jumlah'] > 0 ? 'Kelola' : 'Unggah' }} <span aria-hidden="true">→</span></a>
+                                </article>
+                            @endforeach
+                        </div>
+
+                        <div class="kotak-info">
+                            <x-publik.ikon nama="informasi" :ukuran="18" />
+                            <span>Dokumen yang belum tersimpan tetap dapat diunggah manual saat mengisi formulir layanan. Agar pengajuan berikutnya lebih cepat, simpan sekarang di <a href="{{ route('berkas.index') }}">Berkas Saya</a>.</span>
+                        </div>
+                    </section>
+
                     <section class="panel-akun" aria-labelledby="judul-kata-sandi">
                         <div class="panel-akun-kepala">
                             <span class="kartu-layanan-ikon ikon-usaha"><x-publik.ikon nama="kunci" :ukuran="20" /></span>

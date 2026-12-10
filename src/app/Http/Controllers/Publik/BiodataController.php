@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Publik;
 
+use App\Enums\JenisDokumenWarga;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\OptimasiGambar;
@@ -22,11 +23,33 @@ class BiodataController extends Controller
     public function edit(Request $request): View
     {
         $warga = $this->warga($request);
+        $dokumen = $warga->dokumenWarga()->get();
+
+        $identitasDokumen = collect([
+            JenisDokumenWarga::Ktp,
+            JenisDokumenWarga::KartuKeluarga,
+            JenisDokumenWarga::AktaKelahiran,
+            JenisDokumenWarga::AktaPerkawinan,
+            JenisDokumenWarga::Npwp,
+            JenisDokumenWarga::Ijazah,
+            JenisDokumenWarga::PasFoto,
+            JenisDokumenWarga::SuratPengantarRt,
+            JenisDokumenWarga::Lainnya,
+        ])->map(function (JenisDokumenWarga $jenis) use ($dokumen): array {
+            $milik = $dokumen->filter(fn ($item): bool => $item->jenis() === $jenis);
+
+            return [
+                'jenis' => $jenis,
+                'jumlah' => $milik->count(),
+                'terakhir' => $milik->sortByDesc('id')->first(),
+            ];
+        });
 
         return view('publik.biodata', [
             'warga' => $warga,
             'masyarakat' => $warga->masyarakat()->firstOrFail(),
             'tampilan' => TampilanSitus::saatIni(),
+            'identitasDokumen' => $identitasDokumen,
         ]);
     }
 

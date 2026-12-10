@@ -18,7 +18,7 @@ class Persyaratan extends Model
     protected $table = 'persyaratan';
 
     protected $fillable = [
-        'jenis_layanan_id', 'nama_persyaratan', 'tipe_persyaratan', 'jenis_dokumen_warga', 'tipe_input',
+        'jenis_layanan_id', 'nama_persyaratan', 'kelompok', 'tipe_persyaratan', 'jenis_dokumen_warga', 'tipe_input',
         'opsi', 'wajib', 'keterangan', 'urutan', 'aktif',
     ];
 

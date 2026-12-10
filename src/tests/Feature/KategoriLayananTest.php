@@ -18,7 +18,7 @@ beforeEach(function () {
     Filament::setCurrentPanel(Filament::getPanel('admin'));
 });
 
-it('seluruh layanan awal memiliki kategori dan tersebar pada empat kelompok', function () {
+it('seluruh layanan awal memiliki kategori dan tersebar pada lima kelompok', function () {
     expect(JenisLayanan::whereNull('kategori')->count())->toBe(0);
 
     $sebaran = JenisLayanan::query()
@@ -29,10 +29,11 @@ it('seluruh layanan awal memiliki kategori dan tersebar pada empat kelompok', fu
         ->all();
 
     expect($sebaran)->toEqual([
-        'Keluarga & Catatan Sipil' => 7,
-        'Kependudukan & Domisili' => 6,
-        'Keterangan Umum' => 5,
-        'Keterangan Usaha & Ekonomi' => 2,
+        'Domisili' => 2,
+        'Keluarga' => 10,
+        'Kependudukan' => 2,
+        'Keterangan Umum' => 4,
+        'Usaha & Ekonomi' => 2,
     ]);
 });
 
@@ -72,7 +73,7 @@ it('daftar layanan dapat disaring berdasarkan kategori', function () {
     $umm = JenisLayanan::where('kode', 'UMM')->first();
 
     Livewire::test(ListJenisLayanans::class)
-        ->filterTable('kategori', 'Keterangan Usaha & Ekonomi')
+        ->filterTable('kategori', 'Usaha & Ekonomi')
         ->assertCanSeeTableRecords([$siu, $domu])
         ->assertCanNotSeeTableRecords([$umm]);
 });

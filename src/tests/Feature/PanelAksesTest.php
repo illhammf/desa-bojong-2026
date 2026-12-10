@@ -88,7 +88,7 @@ it('halaman laporan menampilkan rekap dan rincian permohonan', function () {
         ->get(route('filament.admin.pages.laporan'))
         ->assertOk()
         ->assertSee('Rekapitulasi per Jenis Layanan')
-        ->assertSee('Surat Ijin Usaha')
+        ->assertSee('Surat Keterangan Usaha')
         ->assertSee('REG-SIU-');
 });
 
@@ -100,5 +100,5 @@ it('grafik volume layanan menghitung permohonan tanpa galat kueri', function () 
     Livewire::test(VolumeLayananChart::class)
         ->assertOk()
         ->assertSee('Volume Permohonan per Layanan')
-        ->assertSee('Surat Ijin Usaha');
+        ->assertSee('SK Usaha');
 });

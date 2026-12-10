@@ -1,3 +1,9 @@
+@php
+    $adaKelompok = $layanan->persyaratan->contains(fn ($syarat): bool => filled($syarat->kelompok));
+    $kelompokSebelumnya = null;
+    $pilihanDokumen = $pilihanDokumen ?? [];
+@endphp
+
 @foreach ($layanan->persyaratan as $syarat)
     @php
         $idSyarat = $syarat->id;
@@ -7,16 +13,28 @@
         $wajibDiisi = $syarat->wajib && ! ($perbaikan && ! $isIsian && $dokumenSekarang);
 
         $dokumenPilihan = $isIsian ? collect() : ($dokumenWargaTersedia[$idSyarat] ?? collect());
-        $nilaiPilihan = $isIsian ? null : old('dokumen_warga.' . $idSyarat);
+        $nilaiPilihan = $isIsian ? null : old('dokumen_warga.' . $idSyarat, $pilihanDokumen[$idSyarat] ?? null);
 
-        // Dokumen tersimpan dipilih otomatis, kecuali perbaikan sudah punya dokumen terkirim.
+        // Cadangan bila controller tidak mengirim pilihan otomatis.
         if (! $isIsian && $nilaiPilihan === null && ! $dokumenSekarang && $dokumenPilihan->isNotEmpty()) {
-            $nilaiPilihan = (string) $dokumenPilihan->first()->id;
+            $nilaiPilihan = $dokumenPilihan->first()->id;
         }
 
+        $nilaiPilihan = $nilaiPilihan === null ? null : (string) $nilaiPilihan;
         $pakaiTersimpan = ! $isIsian && filled($nilaiPilihan);
         $wajibUnggah = ! $isIsian && $syarat->wajib && ! $dokumenSekarang && ! $pakaiTersimpan;
+        $kelompokSekarang = $adaKelompok ? ($syarat->kelompok ?: 'Persyaratan Lainnya') : null;
+        $jenisDokumen = $syarat->jenis_dokumen_warga;
     @endphp
+
+    @if ($kelompokSekarang && $kelompokSekarang !== $kelompokSebelumnya)
+        <div class="kelompok-bidang">
+            <span class="kelompok-bidang-garis" aria-hidden="true"></span>
+            <h3>{{ $kelompokSekarang }}</h3>
+            <span class="kelompok-bidang-garis" aria-hidden="true"></span>
+        </div>
+        @php $kelompokSebelumnya = $kelompokSekarang; @endphp
+    @endif
 
     <div class="bidang-dinamis" data-form-field>
         <div class="label-baris">
@@ -31,7 +49,7 @@
             @if ($isIsian)
                 <span class="tipe-bidang">{{ match ($syarat->tipe_input) { 'angka' => 'Angka', 'tanggal' => 'Tanggal', 'pilihan' => 'Pilih satu', 'area_teks' => 'Jawaban panjang', default => 'Jawaban singkat' } }}</span>
             @else
-                <span class="tipe-bidang">Dokumen digital</span>
+                <span class="tipe-bidang">{{ $jenisDokumen ? 'Otomatis dari Berkas Saya' : 'Dokumen digital' }}</span>
             @endif
         </div>
 
@@ -63,6 +81,17 @@
                 @endif
             @endif
 
+            @if (! $dokumenSekarang && $dokumenPilihan->isEmpty() && $jenisDokumen && $syarat->wajib)
+                <div class="info-identitas-kosong" role="note">
+                    <x-publik.ikon nama="informasi" :ukuran="17" />
+                    <p>
+                        Belum ada {{ $jenisDokumen?->label() ?? 'dokumen pendukung' }} yang tersedia untuk bagian ini di
+                        <a href="{{ route('berkas.index', $jenisDokumen ? ['jenis' => $jenisDokumen->value] : []) }}">Berkas Saya</a>.
+                        Unggah berkas secara manual di bawah, atau simpan dulu di Berkas Saya agar otomatis dipakai pada pengajuan berikutnya.
+                    </p>
+                </div>
+            @endif
+
             @if ($dokumenPilihan->isNotEmpty())
                 <div class="pilih-berkas-tersimpan">
                     <label for="dok-warga-{{ $idSyarat }}">Gunakan dokumen dari Berkas Saya</label>
@@ -73,26 +102,30 @@
                         data-pilih-dokumen
                         data-file-target="syarat-{{ $idSyarat }}"
                         data-wajib="{{ $syarat->wajib ? '1' : '0' }}"
+                        data-ada-tersimpan="{{ $dokumenSekarang ? '1' : '0' }}"
                         aria-describedby="bantu-{{ $idSyarat }}"
                     >
-                        <option value="" @selected($nilaiPilihan === '')>Unggah berkas baru</option>
+                        <option value="" @selected($nilaiPilihan === '')>{{ $dokumenSekarang ? 'Tetap gunakan dokumen yang sudah dikirim' : 'Unggah berkas baru' }}</option>
                         @foreach ($dokumenPilihan as $pilihan)
-                            <option value="{{ $pilihan->id }}" @selected((string) $nilaiPilihan === (string) $pilihan->id)>
+                            <option value="{{ $pilihan->id }}" @selected($nilaiPilihan === (string) $pilihan->id)>
                                 {{ $pilihan->label ?: $pilihan->jenis()->label() }} — {{ $pilihan->nama_file }}@if ($pilihan->nomor_dokumen) · {{ $pilihan->nomor_dokumen }}@endif
                             </option>
                         @endforeach
                     </select>
-                    <p class="petunjuk">Dokumen dari <a href="{{ route('berkas.index') }}">Berkas Saya</a> dipakai otomatis tanpa unggah ulang. Pilih “Unggah berkas baru” bila ingin mengganti.</p>
+                    <p class="petunjuk">
+                        {{ $pakaiTersimpan ? 'Dokumen ini dipilih otomatis dari' : 'Dokumen dari' }}
+                        <a href="{{ route('berkas.index') }}">Berkas Saya</a> agar tidak perlu unggah ulang. Pilih “Unggah berkas baru” bila ingin mengganti.
+                    </p>
                 </div>
             @endif
 
             <div class="unggah-kotak" data-unggah-kotak>
-                <input id="syarat-{{ $idSyarat }}" name="berkas[{{ $idSyarat }}]" type="file" class="input-file" accept=".pdf,.jpg,.jpeg,.png" @if ($wajibUnggah) required @endif aria-describedby="bantu-{{ $idSyarat }}" @if ($errors->has('berkas.' . $idSyarat)) aria-invalid="true" @endif data-file-input>
+                <input id="syarat-{{ $idSyarat }}" name="berkas[{{ $idSyarat }}]" type="file" class="input-file" accept=".pdf,.jpg,.jpeg,.png" @if ($wajibUnggah) required @endif aria-describedby="bantu-{{ $idSyarat }}" @if ($errors->has('berkas.' . $idSyarat)) aria-invalid="true" @endif data-file-input data-maks-kb="{{ \App\Support\BatasBerkas::MAKS_KB }}">
                 <label for="syarat-{{ $idSyarat }}" class="unggah-pilih">
                     <x-publik.ikon nama="unggah" :ukuran="18" />
                     <span>
                         <strong>{{ $dokumenSekarang || $pakaiTersimpan ? 'Unggah berkas pengganti' : 'Pilih berkas dari perangkat' }}</strong>
-                        <small>PDF, JPG, JPEG, atau PNG · Maksimal 5 MB</small>
+                        <small>PDF, JPG, JPEG, atau PNG · Maksimal {{ \App\Support\BatasBerkas::label() }}</small>
                     </span>
                 </label>
                 <p class="file-terpilih" data-file-terpilih aria-live="polite">Belum ada berkas baru dipilih</p>

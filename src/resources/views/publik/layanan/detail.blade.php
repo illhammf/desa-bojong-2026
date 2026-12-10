@@ -19,6 +19,8 @@
                 <span aria-current="page">{{ $layanan->nama_layanan }}</span>
             </nav>
 
+            <a class="tautan-kembali tautan-kembali-atas" href="{{ route('layanan.daftar') }}"><x-publik.ikon nama="panah-kiri" :ukuran="15" /> Kembali ke daftar layanan</a>
+
             @if ($layanan->fotoUrl())
                 <figure class="detail-foto-layanan">
                     <img src="{{ $layanan->fotoUrl() }}" alt="Ilustrasi layanan {{ $layanan->nama_layanan }}" width="1280" height="720">
@@ -70,24 +72,38 @@
                         <p>Siapkan informasi dan dokumen berikut. Isian bertanda wajib harus dilengkapi sebelum permohonan dapat dikirim.</p>
 
                         @if ($layanan->persyaratan->isNotEmpty())
-                            <ol class="daftar-syarat">
-                                @foreach ($layanan->persyaratan as $syarat)
-                                    @php
-                                        $dokumen = $syarat->tipe_persyaratan->value === 'dokumen';
-                                    @endphp
-                                    <li>
-                                        <span class="syarat-nomor">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-                                        <div class="syarat-isi">
-                                            <strong>{{ $syarat->nama_persyaratan }}</strong>
-                                            <small>{{ $dokumen ? 'Dokumen untuk diunggah dalam format PDF, JPG, JPEG, atau PNG.' : 'Informasi yang perlu diisi pada formulir pengajuan.' }}</small>
-                                            <span class="syarat-tanda {{ $syarat->wajib ? 'wajib' : '' }}">{{ $syarat->wajib ? 'Wajib' : 'Opsional' }}</span>
-                                            @if ($syarat->keterangan)
-                                                <small>{{ $syarat->keterangan }}</small>
-                                            @endif
-                                        </div>
-                                    </li>
-                                @endforeach
-                            </ol>
+                            @php
+                                $kelompokSyarat = $layanan->persyaratan->groupBy(fn ($syarat): string => $syarat->kelompok ?: '');
+                                $adaKelompok = $kelompokSyarat->keys()->contains(fn ($kunci): bool => $kunci !== '');
+                                $nomorSyarat = 0;
+                            @endphp
+                            @foreach ($kelompokSyarat as $namaKelompok => $daftarSyarat)
+                                @if ($adaKelompok)
+                                    <h3 class="judul-kelompok-syarat">{{ $namaKelompok !== '' ? $namaKelompok : 'Persyaratan Lainnya' }}</h3>
+                                @endif
+                                <ol class="daftar-syarat">
+                                    @foreach ($daftarSyarat as $syarat)
+                                        @php
+                                            $dokumen = $syarat->tipe_persyaratan->value === 'dokumen';
+                                            $nomorSyarat++;
+                                        @endphp
+                                        <li>
+                                            <span class="syarat-nomor">{{ str_pad((string) $nomorSyarat, 2, '0', STR_PAD_LEFT) }}</span>
+                                            <div class="syarat-isi">
+                                                <strong>{{ $syarat->nama_persyaratan }}</strong>
+                                                <small>{{ $dokumen ? 'Dokumen untuk diunggah dalam format PDF, JPG, JPEG, atau PNG.' : 'Informasi yang perlu diisi pada formulir pengajuan.' }}</small>
+                                                <span class="syarat-tanda {{ $syarat->wajib ? 'wajib' : '' }}">{{ $syarat->wajib ? 'Wajib' : 'Opsional' }}</span>
+                                                @if ($syarat->jenis_dokumen_warga)
+                                                    <span class="syarat-sumber"><x-publik.ikon nama="kotak" :ukuran="12" /> Bisa dipakai dari Berkas Saya</span>
+                                                @endif
+                                                @if ($syarat->keterangan)
+                                                    <small>{{ $syarat->keterangan }}</small>
+                                                @endif
+                                            </div>
+                                        </li>
+                                    @endforeach
+                                </ol>
+                            @endforeach
                         @else
                             <div class="kotak-kosong">Persyaratan layanan belum dicantumkan. Silakan hubungi Balai Desa untuk informasi lebih lanjut.</div>
                         @endif
@@ -108,7 +124,7 @@
                             </div>
                             <div class="kotak-kosong">
                                 <strong>{{ $jumlahDokumen }} unggahan dokumen</strong>
-                                <p>Setiap berkas maksimal 5 MB dan harus dapat dibaca dengan jelas.</p>
+                                <p>Setiap berkas maksimal {{ \App\Support\BatasBerkas::label() }} dan harus dapat dibaca dengan jelas.</p>
                             </div>
                         </div>
                     </section>

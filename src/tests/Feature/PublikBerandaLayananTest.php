@@ -78,7 +78,7 @@ it('daftar layanan tidak menampilkan layanan nonaktif', function () {
     $this->get('/layanan')->assertOk()->assertDontSee($nama);
 });
 it('daftar layanan dikelompokkan berdasarkan kategori', function () {
-    $this->get('/layanan')->assertSee('Kependudukan &amp; Domisili', false)->assertSee('Keterangan Usaha &amp; Ekonomi', false);
+    $this->get('/layanan')->assertSee('Keluarga', false)->assertSee('Usaha &amp; Ekonomi', false);
 });
 it('kartu layanan memuat estimasi dan ringkasan jumlah persyaratan', function () {
     $this->get('/layanan')->assertSee('Sesuai antrean layanan')->assertSee('persyaratan');

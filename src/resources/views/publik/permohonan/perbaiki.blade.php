@@ -15,6 +15,8 @@
                 <span aria-current="page">Perbaikan</span>
             </nav>
 
+            <a class="tautan-kembali tautan-kembali-atas" href="{{ route('permohonan.tampil', $permohonan) }}"><x-publik.ikon nama="panah-kiri" :ukuran="15" /> Kembali ke status permohonan</a>
+
             <div class="proses-header">
                 <div>
                     <p class="eyebrow">Tindak lanjut petugas</p>

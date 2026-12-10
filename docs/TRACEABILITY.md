@@ -14,7 +14,7 @@
 | FR-06 | Pilih layanan lalu ke formulir | ✅ | CTA detail mengarah ke `permohonan.buat`; tautan formulir teruji lewat HTTP (`PublikBerandaLayananTest`: Ajukan Layanan Ini + /permohonan/buat/{id}). |
 | FR-07 | Formulir sesuai layanan (dinamis) | 🟡 | `publik/permohonan/_fields.blade.php` merender teks, area teks, angka, tanggal, pilihan, dan unggahan; aturan validasi tetap di `PengajuanService`, belum diuji lewat HTTP. |
 | FR-08 | Isi data termasuk alasan pengajuan | ✅ | `PengajuanTest` |
-| FR-09 | Unggah dokumen (jpg/jpeg/png/pdf, maks 5 MB) | 🟡 | Validasi service sudah teruji di `PengajuanTest`; Blade memberi pratinjau nama/ukuran berkas dan pemeriksaan 5 MB di browser, belum diuji lewat HTTP/peramban. |
+| FR-09 | Unggah dokumen (jpg/jpeg/png/pdf, maks 20 MB) | 🟡 | Validasi service sudah teruji di `PengajuanTest`; Blade memberi pratinjau nama/ukuran berkas dan pemeriksaan 20 MB di browser, belum diuji lewat HTTP/peramban. |
 | FR-10 | Kirim permohonan setelah lengkap | ✅ | `PengajuanTest` |
 | FR-11 | Daftar permohonan milik sendiri | 🟡 | `/beranda` dan `/permohonan` memakai `Permohonan::milik()` serta pembatasan masyarakat aktif; halaman dan filter tersedia, belum diuji lewat HTTP. |
 | FR-12 | Nomor pengajuan dan info dasar | 🟡 | Kartu daftar dan rincian menunjukkan nomor, layanan, pemohon, alasan, dan waktu; belum diuji lewat HTTP. |

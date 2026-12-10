@@ -36,6 +36,12 @@ class PersyaratanRelationManager extends RelationManager
                     ->required()
                     ->maxLength(150)
                     ->columnSpanFull(),
+                Forms\Components\TextInput::make('kelompok')
+                    ->label('Kelompok / Pihak')
+                    ->maxLength(80)
+                    ->placeholder('Contoh: Calon Mempelai Laki-laki')
+                    ->helperText('Opsional. Mengelompokkan persyaratan berpasangan agar warga mudah membedakan pihak yang diminta.')
+                    ->columnSpanFull(),
                 Forms\Components\Select::make('tipe_persyaratan')
                     ->label('Jenis Persyaratan')
                     ->options(TipePersyaratan::class)
@@ -94,9 +100,15 @@ class PersyaratanRelationManager extends RelationManager
             ->recordTitleAttribute('nama_persyaratan')
             ->reorderable('urutan')
             ->defaultSort('urutan')
+            ->description('Geser baris menggunakan gagang urutan untuk mengubah urutan persyaratan pada halaman warga.')
             ->columns([
+                Tables\Columns\TextColumn::make('urutan')
+                    ->label('Urutan')
+                    ->alignCenter()
+                    ->width(70),
                 Tables\Columns\TextColumn::make('nama_persyaratan')
                     ->label('Nama Persyaratan')
+                    ->description(fn (Persyaratan $record): ?string => $record->kelompok)
                     ->searchable()
                     ->wrap(),
                 Tables\Columns\TextColumn::make('tipe_persyaratan')

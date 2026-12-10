@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Activity;
 
-/** Pembantu tes: akun demo, berkas palsu, dan skenario pengajuan Surat Ijin Usaha (SIU). */
+/** Pembantu tes: akun demo, berkas palsu, dan skenario pengajuan Surat Keterangan Usaha (SIU). */
 class Skenario
 {
     public const ALASAN = 'Persyaratan pengajuan KUR (uji).';

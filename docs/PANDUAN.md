@@ -108,7 +108,7 @@ Aturan bisnis ditempatkan pada lapisan service dan kebijakan, bukan pada tampila
 - Diproses hanya setelah seluruh dokumen berstatus Sesuai. Perlu Perbaikan wajib disertai catatan. Pemohon memperbaiki lalu status kembali ke Dalam Pemeriksaan.
 - Nomor pengajuan berbentuk `REG-[KODE]-[TAHUN]-[URUT]`, unik, dengan urutan per tahun.
 - NIK terdiri atas 16 digit dan unik. Satu akun memiliki satu peran.
-- Berkas: PDF, JPG, JPEG, atau PNG, maksimum 5 MB, disimpan pada disk privat dengan nama acak. Hanya pemilik permohonan dan Petugas yang dapat membukanya.
+- Berkas: PDF, JPG, JPEG, atau PNG, maksimum 20 MB, disimpan pada disk privat dengan nama acak. Hanya pemilik permohonan dan Petugas yang dapat membukanya.
 - Empat peran inti tidak dapat dihapus atau diganti namanya (model menolak, dan panel menampilkan pesannya lewat `PelindungPeranInti`). Super Admin aktif minimal satu (BR-30 sampai BR-32).
 - Log aktivitas hanya dapat dilihat Super Admin dan tidak dapat diubah atau dihapus siapa pun.
 

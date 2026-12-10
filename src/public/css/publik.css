@@ -8092,3 +8092,197 @@ html[data-tema="gelap"] .unggah-pilih > .ikon {
     background: var(--ungu-100);
     color: var(--emas-200);
 }
+
+/* Revisi persyaratan: tombol kembali, kelompok pihak, dan identitas warga -- */
+.tautan-kembali-atas {
+    margin: 0 0 14px;
+    padding: 6px 11px 6px 9px;
+    border: 1px solid var(--garis-kuat);
+    border-radius: 999px;
+    background: var(--kertas);
+    box-shadow: 0 1px 2px rgba(30, 21, 43, .05);
+    transition: border-color var(--transisi), color var(--transisi), background-color var(--transisi);
+}
+
+.tautan-kembali-atas:hover {
+    border-color: var(--ungu-500);
+    background: var(--ungu-50);
+    color: var(--ungu-800);
+}
+
+.kelompok-bidang {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 24px 0 14px;
+}
+
+.kelompok-bidang:first-child {
+    margin-top: 0;
+}
+
+.kelompok-bidang h3 {
+    margin: 0;
+    color: var(--tinta-lembut);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.kelompok-bidang-garis {
+    height: 1px;
+    flex: 1;
+    background: var(--garis);
+}
+
+.judul-kelompok-syarat {
+    margin: 20px 0 2px;
+    color: var(--tinta-lembut);
+    font-size: .74rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.judul-kelompok-syarat:first-of-type {
+    margin-top: 14px;
+}
+
+.syarat-sumber {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 5px 0 0 6px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: var(--info-latar);
+    color: var(--info);
+    font-size: .61rem;
+    font-weight: 700;
+    line-height: 1.5;
+    vertical-align: middle;
+}
+
+.info-identitas-kosong {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 9px;
+    padding: 9px 10px;
+    border: 1px solid var(--info-garis);
+    border-radius: var(--radius-kecil);
+    background: var(--info-latar);
+    color: var(--info);
+    font-size: .7rem;
+    line-height: 1.55;
+}
+
+.info-identitas-kosong .ikon {
+    flex: none;
+    margin-top: 1px;
+}
+
+.info-identitas-kosong p {
+    margin: 0;
+}
+
+.info-identitas-kosong a {
+    color: inherit;
+    font-weight: 700;
+}
+
+.grid-identitas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 10px;
+}
+
+.kartu-identitas {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 9px;
+    padding: 10px;
+    border: 1px solid var(--garis);
+    border-radius: var(--radius-kecil);
+    background: var(--latar);
+}
+
+.kartu-identitas.lengkap {
+    border-color: var(--sukses-garis);
+    background: var(--sukses-latar);
+}
+
+.kartu-identitas.kosong {
+    color: var(--tinta-samar);
+}
+
+.kartu-identitas-ikon {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    place-items: center;
+    border-radius: var(--radius-kecil);
+    background: var(--ungu-100);
+    color: var(--ungu-700);
+}
+
+.kartu-identitas > div {
+    min-width: 0;
+    flex: 1;
+}
+
+.kartu-identitas strong,
+.kartu-identitas small {
+    display: block;
+}
+
+.kartu-identitas strong {
+    font-size: .75rem;
+    line-height: 1.35;
+}
+
+.kartu-identitas small {
+    margin-top: 2px;
+    color: var(--tinta-samar);
+    font-size: .65rem;
+}
+
+.kartu-identitas > a {
+    flex: none;
+    color: var(--ungu-700);
+    font-size: .68rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.kartu-identitas > a:hover {
+    text-decoration: underline;
+}
+
+html[data-tema="gelap"] .kelompok-bidang h3,
+html[data-tema="gelap"] .judul-kelompok-syarat,
+html[data-tema="gelap"] .kartu-identitas > a {
+    color: var(--emas-200);
+}
+
+html[data-tema="gelap"] .kartu-identitas-ikon {
+    color: var(--emas-200);
+}
+
+@media (max-width: 420px) {
+    .kartu-identitas {
+        flex-wrap: wrap;
+    }
+
+    .kartu-identitas > a {
+        margin-left: 43px;
+    }
+}
+
+html[data-tema="gelap"] .kotak-info a {
+    color: var(--emas-200);
+}

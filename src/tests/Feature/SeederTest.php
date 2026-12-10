@@ -18,7 +18,7 @@ beforeEach(function () {
 
 it('menyiapkan data awal sesuai SRS dan rancangan', function () {
     expect(JenisLayanan::count())->toBe(20);
-    expect(Persyaratan::count())->toBe(51);
+    expect(Persyaratan::count())->toBe(57);
     expect(PengaturanSitus::count())->toBe(1);
     expect(Role::pluck('name')->sort()->values()->all())->toEqual(['admin', 'masyarakat', 'petugas', 'super_admin']);
     expect(User::count())->toBe(4);
@@ -51,7 +51,7 @@ it('aman dijalankan ulang: tidak menggandakan data dan tidak menimpa perubahan a
     $this->seed();
 
     expect(JenisLayanan::count())->toBe(20);
-    expect(Persyaratan::count())->toBe(51);
+    expect(Persyaratan::count())->toBe(57);
     expect(PengaturanSitus::count())->toBe(1);
     expect(User::count())->toBe(4);
     expect(JenisLayanan::where('kode', 'SIU')->value('estimasi_waktu'))->toBe('3 Hari Kerja');

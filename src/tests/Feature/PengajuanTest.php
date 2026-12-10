@@ -39,19 +39,19 @@ it('menolak pengajuan kosong dan menyebut tiap bagian yang kurang', function () 
     expect(Permohonan::count())->toBe(0);
 });
 
-it('menolak berkas berbahaya atau lebih dari 5 MB dan menerima tepat 5 MB', function () {
+it('menolak berkas berbahaya atau lebih dari 20 MB dan menerima tepat 20 MB', function () {
     $ktp = Skenario::idSyarat('KTP');
     $foto = Skenario::idSyarat('Dokumentasi Tempat Usaha');
 
     $galat = Skenario::galat(fn () => $this->svc->ajukan($this->warga, $this->siu, Skenario::ALASAN, Skenario::isianSiu(), [
         $ktp => Skenario::exe(),
-        $foto => Skenario::pdf('besar.pdf', 5121),
+        $foto => Skenario::pdf('besar.pdf', 20481),
     ]));
     expect($galat)->toContain("berkas.{$ktp}")->toContain("berkas.{$foto}");
     expect(Permohonan::count())->toBe(0);
 
     $p = $this->svc->ajukan($this->warga, $this->siu, Skenario::ALASAN, Skenario::isianSiu(), [
-        $ktp => Skenario::pdf('ktp.pdf', 5120),
+        $ktp => Skenario::pdf('ktp.pdf', 20480),
         $foto => Skenario::jpg(),
     ]);
     expect($p->dokumen()->count())->toBe(2);

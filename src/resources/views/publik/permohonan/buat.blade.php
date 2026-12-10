@@ -15,6 +15,8 @@
                 <span aria-current="page">Formulir</span>
             </nav>
 
+            <a class="tautan-kembali tautan-kembali-atas" href="{{ route('layanan.detail', $slugLayanan) }}"><x-publik.ikon nama="panah-kiri" :ukuran="15" /> Kembali ke informasi layanan</a>
+
             <div class="proses-header">
                 <div>
                     <p class="eyebrow">Pengajuan layanan</p>
@@ -116,7 +118,7 @@
                         <ul>
                             <li>Periksa kembali setiap isian.</li>
                             <li>Pastikan foto atau hasil pindai jelas.</li>
-                            <li>Ukuran tiap berkas maksimal 5 MB.</li>
+                            <li>Ukuran tiap berkas maksimal {{ \App\Support\BatasBerkas::label() }}.</li>
                         </ul>
                     </div>
                     <a href="{{ route('profil') }}#bantuan" class="tautan-bantuan">Butuh bantuan? Hubungi Balai Desa <x-publik.ikon nama="eksternal" :ukuran="14" /></a>

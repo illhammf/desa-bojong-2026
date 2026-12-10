@@ -84,10 +84,11 @@ class PermohonanWargaController extends Controller
         $token = (string) Str::uuid();
         $tipeIsian = TipePersyaratan::Isian;
         $nilaiIsian = $this->isianAwal($warga, $layanan->persyaratan);
-        $dokumenWargaTersedia = $this->dokumenTersedia($warga, $layanan->persyaratan);
+        $pilihanDokumen = $this->pilihanDokumenOtomatis($warga, $layanan->persyaratan);
+        $dokumenWargaTersedia = $this->dokumenTersedia($warga, $layanan->persyaratan, $pilihanDokumen);
 
         return view('publik.permohonan.buat', compact(
-            'warga', 'layanan', 'tampilan', 'token', 'tipeIsian', 'nilaiIsian', 'dokumenWargaTersedia'
+            'warga', 'layanan', 'tampilan', 'token', 'tipeIsian', 'nilaiIsian', 'pilihanDokumen', 'dokumenWargaTersedia'
         ));
     }
 
@@ -146,10 +147,15 @@ class PermohonanWargaController extends Controller
         $nilaiIsian = $permohonan->isian->pluck('nilai_isian', 'persyaratan_id');
         $dokumenTersimpan = $permohonan->dokumen->keyBy('persyaratan_id');
         $tipeIsian = TipePersyaratan::Isian;
-        $dokumenWargaTersedia = $this->dokumenTersedia($request->user(), $layanan->persyaratan);
+        $pilihanDokumen = $this->pilihanDokumenOtomatis(
+            $request->user(),
+            $layanan->persyaratan,
+            $dokumenTersimpan->keys()->all()
+        );
+        $dokumenWargaTersedia = $this->dokumenTersedia($request->user(), $layanan->persyaratan, $pilihanDokumen);
 
         return view('publik.permohonan.perbaiki', compact(
-            'permohonan', 'layanan', 'tampilan', 'nilaiIsian', 'dokumenTersimpan', 'tipeIsian', 'dokumenWargaTersedia'
+            'permohonan', 'layanan', 'tampilan', 'nilaiIsian', 'dokumenTersimpan', 'tipeIsian', 'pilihanDokumen', 'dokumenWargaTersedia'
         ));
     }
 
@@ -200,13 +206,88 @@ class PermohonanWargaController extends Controller
     }
 
     /**
+     * Pilih otomatis dokumen Berkas Saya untuk tiap slot. Setiap berkas hanya
+     * dipakai satu kali agar KTP/KK kedua mempelai tidak tertukar.
+     *
+     * @param  array<int, int>  $dokumenAda  id persyaratan yang sudah punya dokumen terkirim
+     * @return array<int, int> [persyaratan_id => dokumen_warga_id]
+     */
+    private function pilihanDokumenOtomatis(User $warga, Collection $persyaratan, array $dokumenAda = []): array
+    {
+        $tersedia = $warga->dokumenWarga()->get();
+        $terpakai = [];
+        $hasil = [];
+
+        foreach ($persyaratan as $syarat) {
+            if (
+                $syarat->tipe_persyaratan !== TipePersyaratan::Dokumen
+                || in_array($syarat->id, $dokumenAda, true)
+                || ! $syarat->jenis_dokumen_warga
+            ) {
+                continue;
+            }
+
+            $kandidat = $tersedia
+                ->filter(fn (DokumenWarga $dokumen): bool => $dokumen->jenis() === $syarat->jenis_dokumen_warga
+                    && ! in_array($dokumen->id, $terpakai, true))
+                ->values();
+
+            $pilih = $this->pilihDokumenCocok($kandidat, $syarat);
+
+            if ($pilih) {
+                $hasil[$syarat->id] = $pilih->id;
+                $terpakai[] = $pilih->id;
+            }
+        }
+
+        return $hasil;
+    }
+
+    /** @param  Collection<int, DokumenWarga>  $kandidat */
+    private function pilihDokumenCocok(Collection $kandidat, Persyaratan $syarat): ?DokumenWarga
+    {
+        if ($kandidat->isEmpty()) {
+            return null;
+        }
+
+        $petunjuk = mb_strtolower(trim($syarat->nama_persyaratan.' '.($syarat->kelompok ?? '')));
+        $kata = [];
+
+        if (str_contains($petunjuk, 'orang tua')) {
+            $kata = ['orang tua', 'ayah', 'bapak', 'ibu', 'mama'];
+        }
+
+        if (str_contains($petunjuk, 'laki') || str_contains($petunjuk, 'pria')) {
+            $kata = array_merge($kata, ['laki-laki', 'laki', 'pria', 'suami', 'ayah', 'bapak']);
+        }
+
+        if (str_contains($petunjuk, 'perempuan') || str_contains($petunjuk, 'wanita')) {
+            $kata = array_merge($kata, ['perempuan', 'wanita', 'istri', 'ibu', 'mama']);
+        }
+
+        foreach (array_unique($kata) as $kunci) {
+            foreach ($kandidat as $dokumen) {
+                $label = mb_strtolower(($dokumen->label ?? '').' '.$dokumen->nama_file);
+
+                if (str_contains($label, $kunci)) {
+                    return $dokumen;
+                }
+            }
+        }
+
+        return $kandidat->first();
+    }
+
+    /**
      * Dokumen Berkas Saya yang cocok untuk tiap persyaratan dokumen.
      * Persyaratan tanpa pemetaan jenis menampilkan semua dokumen warga.
+     * Dokumen yang sudah dipakai otomatis pada slot lain tidak ditawarkan lagi.
      *
      * @param  Collection<int, Persyaratan>  $persyaratan
+     * @param  array<int, int>  $pilihanDokumen
      * @return array<int, Collection<int, DokumenWarga>>
      */
-    private function dokumenTersedia(User $warga, Collection $persyaratan): array
+    private function dokumenTersedia(User $warga, Collection $persyaratan, array $pilihanDokumen = []): array
     {
         $semua = $warga->dokumenWarga()->get();
         $perJenis = $semua->groupBy(fn ($dokumen): string => $dokumen->jenis()->value);
@@ -218,10 +299,14 @@ class PermohonanWargaController extends Controller
             }
 
             $jenis = $syarat->jenis_dokumen_warga;
-
-            $hasil[$syarat->id] = $jenis
+            $dipakaiLain = collect($pilihanDokumen)->except($syarat->id)->values();
+            $daftar = $jenis
                 ? ($perJenis->get($jenis->value) ?? collect())
                 : $semua;
+
+            $hasil[$syarat->id] = $daftar
+                ->reject(fn (DokumenWarga $dokumen): bool => $dipakaiLain->contains($dokumen->id))
+                ->values();
         }
 
         return $hasil;

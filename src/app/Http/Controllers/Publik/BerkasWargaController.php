@@ -6,8 +6,10 @@ use App\Enums\JenisDokumenWarga;
 use App\Http\Controllers\Controller;
 use App\Models\DokumenWarga;
 use App\Models\User;
+use App\Support\BatasBerkas;
 use App\Support\TampilanSitus;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -24,8 +26,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class BerkasWargaController extends Controller
 {
-    private const MAKS_KB = 5120;
-
     private const MAKS_DOKUMEN = 40;
 
     /** @var array<string, string> */
@@ -45,12 +45,16 @@ class BerkasWargaController extends Controller
             ->groupBy(fn (DokumenWarga $item): string => $item->jenis()->value)
             ->map(fn ($items) => $items->count());
 
+        $jenisAwal = $request->query('jenis');
+        $jenisAwal = is_string($jenisAwal) && JenisDokumenWarga::tryFrom($jenisAwal) ? $jenisAwal : '';
+
         return view('publik.berkas.index', [
             'warga' => $warga,
             'dokumen' => $dokumen,
             'jenisTerpakai' => $jenisTerpakai,
             'tampilan' => $tampilan,
             'maksDokumen' => self::MAKS_DOKUMEN,
+            'jenisAwal' => $jenisAwal,
         ]);
     }
 
@@ -69,7 +73,7 @@ class BerkasWargaController extends Controller
             'label' => ['nullable', 'string', 'max:120'],
             'nomor_dokumen' => ['nullable', 'string', 'max:100'],
             'tanggal_berakhir' => ['nullable', 'date'],
-            'berkas' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:'.self::MAKS_KB],
+            'berkas' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:'.BatasBerkas::MAKS_KB],
         ], [
             'jenis_dokumen.required' => 'Pilih jenis dokumen.',
             'jenis_dokumen.enum' => 'Jenis dokumen tidak dikenal.',
@@ -79,7 +83,7 @@ class BerkasWargaController extends Controller
             'berkas.required' => 'Pilih berkas yang akan disimpan.',
             'berkas.file' => 'Berkas gagal diunggah. Periksa ukuran dan koneksi, lalu coba lagi.',
             'berkas.mimes' => 'Berkas harus berformat PDF, JPG, JPEG, atau PNG.',
-            'berkas.max' => 'Ukuran berkas maksimal 5 MB.',
+            'berkas.max' => 'Ukuran berkas maksimal '.BatasBerkas::label().'.',
         ]);
 
         /** @var UploadedFile $berkas */
@@ -91,6 +95,15 @@ class BerkasWargaController extends Controller
         if (! $ekstensi) {
             throw ValidationException::withMessages([
                 'berkas' => 'Format isi berkas tidak didukung. Gunakan PDF, JPG, atau PNG asli.',
+            ]);
+        }
+
+        $hash = hash_file('sha256', (string) $berkas->getRealPath());
+        $hash = $hash !== false ? $hash : null;
+
+        if ($hash !== null && $warga->dokumenWarga()->where('hash_berkas', $hash)->exists()) {
+            throw ValidationException::withMessages([
+                'berkas' => 'Berkas ini sudah tersimpan di Berkas Saya. Pilih berkas lain atau hapus dokumen lama terlebih dahulu.',
             ]);
         }
 
@@ -110,16 +123,25 @@ class BerkasWargaController extends Controller
         $asal = pathinfo($berkas->getClientOriginalName(), PATHINFO_FILENAME);
         $namaFile = ($asal !== '' ? Str::limit($asal, 80, '') : $jenis->label()).'.'.$ekstensi;
 
-        $warga->dokumenWarga()->create([
-            'jenis_dokumen' => $jenis,
-            'label' => $label !== '' ? $label : null,
-            'nomor_dokumen' => filled($data['nomor_dokumen'] ?? null) ? trim((string) $data['nomor_dokumen']) : null,
-            'nama_file' => $namaFile,
-            'lokasi_file' => $lokasi,
-            'tipe_file' => $mime,
-            'ukuran_file' => (int) $berkas->getSize(),
-            'tanggal_berakhir' => $data['tanggal_berakhir'] ?? null,
-        ]);
+        try {
+            $warga->dokumenWarga()->create([
+                'jenis_dokumen' => $jenis,
+                'label' => $label !== '' ? $label : null,
+                'nomor_dokumen' => filled($data['nomor_dokumen'] ?? null) ? trim((string) $data['nomor_dokumen']) : null,
+                'nama_file' => $namaFile,
+                'lokasi_file' => $lokasi,
+                'tipe_file' => $mime,
+                'ukuran_file' => (int) $berkas->getSize(),
+                'hash_berkas' => $hash,
+                'tanggal_berakhir' => $data['tanggal_berakhir'] ?? null,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            Storage::disk('local')->delete($lokasi);
+
+            throw ValidationException::withMessages([
+                'berkas' => 'Berkas ini sudah tersimpan di Berkas Saya. Pilih berkas lain atau hapus dokumen lama terlebih dahulu.',
+            ]);
+        }
 
         return redirect()
             ->route('berkas.index')

@@ -364,6 +364,68 @@
     perbaruiJamLayanan();
 
     /* Formulir pengajuan ---------------------------------------------------- */
+    const pasangPratinjauBerkas = (isian, saatBerubah = () => {}) => {
+        const kotak = isian.closest('[data-unggah-kotak]');
+        const catatan = kotak && pilih('[data-file-terpilih]', kotak);
+        if (!kotak || !catatan) return;
+
+        const maksKb = Number(isian.dataset.maksKb || 20480);
+        const maksLabel = maksKb >= 1024 ? `${Math.round(maksKb / 1024)} MB` : `${maksKb} KB`;
+
+        let tombolHapus = pilih('.file-hapus', kotak);
+        if (!tombolHapus) {
+            tombolHapus = document.createElement('button');
+            tombolHapus.type = 'button';
+            tombolHapus.className = 'file-hapus';
+            tombolHapus.textContent = 'Hapus pilihan';
+            kotak.appendChild(tombolHapus);
+        }
+
+        const aturBerkas = () => {
+            const file = isian.files && isian.files[0];
+            if (!file) {
+                catatan.textContent = 'Belum ada berkas baru dipilih';
+                kotak.classList.remove('has-file');
+                tombolHapus.hidden = true;
+                isian.setCustomValidity('');
+            } else if (file.size > maksKb * 1024) {
+                catatan.textContent = `${file.name} — ukuran melebihi batas ${maksLabel}`;
+                kotak.classList.add('has-file');
+                tombolHapus.hidden = false;
+                isian.setCustomValidity(`Pilih berkas berukuran maksimal ${maksLabel}.`);
+            } else {
+                const ukuran = file.size < 1024 * 1024
+                    ? `${Math.max(1, Math.round(file.size / 1024))} KB`
+                    : `${(file.size / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+                catatan.textContent = `${file.name} · ${ukuran}`;
+                kotak.classList.add('has-file');
+                tombolHapus.hidden = false;
+                isian.setCustomValidity('');
+            }
+            saatBerubah();
+        };
+
+        isian.addEventListener('change', aturBerkas);
+        tombolHapus.addEventListener('click', () => {
+            isian.value = '';
+            isian.dispatchEvent(new Event('change', { bubbles: true }));
+            isian.focus();
+        });
+        aturBerkas();
+    };
+
+    pilihSemua('form[data-kirim-sekali] [data-file-input]').forEach((isian) => pasangPratinjauBerkas(isian));
+
+    pilihSemua('form[data-kirim-sekali]').forEach((form) => {
+        form.addEventListener('submit', () => {
+            const tombol = pilih('button[type="submit"]', form);
+            if (!tombol || tombol.disabled) return;
+            tombol.disabled = true;
+            tombol.setAttribute('aria-busy', 'true');
+            tombol.textContent = 'Menyimpan…';
+        });
+    });
+
     pilihSemua('[data-form-pengajuan]').forEach((form) => {
         const wajib = pilihSemua('[required]:not([type="hidden"])', form);
         const hitung = pilih('[data-progress-count]', form);
@@ -395,52 +457,7 @@
             isian.addEventListener('change', perbaruiKelengkapan);
         });
 
-        pilihSemua('[data-file-input]', form).forEach((isian) => {
-            const kotak = isian.closest('[data-unggah-kotak]');
-            const catatan = kotak && pilih('[data-file-terpilih]', kotak);
-            if (!kotak || !catatan) return;
-
-            let tombolHapus = pilih('.file-hapus', kotak);
-            if (!tombolHapus) {
-                tombolHapus = document.createElement('button');
-                tombolHapus.type = 'button';
-                tombolHapus.className = 'file-hapus';
-                tombolHapus.textContent = 'Hapus pilihan';
-                kotak.appendChild(tombolHapus);
-            }
-
-            const aturBerkas = () => {
-                const file = isian.files && isian.files[0];
-                if (!file) {
-                    catatan.textContent = 'Belum ada berkas baru dipilih';
-                    kotak.classList.remove('has-file');
-                    tombolHapus.hidden = true;
-                    isian.setCustomValidity('');
-                } else if (file.size > 5 * 1024 * 1024) {
-                    catatan.textContent = `${file.name} — ukuran melebihi batas 5 MB`;
-                    kotak.classList.add('has-file');
-                    tombolHapus.hidden = false;
-                    isian.setCustomValidity('Pilih berkas berukuran maksimal 5 MB.');
-                } else {
-                    const ukuran = file.size < 1024 * 1024
-                        ? `${Math.max(1, Math.round(file.size / 1024))} KB`
-                        : `${(file.size / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
-                    catatan.textContent = `${file.name} · ${ukuran}`;
-                    kotak.classList.add('has-file');
-                    tombolHapus.hidden = false;
-                    isian.setCustomValidity('');
-                }
-                perbaruiKelengkapan();
-            };
-
-            isian.addEventListener('change', aturBerkas);
-            tombolHapus.addEventListener('click', () => {
-                isian.value = '';
-                isian.dispatchEvent(new Event('change', { bubbles: true }));
-                isian.focus();
-            });
-            aturBerkas();
-        });
+        pilihSemua('[data-file-input]', form).forEach((isian) => pasangPratinjauBerkas(isian, perbaruiKelengkapan));
 
         pilihSemua('[data-pilih-dokumen]', form).forEach((pilihan) => {
             const berkas = document.getElementById(pilihan.dataset.fileTarget || '');
@@ -448,7 +465,10 @@
 
             const aturWajib = () => {
                 // Dokumen tersimpan yang dipilih menggantikan kewajiban unggah.
-                berkas.required = pilihan.dataset.wajib === '1' && pilihan.value === '';
+                // Pada perbaikan, dokumen lama tetap dipakai bila tidak ada pengganti.
+                berkas.required = pilihan.dataset.wajib === '1'
+                    && pilihan.value === ''
+                    && pilihan.dataset.adaTersimpan !== '1';
             };
 
             pilihan.addEventListener('change', aturWajib);

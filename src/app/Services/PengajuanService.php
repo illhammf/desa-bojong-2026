@@ -11,6 +11,7 @@ use App\Models\IsianPermohonan;
 use App\Models\JenisLayanan;
 use App\Models\Permohonan;
 use App\Models\User;
+use App\Support\BatasBerkas;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Cache\LockTimeoutException;
@@ -33,7 +34,7 @@ use Throwable;
  */
 class PengajuanService
 {
-    public const MAKS_KB = 5120; // 5 MB per berkas
+    public const MAKS_KB = BatasBerkas::MAKS_KB;
 
     /** Jenis berkas yang diizinkan, ditentukan dari isi berkas. */
     private const MIME_EKSTENSI = [
@@ -52,7 +53,7 @@ class PengajuanService
         'max.string' => ':attribute maksimal :max karakter.',
         'file' => ':attribute harus berupa berkas.',
         'mimes' => ':attribute harus berformat PDF, JPG, JPEG, atau PNG.',
-        'max.file' => ':attribute tidak boleh lebih dari 5 MB.',
+        'max.file' => ':attribute tidak boleh lebih dari '.BatasBerkas::MAKS_MB.' MB.',
         'uploaded' => ':attribute gagal diunggah. Periksa ukuran berkas dan koneksi, lalu coba lagi.',
     ];
 
@@ -403,6 +404,14 @@ class PengajuanService
             if (! Storage::disk('local')->exists($dokumen->lokasi_file)) {
                 throw ValidationException::withMessages([
                     "dokumen_warga.{$idSyarat}" => 'Berkas tersimpan tidak ditemukan. Unggah ulang dokumen ini di Berkas Saya.',
+                ]);
+            }
+
+            // Slot berpasangan (misalnya KTP kedua mempelai) harus memakai berkas
+            // yang berbeda, bukan satu dokumen yang dipilih dua kali.
+            if (collect($hasil)->contains(fn (DokumenWarga $dipilihLain): bool => $dipilihLain->id === $dokumen->id)) {
+                throw ValidationException::withMessages([
+                    "dokumen_warga.{$idSyarat}" => 'Dokumen yang sama tidak dapat dipakai untuk dua persyaratan. Pilih dokumen berbeda untuk setiap pihak.',
                 ]);
             }
 

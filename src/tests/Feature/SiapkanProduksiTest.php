@@ -36,7 +36,7 @@ it('menyiapkan basis data kosong: data acuan terisi, tanpa akun demo, dan Super 
 
     expect(Role::pluck('name')->sort()->values()->all())->toEqual(['admin', 'masyarakat', 'petugas', 'super_admin']);
     expect(JenisLayanan::count())->toBe(20);
-    expect(Persyaratan::count())->toBe(51);
+    expect(Persyaratan::count())->toBe(57);
     expect(PengaturanSitus::count())->toBe(1);
     expect(Permohonan::count())->toBe(0);
 

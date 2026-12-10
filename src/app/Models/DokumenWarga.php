@@ -16,7 +16,7 @@ class DokumenWarga extends Model
 
     protected $fillable = [
         'user_id', 'jenis_dokumen', 'label', 'nomor_dokumen', 'nama_file',
-        'lokasi_file', 'tipe_file', 'ukuran_file', 'tanggal_berakhir',
+        'lokasi_file', 'tipe_file', 'ukuran_file', 'hash_berkas', 'tanggal_berakhir',
     ];
 
     protected $casts = [

@@ -27,6 +27,8 @@
                 <span aria-current="page">{{ $permohonan->nomor_permohonan }}</span>
             </nav>
 
+            <a class="tautan-kembali tautan-kembali-atas" href="{{ route('permohonan.index') }}"><x-publik.ikon nama="panah-kiri" :ukuran="15" /> Kembali ke permohonan saya</a>
+
             @if (session('status'))
                 <div class="toast-sukses" role="status"><x-publik.ikon nama="cek-lingkaran" :ukuran="18" /> {{ session('status') }}</div>
             @endif

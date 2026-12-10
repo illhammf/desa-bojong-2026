@@ -49,7 +49,7 @@
                                 </div>
                             </div>
 
-                            <form method="POST" action="{{ route('berkas.simpan') }}" enctype="multipart/form-data" class="form-akun">
+                            <form method="POST" action="{{ route('berkas.simpan') }}" enctype="multipart/form-data" class="form-akun" data-kirim-sekali>
                                 @csrf
 
                                 <div class="bidang">
@@ -57,7 +57,7 @@
                                     <select id="jenis_dokumen" name="jenis_dokumen" class="kendali" required>
                                         <option value="">Pilih jenis dokumen</option>
                                         @foreach ($jenisDokumen as $nilai => $label)
-                                            <option value="{{ $nilai }}" @selected(old('jenis_dokumen') === $nilai)>{{ $label }}</option>
+                                            <option value="{{ $nilai }}" @selected(old('jenis_dokumen', $jenisAwal) === $nilai)>{{ $label }}</option>
                                         @endforeach
                                     </select>
                                     @error('jenis_dokumen')<p class="galat" role="alert">{{ $message }}</p>@enderror
@@ -87,12 +87,12 @@
                                 <div class="bidang">
                                     <label for="berkas">Berkas Dokumen <span class="wajib">*</span></label>
                                     <div class="unggah-kotak" data-unggah-kotak>
-                                        <input id="berkas" name="berkas" type="file" class="input-file" accept=".pdf,.jpg,.jpeg,.png" required data-file-input>
+                                        <input id="berkas" name="berkas" type="file" class="input-file" accept=".pdf,.jpg,.jpeg,.png" required data-file-input data-maks-kb="{{ \App\Support\BatasBerkas::MAKS_KB }}">
                                         <label for="berkas" class="unggah-pilih">
                                             <x-publik.ikon nama="unggah" :ukuran="18" />
                                             <span>
                                                 <strong>Pilih berkas dari perangkat</strong>
-                                                <small>PDF, JPG, JPEG, atau PNG · Maksimal 5 MB</small>
+                                                <small>PDF, JPG, JPEG, atau PNG · Maksimal {{ \App\Support\BatasBerkas::label() }}</small>
                                             </span>
                                         </label>
                                         <p class="file-terpilih" data-file-terpilih aria-live="polite">Belum ada berkas dipilih</p>

@@ -28,7 +28,7 @@ class PermohonanSeeder extends Seeder
             return;
         }
 
-        // 1. Surat Ijin Usaha: Siap Diambil
+        // 1. Surat Keterangan Usaha: Siap Diambil
         $siu = $this->buat($warga, $petugas, 'SIU', 1, 'Persyaratan pengajuan Kredit Usaha Rakyat (KUR).', now()->subDays(4), [
             [S::Diajukan, 'Permohonan diterima sistem.', false],
             [S::DalamPemeriksaan, 'Petugas mulai memeriksa berkas.', true],
