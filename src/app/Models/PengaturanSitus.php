@@ -121,6 +121,17 @@ class PengaturanSitus extends Model
             return $tautan;
         }
 
+        // Bila hanya kode semat yang diisi, arahkan tombol ke koordinat kantor
+        // yang tercantum pada sematan agar tidak jatuh ke alamat umum.
+        $semat = $this->petaEmbedUrl();
+
+        if ($semat !== null
+            && preg_match('/!3d(-?\d+(?:\.\d+)?)/', $semat, $lintang)
+            && preg_match('/!2d(-?\d+(?:\.\d+)?)/', $semat, $bujur)) {
+            return 'https://www.google.com/maps/search/?api=1&query='
+                .rawurlencode($lintang[1].','.$bujur[1]);
+        }
+
         $alamat = trim(implode(' ', array_filter([
             $this->alamat_kantor,
             $this->kode_pos ? 'Kode Pos '.$this->kode_pos : null,

@@ -75,8 +75,8 @@ class LaporanPage extends Page implements HasTable
                 Tables\Filters\Filter::make('tanggal')
                     ->label('Periode')
                     ->form([
-                        Forms\Components\DatePicker::make('dari')->label('Dari Tanggal'),
-                        Forms\Components\DatePicker::make('sampai')->label('Sampai Tanggal'),
+                        Forms\Components\DatePicker::make('dari')->label('Dari Tanggal')->displayFormat('d/m/Y')->native(false),
+                        Forms\Components\DatePicker::make('sampai')->label('Sampai Tanggal')->displayFormat('d/m/Y')->native(false),
                     ])
                     ->columns(2)
                     ->columnSpan(2)

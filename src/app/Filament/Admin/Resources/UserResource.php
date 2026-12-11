@@ -195,13 +195,19 @@ class UserResource extends Resource
                 Tables\Columns\TextColumn::make('name')
                     ->label('Nama')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->wrap()
+                    ->weight('semibold')
+                    ->width('190px'),
                 Tables\Columns\TextColumn::make('email')
                     ->label('Email')
-                    ->searchable(),
+                    ->searchable()
+                    ->wrap()
+                    ->width('215px'),
                 Tables\Columns\TextColumn::make('no_hp')
                     ->label('No. HP')
-                    ->placeholder('-'),
+                    ->placeholder('-')
+                    ->width('130px'),
                 Tables\Columns\TextColumn::make('roles.name')
                     ->label('Peran')
                     ->badge()
@@ -211,12 +217,14 @@ class UserResource extends Resource
                         'admin' => 'warning',
                         'petugas' => 'info',
                         default => 'gray',
-                    }),
+                    })
+                    ->width('120px'),
                 Tables\Columns\TextColumn::make('status_akun')
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn (?string $state): string => $state === 'aktif' ? 'Aktif' : 'Nonaktif')
-                    ->color(fn (?string $state): string => $state === 'aktif' ? 'success' : 'gray'),
+                    ->color(fn (?string $state): string => $state === 'aktif' ? 'success' : 'gray')
+                    ->width('90px'),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('peran')
@@ -231,10 +239,14 @@ class UserResource extends Resource
                     ->options(['aktif' => 'Aktif', 'nonaktif' => 'Nonaktif']),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->iconButton()
+                    ->tooltip('Ubah akun'),
                 Tables\Actions\Action::make('toggleStatus')
                     ->label(fn (User $record): string => $record->isAktif() ? 'Nonaktifkan' : 'Aktifkan')
                     ->icon(fn (User $record): string => $record->isAktif() ? 'heroicon-o-no-symbol' : 'heroicon-o-check-circle')
+                    ->tooltip(fn (User $record): string => $record->isAktif() ? 'Nonaktifkan akun' : 'Aktifkan akun')
+                    ->iconButton()
                     ->color(fn (User $record): string => $record->isAktif() ? 'danger' : 'success')
                     ->visible(fn (User $record): bool => $record->id !== auth()->id() && (auth()->user()?->can('update_user') ?? false))
                     ->requiresConfirmation()
@@ -252,6 +264,8 @@ class UserResource extends Resource
                         $record->update(['status_akun' => $record->isAktif() ? 'nonaktif' : 'aktif']);
                     }),
                 Tables\Actions\DeleteAction::make()
+                    ->iconButton()
+                    ->tooltip('Hapus akun')
                     ->hidden(fn (User $record): bool => $record->id === auth()->id())
                     ->before(fn ($action, User $record) => static::cegahHapus($action, $record)),
             ]);

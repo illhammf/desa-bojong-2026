@@ -90,26 +90,35 @@ class PermohonanResource extends Resource
                     ->searchable()
                     ->sortable()
                     ->copyable()
-                    ->weight('bold'),
+                    ->weight('bold')
+                    ->width('175px'),
                 Tables\Columns\TextColumn::make('pemohon.name')
                     ->label('Pemohon')
-                    ->searchable(),
+                    ->searchable()
+                    ->wrap()
+                    ->width('190px'),
                 Tables\Columns\TextColumn::make('masyarakat.nik')
                     ->label('NIK')
                     ->searchable()
-                    ->formatStateUsing(fn (?string $state): string => $state ? substr($state, 0, 6).'******'.substr($state, -4) : '-'),
+                    ->formatStateUsing(fn (?string $state): string => $state ? substr($state, 0, 6).'******'.substr($state, -4) : '-')
+                    ->toggleable(isToggledHiddenByDefault: true)
+                    ->width('150px'),
                 Tables\Columns\TextColumn::make('layanan.nama_layanan')
                     ->label('Jenis Layanan')
                     ->searchable()
-                    ->wrap(),
+                    ->wrap()
+                    ->width('300px'),
                 Tables\Columns\TextColumn::make('tanggal_pengajuan')
                     ->label('Tanggal Pengajuan')
                     ->dateTime('d M Y, H.i')
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('sm')
+                    ->width('150px'),
                 Tables\Columns\TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->sortable(),
+                    ->sortable()
+                    ->width('110px'),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('jenis_layanan_id')
@@ -120,8 +129,8 @@ class PermohonanResource extends Resource
                 Tables\Filters\Filter::make('tanggal')
                     ->label('Tanggal Pengajuan')
                     ->form([
-                        Forms\Components\DatePicker::make('dari')->label('Dari Tanggal'),
-                        Forms\Components\DatePicker::make('sampai')->label('Sampai Tanggal'),
+                        Forms\Components\DatePicker::make('dari')->label('Dari Tanggal')->displayFormat('d/m/Y')->native(false),
+                        Forms\Components\DatePicker::make('sampai')->label('Sampai Tanggal')->displayFormat('d/m/Y')->native(false),
                     ])
                     ->query(fn (Builder $query, array $data): Builder => $query
                         ->when($data['dari'] ?? null, fn (Builder $q, $d) => $q->whereDate('tanggal_pengajuan', '>=', $d))
@@ -130,7 +139,10 @@ class PermohonanResource extends Resource
             ->actions([
                 Tables\Actions\ViewAction::make()
                     ->label('Periksa')
-                    ->icon('heroicon-o-clipboard-document-check'),
+                    ->icon('heroicon-o-clipboard-document-check')
+                    ->button()
+                    ->size('sm')
+                    ->tooltip('Periksa dan verifikasi permohonan'),
             ]);
     }
 

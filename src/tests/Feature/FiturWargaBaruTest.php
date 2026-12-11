@@ -227,6 +227,34 @@ it('mendaftarkan akun baru dari sesi Google tanpa meminta kata sandi', function 
     $this->assertDatabaseMissing('users', ['email' => 'email.palsu@uji.test']);
 });
 
+it('memakai tautan Google Maps pengaturan pada beranda dan sematan peta', function () {
+    $situs = PengaturanSitus::ambil();
+    $situs->forceFill([
+        'google_maps_url' => 'https://maps.app.goo.gl/kantor-uji',
+        'google_maps_embed' => 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1!2d106.50727910534663!3d-6.225335893858759!2m3!1f0!2f0!3f0',
+    ])->save();
+    PengaturanSitus::lupakan();
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('https://maps.app.goo.gl/kantor-uji', false)
+        ->assertSee('https://www.google.com/maps/embed?pb=', false)
+        ->assertDontSee('maps/search/?api=1', false);
+});
+
+it('mengarahkan tombol peta ke koordinat sematan bila tautan khusus kosong', function () {
+    $situs = PengaturanSitus::ambil();
+    $situs->forceFill([
+        'google_maps_url' => null,
+        'google_maps_embed' => 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1!2d106.50727910534663!3d-6.225335893858759!2m3!1f0!2f0!3f0',
+    ])->save();
+    PengaturanSitus::lupakan();
+
+    expect($situs->fresh()->petaUrl())
+        ->toContain('-6.225335893858759')
+        ->toContain('106.50727910534663');
+});
+
 it('menampilkan peta Google hanya untuk sematan yang sah', function () {
     $situs = PengaturanSitus::ambil();
 

@@ -66,6 +66,7 @@ class PengaturanSitusPage extends Page implements HasForms
                             ->directory('situs')
                             ->visibility('public')
                             ->maxSize(2048)
+                            ->imagePreviewHeight('130')
                             ->helperText('Maksimal 2 MB. Dipakai juga sebagai ikon tab browser.'),
                         Forms\Components\FileUpload::make('favicon')
                             ->label('Favicon')
@@ -86,6 +87,7 @@ class PengaturanSitusPage extends Page implements HasForms
                             ->directory('situs')
                             ->visibility('public')
                             ->maxSize(2048)
+                            ->imagePreviewHeight('160')
                             ->helperText('Foto kantor balai desa pada bagian atas beranda.'),
                     ])
                     ->columns(2),
@@ -96,13 +98,16 @@ class PengaturanSitusPage extends Page implements HasForms
                         Forms\Components\Textarea::make('google_maps_embed')
                             ->label('Kode Semat Google Maps')
                             ->rows(4)
-                            ->helperText('Di Google Maps pilih Bagikan → Sematkan peta, lalu tempel seluruh kode iframe di sini. Hanya alamat https://www.google.com/maps/embed yang dipakai.')
+                            ->placeholder('<iframe src="https://www.google.com/maps/embed?pb=..."></iframe>')
+                            ->helperText('Untuk peta yang tampil di beranda dan profil. Di Google Maps pilih Bagikan → Sematkan peta, lalu tempel seluruh kode iframe di sini. Hanya alamat https://www.google.com/maps/embed yang dipakai.')
                             ->columnSpanFull(),
                         Forms\Components\TextInput::make('google_maps_url')
                             ->label('Tautan Google Maps')
                             ->url()
                             ->maxLength(2048)
-                            ->helperText('Tautan untuk tombol “Buka di Google Maps”. Boleh tautan bagikan biasa. Bila kosong, sistem memakai pencarian alamat kantor.')
+                            ->prefixIcon('heroicon-m-map-pin')
+                            ->placeholder('https://maps.app.goo.gl/...')
+                            ->helperText('Untuk tombol “Buka di Google Maps”. Tempel tautan bagikan yang mengarah langsung ke kantor desa. Bila kosong, sistem memakai koordinat sematan atau alamat kantor.')
                             ->columnSpanFull(),
                     ]),
 

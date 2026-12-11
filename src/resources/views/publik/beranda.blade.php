@@ -1,7 +1,7 @@
 @php
     $namaInstansi = $tampilan->nama_instansi ?: 'Pemerintah Desa Bojong';
     $alamat = trim(($tampilan->alamat_kantor ?: 'Balai Desa Bojong, Kecamatan Cikupa, Kabupaten Tangerang') . ' ' . ($tampilan->kode_pos ?: ''));
-    $tautanPeta = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($alamat);
+    $tautanPeta = $tampilan->petaUrl();
     $alurTersimpan = is_array($tampilan->langkah_alur) ? $tampilan->langkah_alur : [];
     $langkah = [
         ['judul' => 'Daftar atau Masuk', 'deskripsi' => 'Buat akun warga atau masuk untuk memulai pengajuan secara mandiri.', 'ikon' => 'pengguna'],
@@ -235,7 +235,7 @@
                         <p>{{ $tampilan->alamat_kantor ?: 'Balai Desa Bojong, Kecamatan Cikupa, Kabupaten Tangerang.' }}@if ($tampilan->kode_pos) Kode pos {{ $tampilan->kode_pos }}.@endif</p>
                     </div>
                     <div class="peta-bingkai">
-                        <x-publik.peta-lokasi />
+                        <x-publik.peta-lokasi :situs="$tampilan" />
                     </div>
                     <div class="panel-peta-kaki">
                         <span><x-publik.ikon nama="jam" :ukuran="14" /> {{ $tampilan->ringkasJam() ?: 'Jam layanan belum diisi' }}</span>

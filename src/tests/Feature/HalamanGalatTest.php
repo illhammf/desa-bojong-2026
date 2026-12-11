@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\PengaturanSitus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -24,6 +25,40 @@ it('setiap halaman galat tersedia dalam Bahasa Indonesia dan mengarahkan kembali
     [500, 'Terjadi gangguan'],
     [503, 'Sedang dalam pemeliharaan'],
 ]);
+
+it('menampilkan identitas situs, kontak, dan arahan panel pada halaman galat', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('situs/logo-uji.png', 'logo');
+
+    $situs = PengaturanSitus::ambil();
+    $situs->forceFill([
+        'nama_situs' => 'Portal Uji Desa',
+        'nama_instansi' => 'Pemerintah Desa Uji',
+        'alamat_kantor' => 'Jl. Uji No. 1, Cikupa',
+        'kode_pos' => '15710',
+        'logo' => 'situs/logo-uji.png',
+        'telepon' => '021-5550100',
+        'whatsapp' => '081234567890',
+        'email' => 'layanan@uji.test',
+        'jam_layanan' => "Senin - Jumat: 08.00 - 15.00 WIB\nSabtu: Tutup",
+        'google_maps_url' => 'https://maps.app.goo.gl/kantor-uji',
+    ])->save();
+    PengaturanSitus::lupakan();
+
+    $html = view('errors.404')->render();
+
+    expect($html)
+        ->toContain('Pemerintah Desa Uji')
+        ->toContain('Jl. Uji No. 1, Cikupa')
+        ->toContain('storage/situs/logo-uji.png')
+        ->toContain('021-5550100')
+        ->toContain('081234567890')
+        ->toContain('layanan@uji.test')
+        ->toContain('Senin - Jumat: 08.00 - 15.00 WIB')
+        ->toContain('https://maps.app.goo.gl/kantor-uji')
+        ->toContain('panel pengelola')
+        ->toContain('Apa yang dapat dilakukan');
+});
 
 it('halaman tidak ditemukan berbahasa Indonesia tanpa rincian teknis', function () {
     $this->get('/halaman-yang-tidak-ada-123')

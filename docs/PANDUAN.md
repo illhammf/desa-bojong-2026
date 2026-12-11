@@ -116,6 +116,8 @@ Aturan bisnis ditempatkan pada lapisan service dan kebijakan, bukan pada tampila
 
 Melalui panel pengelola: daftar layanan dan kategorinya, persyaratan tiap layanan (dokumen atau isian, termasuk isian bertipe pilihan, angka, dan tanggal), serta Pengaturan Situs (nama, logo, kontak, langkah alur, dan konten situs lainnya). Persyaratan yang masih menunggu konfirmasi desa dibuat tidak wajib.
 
+Untuk peta, tempel **Kode Semat Google Maps** (Bagikan → Sematkan peta) agar peta tampil di beranda dan profil, lalu isi **Tautan Google Maps** dengan tautan bagikan yang mengarah langsung ke kantor desa. Bila tautan kosong, sistem memakai koordinat dari kode semat; bila keduanya kosong, alamat kantor dipakai sebagai pencarian. Identitas dan kontak yang sama juga tampil pada halaman galat 403/404/419/429/500/503, termasuk kanal bantuan dan tautan peta.
+
 ## 8. Keamanan
 
 - **Izin Shield dibuat ulang saat kontainer menyala.** Berkas `UserPolicy.php` dan `RolePolicy.php` dikelola Shield, jangan diedit. Kebijakan buatan sendiri memakai nama berbeda dan didaftarkan secara eksplisit di `AppServiceProvider`. Resource yang aturannya terkunci di kode dikecualikan lewat `exclude.resources` pada `config/filament-shield.php`, dan izin halaman serta widget dimatikan.

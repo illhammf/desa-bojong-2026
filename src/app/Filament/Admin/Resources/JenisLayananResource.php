@@ -102,39 +102,46 @@ class JenisLayananResource extends Resource
                 Tables\Columns\ImageColumn::make('foto')
                     ->label('Foto')
                     ->disk('public')
-                    ->height(44)
-                    ->width(66)
+                    ->height(40)
+                    ->width(60)
                     ->defaultImageUrl(asset('img/lambang-desa.svg')),
                 Tables\Columns\TextColumn::make('kode')
                     ->label('Kode')
                     ->badge()
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->width('80px'),
                 Tables\Columns\TextColumn::make('nama_layanan')
                     ->label('Nama Layanan')
                     ->searchable()
-                    ->wrap(),
+                    ->wrap()
+                    ->width('235px'),
                 Tables\Columns\TextColumn::make('kategori')
                     ->label('Kategori')
                     ->badge()
                     ->color('gray')
                     ->placeholder('-')
                     ->sortable()
-                    ->toggleable(),
+                    ->toggleable()
+                    ->width('135px'),
                 Tables\Columns\TextColumn::make('estimasi_waktu')
                     ->label('Estimasi')
-                    ->placeholder('-'),
+                    ->placeholder('-')
+                    ->width('105px'),
                 Tables\Columns\TextColumn::make('persyaratan_count')
                     ->label('Persyaratan')
                     ->counts('persyaratan')
-                    ->alignCenter(),
+                    ->alignCenter()
+                    ->width('95px'),
                 Tables\Columns\TextColumn::make('permohonan_count')
                     ->label('Permohonan')
                     ->counts('permohonan')
-                    ->alignCenter(),
+                    ->alignCenter()
+                    ->width('90px'),
                 Tables\Columns\IconColumn::make('aktif')
                     ->label('Aktif')
-                    ->boolean(),
+                    ->boolean()
+                    ->width('60px'),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('kategori')
@@ -146,10 +153,14 @@ class JenisLayananResource extends Resource
                     ->falseLabel('Nonaktif'),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->iconButton()
+                    ->tooltip('Ubah layanan'),
                 Tables\Actions\Action::make('toggleAktif')
                     ->label(fn (JenisLayanan $record): string => $record->aktif ? 'Nonaktifkan' : 'Aktifkan')
                     ->icon(fn (JenisLayanan $record): string => $record->aktif ? 'heroicon-o-no-symbol' : 'heroicon-o-check-circle')
+                    ->tooltip(fn (JenisLayanan $record): string => $record->aktif ? 'Nonaktifkan layanan' : 'Aktifkan layanan')
+                    ->iconButton()
                     ->color(fn (JenisLayanan $record): string => $record->aktif ? 'danger' : 'success')
                     ->requiresConfirmation()
                     ->modalHeading(fn (JenisLayanan $record): string => $record->aktif ? 'Nonaktifkan layanan?' : 'Aktifkan layanan?')
@@ -158,6 +169,8 @@ class JenisLayananResource extends Resource
                         : 'Layanan akan tampil dan dapat diajukan oleh masyarakat.')
                     ->action(fn (JenisLayanan $record) => $record->update(['aktif' => ! $record->aktif])),
                 Tables\Actions\DeleteAction::make()
+                    ->iconButton()
+                    ->tooltip('Hapus layanan')
                     ->before(fn ($action, JenisLayanan $record) => static::cegahHapusJikaDipakai($action, $record)),
             ]);
     }

@@ -1,24 +1,23 @@
 <x-filament-panels::page>
     @php
         $r = $this->ringkasan();
-        $sel = 'padding:.5rem .75rem;border:1px solid rgba(128,128,128,.25);';
     @endphp
 
-    <div style="font-size:.875rem;opacity:.8;">
+    <p class="laporan-periode">
         Periode: <strong>{{ $this->keteranganPeriode() }}</strong>
-        <span style="opacity:.7;"> (atur filter pada tabel di bawah)</span>
-    </div>
+        <span class="laporan-periode-catatan">Atur rentang tanggal pada filter tabel di bawah.</span>
+    </p>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;">
-        <x-filament::section>
-            <div style="font-size:.8rem;opacity:.7;">Total Permohonan</div>
-            <div style="font-size:1.75rem;font-weight:700;line-height:1.2;">{{ $r['total'] }}</div>
+    <div class="laporan-ringkasan">
+        <x-filament::section class="laporan-kartu">
+            <span class="laporan-kartu-label">Total Permohonan</span>
+            <strong class="laporan-kartu-nilai">{{ $r['total'] }}</strong>
         </x-filament::section>
 
         @foreach ($r['statuses'] as $s)
-            <x-filament::section>
-                <div style="font-size:.8rem;opacity:.7;">{{ $s['label'] }}</div>
-                <div style="font-size:1.75rem;font-weight:700;line-height:1.2;">{{ $s['jumlah'] }}</div>
+            <x-filament::section class="laporan-kartu">
+                <span class="laporan-kartu-label">{{ $s['label'] }}</span>
+                <strong class="laporan-kartu-nilai">{{ $s['jumlah'] }}</strong>
             </x-filament::section>
         @endforeach
     </div>
@@ -28,39 +27,39 @@
         description="Jumlah permohonan per layanan dan status, sesuai filter."
     >
         @if (count($r['baris']) === 0)
-            <div style="opacity:.7;">Tidak ada data untuk filter ini.</div>
+            <p class="laporan-kosong">Tidak ada data untuk filter ini.</p>
         @else
-            <div style="overflow-x:auto;">
-                <table style="width:100%;border-collapse:collapse;font-size:.875rem;">
+            <div class="tabel-gulir">
+                <table class="tabel-laporan">
                     <thead>
-                        <tr style="font-weight:600;">
-                            <th style="{{ $sel }}text-align:left;">Kode</th>
-                            <th style="{{ $sel }}text-align:left;">Jenis Layanan</th>
+                        <tr>
+                            <th>Kode</th>
+                            <th>Jenis Layanan</th>
                             @foreach ($r['statuses'] as $s)
-                                <th style="{{ $sel }}text-align:center;">{{ $s['label'] }}</th>
+                                <th class="tabel-laporan-angka">{{ $s['label'] }}</th>
                             @endforeach
-                            <th style="{{ $sel }}text-align:center;">Total</th>
+                            <th class="tabel-laporan-angka">Total</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($r['baris'] as $b)
                             <tr>
-                                <td style="{{ $sel }}">{{ $b['kode'] }}</td>
-                                <td style="{{ $sel }}">{{ $b['nama'] }}</td>
+                                <td>{{ $b['kode'] }}</td>
+                                <td>{{ $b['nama'] }}</td>
                                 @foreach ($b['per'] as $n)
-                                    <td style="{{ $sel }}text-align:center;">{{ $n }}</td>
+                                    <td class="tabel-laporan-angka">{{ $n }}</td>
                                 @endforeach
-                                <td style="{{ $sel }}text-align:center;font-weight:600;">{{ $b['total'] }}</td>
+                                <td class="tabel-laporan-angka tabel-laporan-total">{{ $b['total'] }}</td>
                             </tr>
                         @endforeach
                     </tbody>
                     <tfoot>
-                        <tr style="font-weight:700;">
-                            <td style="{{ $sel }}" colspan="2">Total</td>
+                        <tr>
+                            <td colspan="2">Total</td>
                             @foreach ($r['statuses'] as $s)
-                                <td style="{{ $sel }}text-align:center;">{{ $s['jumlah'] }}</td>
+                                <td class="tabel-laporan-angka">{{ $s['jumlah'] }}</td>
                             @endforeach
-                            <td style="{{ $sel }}text-align:center;">{{ $r['total'] }}</td>
+                            <td class="tabel-laporan-angka">{{ $r['total'] }}</td>
                         </tr>
                     </tfoot>
                 </table>

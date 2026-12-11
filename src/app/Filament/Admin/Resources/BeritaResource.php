@@ -182,28 +182,33 @@ class BeritaResource extends Resource
                     ->label('Judul')
                     ->searchable()
                     ->wrap()
-                    ->weight('semibold'),
+                    ->weight('semibold')
+                    ->width('300px'),
                 Tables\Columns\TextColumn::make('kategori')
                     ->label('Kategori')
                     ->badge()
                     ->color('gray')
-                    ->placeholder('-'),
+                    ->placeholder('-')
+                    ->width('125px'),
                 Tables\Columns\TextColumn::make('status')
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => $state === 'terbit' ? 'Terbit' : 'Draf')
-                    ->color(fn (string $state): string => $state === 'terbit' ? 'success' : 'warning'),
+                    ->color(fn (string $state): string => $state === 'terbit' ? 'success' : 'warning')
+                    ->width('90px'),
                 Tables\Columns\IconColumn::make('unggulan')
                     ->label('Utama')
                     ->boolean()
                     ->trueIcon('heroicon-o-star')
                     ->falseIcon('heroicon-o-minus')
                     ->trueColor('warning')
-                    ->falseColor('gray'),
+                    ->falseColor('gray')
+                    ->width('70px'),
                 Tables\Columns\TextColumn::make('tanggal_terbit')
                     ->label('Terbit')
                     ->date('d M Y')
-                    ->sortable(),
+                    ->sortable()
+                    ->width('100px'),
                 Tables\Columns\TextColumn::make('penulis')
                     ->label('Penulis')
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -217,8 +222,12 @@ class BeritaResource extends Resource
                     ->options(fn (): array => Berita::query()->whereNotNull('kategori')->distinct()->orderBy('kategori')->pluck('kategori', 'kategori')->all()),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->iconButton()
+                    ->tooltip('Ubah berita'),
                 Tables\Actions\DeleteAction::make()
+                    ->iconButton()
+                    ->tooltip('Hapus berita')
                     ->modalHeading('Hapus berita ini?')
                     ->modalDescription('Berita yang dihapus tidak dapat ditampilkan lagi di portal masyarakat.')
                     ->modalSubmitActionLabel('Ya, hapus'),

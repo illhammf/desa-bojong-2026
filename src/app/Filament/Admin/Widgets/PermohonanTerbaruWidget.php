@@ -37,18 +37,25 @@ class PermohonanTerbaruWidget extends BaseWidget
             ->columns([
                 Tables\Columns\TextColumn::make('nomor_permohonan')
                     ->label('Nomor Permohonan')
-                    ->weight('bold'),
+                    ->weight('bold')
+                    ->width('175px'),
                 Tables\Columns\TextColumn::make('pemohon.name')
-                    ->label('Pemohon'),
+                    ->label('Pemohon')
+                    ->wrap()
+                    ->width('165px'),
                 Tables\Columns\TextColumn::make('layanan.nama_layanan')
                     ->label('Jenis Layanan')
-                    ->wrap(),
+                    ->wrap()
+                    ->width('300px'),
                 Tables\Columns\TextColumn::make('tanggal_pengajuan')
                     ->label('Tanggal Pengajuan')
-                    ->dateTime('d M Y, H.i'),
+                    ->dateTime('d M Y, H.i')
+                    ->visibleFrom('md')
+                    ->width('150px'),
                 Tables\Columns\TextColumn::make('status')
                     ->label('Status')
-                    ->badge(),
+                    ->badge()
+                    ->width('110px'),
             ])
             ->actions([
                 Tables\Actions\Action::make('periksa')
