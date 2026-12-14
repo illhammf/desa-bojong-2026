@@ -161,7 +161,7 @@
                                 <label for="kata_sandi_lama">Kata Sandi Saat Ini <span class="wajib">*</span></label>
                                 <div class="input-sandi">
                                     <input id="kata_sandi_lama" name="kata_sandi_lama" type="password" class="kendali" autocomplete="current-password" required>
-                                    <button type="button" class="tombol-sandi" data-lihat-sandi="kata_sandi_lama" aria-label="Tampilkan kata sandi saat ini">Lihat</button>
+                                    <x-publik.tombol-sandi target="kata_sandi_lama" label="kata sandi saat ini" />
                                 </div>
                                 @error('kata_sandi_lama')<p class="galat" role="alert">{{ $message }}</p>@enderror
                             </div>
@@ -171,7 +171,7 @@
                                     <label for="kata_sandi">Kata Sandi Baru <span class="wajib">*</span></label>
                                     <div class="input-sandi">
                                         <input id="kata_sandi" name="kata_sandi" type="password" class="kendali" placeholder="Minimal 8 karakter" autocomplete="new-password" required>
-                                        <button type="button" class="tombol-sandi" data-lihat-sandi="kata_sandi" aria-label="Tampilkan kata sandi baru">Lihat</button>
+                                        <x-publik.tombol-sandi target="kata_sandi" label="kata sandi baru" />
                                     </div>
                                     @error('kata_sandi')<p class="galat" role="alert">{{ $message }}</p>@enderror
                                 </div>
@@ -179,7 +179,7 @@
                                     <label for="kata_sandi_confirmation">Ulangi Kata Sandi Baru <span class="wajib">*</span></label>
                                     <div class="input-sandi">
                                         <input id="kata_sandi_confirmation" name="kata_sandi_confirmation" type="password" class="kendali" placeholder="Ulangi kata sandi baru" autocomplete="new-password" required>
-                                        <button type="button" class="tombol-sandi" data-lihat-sandi="kata_sandi_confirmation" aria-label="Tampilkan konfirmasi kata sandi baru">Lihat</button>
+                                        <x-publik.tombol-sandi target="kata_sandi_confirmation" label="konfirmasi kata sandi baru" />
                                     </div>
                                 </div>
                             </div>

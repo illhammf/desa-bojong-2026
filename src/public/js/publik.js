@@ -531,13 +531,23 @@
 
     /* Tampilkan / sembunyikan kata sandi ----------------------------------- */
     pilihSemua('[data-lihat-sandi]').forEach((tombol) => {
+        const label = tombol.getAttribute('data-label-sandi') || 'kata sandi';
+        const teks = tombol.querySelector('[data-teks-sandi]');
+
+        const perbarui = (tampil) => {
+            const keterangan = `${tampil ? 'Sembunyikan' : 'Tampilkan'} ${label}`;
+            tombol.setAttribute('aria-pressed', String(tampil));
+            tombol.setAttribute('aria-label', keterangan);
+            tombol.setAttribute('title', keterangan);
+            if (teks) teks.textContent = keterangan;
+        };
+
         tombol.addEventListener('click', () => {
             const isian = document.getElementById(tombol.getAttribute('data-lihat-sandi'));
             if (!isian) return;
             const tampil = isian.type === 'password';
             isian.type = tampil ? 'text' : 'password';
-            tombol.textContent = tampil ? 'Sembunyikan' : 'Lihat';
-            tombol.setAttribute('aria-label', tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+            perbarui(tampil);
         });
     });
 
@@ -634,6 +644,113 @@
             }
         });
     });
+
+    /* Detail bagan struktur pelayanan -------------------------------------- */
+    const unitStruktur = pilihSemua('[data-unit-struktur]');
+    if (unitStruktur.length > 0) {
+        let unitTerbuka = null;
+        let detailDipilih = false;
+        let jedaTutup = null;
+
+        const panelUnit = (unit) => unit.querySelector('[data-detail-panel]');
+        const tombolUnit = (unit) => unit.querySelector('[data-detail-tombol]');
+        const tombolTutupUnit = (unit) => unit.querySelector('[data-detail-tutup]');
+
+        const bukaUnit = (unit, { pilih = false, fokus = false } = {}) => {
+            if (!unit) return;
+            if (unitTerbuka && unitTerbuka !== unit) tutupUnit(unitTerbuka);
+            clearTimeout(jedaTutup);
+            unitTerbuka = unit;
+            detailDipilih = pilih;
+            unit.dataset.detailTerbuka = 'true';
+            const panel = panelUnit(unit);
+            if (panel) {
+                panel.hidden = false;
+                panel.setAttribute('aria-hidden', 'false');
+            }
+            tombolUnit(unit)?.setAttribute('aria-expanded', 'true');
+            if (fokus) {
+                const kepala = document.querySelector('[data-kepala]');
+                const batasAtas = (kepala?.offsetHeight ?? 0) + 16;
+                const atasPanel = panel?.getBoundingClientRect().top ?? batasAtas;
+
+                if (panel && atasPanel < batasAtas) {
+                    window.scrollBy({
+                        top: atasPanel - batasAtas,
+                        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                    });
+                }
+
+                fokusTanpaGulir(tombolTutupUnit(unit));
+            }
+        };
+
+        const tutupUnit = (unit = unitTerbuka, { fokus = false } = {}) => {
+            if (!unit) return;
+            unit.dataset.detailTerbuka = 'false';
+            if (fokus) fokusTanpaGulir(tombolUnit(unit));
+            const panel = panelUnit(unit);
+            if (panel) {
+                panel.setAttribute('aria-hidden', 'true');
+                panel.hidden = true;
+            }
+            tombolUnit(unit)?.setAttribute('aria-expanded', 'false');
+            if (unitTerbuka === unit) {
+                unitTerbuka = null;
+                detailDipilih = false;
+            }
+        };
+
+        unitStruktur.forEach((unit) => {
+            const tombol = tombolUnit(unit);
+            const penutup = tombolTutupUnit(unit);
+
+            tombol?.addEventListener('click', () => {
+                const terbukaTetap = unitTerbuka === unit
+                    && detailDipilih
+                    && unit.dataset.detailTerbuka === 'true';
+
+                if (terbukaTetap) {
+                    tutupUnit(unit, { fokus: true });
+                } else {
+                    bukaUnit(unit, { pilih: true, fokus: true });
+                }
+            });
+
+            penutup?.addEventListener('click', () => tutupUnit(unit, { fokus: true }));
+
+            unit.addEventListener('pointerenter', (peristiwa) => {
+                if (peristiwa.pointerType !== 'mouse') return;
+                if (unit.dataset.detailTerbuka !== 'true') bukaUnit(unit);
+            });
+
+            unit.addEventListener('pointerleave', (peristiwa) => {
+                if (peristiwa.pointerType !== 'mouse' || detailDipilih) return;
+                jedaTutup = setTimeout(() => {
+                    if (unitTerbuka !== unit || unit.matches(':hover')) return;
+                    if (!unit.contains(document.activeElement)) tutupUnit(unit);
+                }, 160);
+            });
+
+            unit.addEventListener('focusout', () => {
+                setTimeout(() => {
+                    if (unitTerbuka !== unit || unit.contains(document.activeElement)) return;
+                    tutupUnit(unit);
+                }, 0);
+            });
+        });
+
+        document.addEventListener('click', (peristiwa) => {
+            if (unitTerbuka && detailDipilih && !unitTerbuka.contains(peristiwa.target)) tutupUnit(unitTerbuka);
+        });
+
+        document.addEventListener('keydown', (peristiwa) => {
+            if (peristiwa.key !== 'Escape' || !unitTerbuka) return;
+            const unit = unitTerbuka;
+            const fokusDiDalam = unit.contains(document.activeElement);
+            tutupUnit(unit, { fokus: fokusDiDalam });
+        });
+    }
 
     /* Tutup laci saat layar membesar --------------------------------------- */
     const tanganiLebar = (peristiwa) => {

@@ -9,6 +9,41 @@ const lebarLayar = [
     { lebar: 768, tinggi: 1024 },
 ];
 
+test('detail struktur dapat dibuka dan ditutup dengan ketukan', async ({ browser }) => {
+    const konteks = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+        ignoreHTTPSErrors: true,
+    });
+    const page = await konteks.newPage();
+
+    try {
+        await kunjungi(page, '/profil#struktur');
+
+        const unit = page.locator('[data-unit-struktur]').first();
+        const panel = unit.locator('[data-detail-panel]');
+        const tombol = unit.locator('[data-detail-tombol]');
+
+        await expect(page.locator('body')).toHaveClass(/js-gerak/);
+        await tombol.scrollIntoViewIfNeeded();
+        await expect(unit).toHaveClass(/terlihat/);
+        await expect(panel).toBeHidden();
+
+        await tombol.tap();
+
+        await expect(unit).toHaveAttribute('data-detail-terbuka', 'true');
+        await expect(panel).toBeVisible();
+        await expect(unit.locator('[data-detail-tutup]')).toBeFocused();
+
+        await unit.locator('[data-detail-tutup]').tap();
+        await expect(panel).toBeHidden();
+        await expect(tombol).toBeFocused();
+    } finally {
+        await konteks.close();
+    }
+});
+
 for (const layar of lebarLayar) {
     test.describe(`layout ${layar.lebar}px`, () => {
         for (const halaman of halamanPublik) {

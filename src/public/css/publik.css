@@ -3878,6 +3878,77 @@ a.kontak-item:hover {
     .auth-grid {
         grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
     }
+
+    .auth-grid-masuk .auth-samping {
+        order: -1;
+    }
+}
+
+@media (max-width: 899px) {
+    .halaman-auth {
+        padding-block: 14px 40px;
+    }
+
+    .auth-grid {
+        border-radius: var(--radius);
+    }
+
+    .auth-form {
+        padding: 22px 20px 24px;
+    }
+
+    .auth-form h1 {
+        font-size: clamp(1.35rem, 6.4vw, 1.75rem);
+        line-height: 1.15;
+    }
+
+    .halaman-auth .kendali {
+        font-size: 1rem;
+    }
+
+    .auth-form form {
+        margin-top: 18px;
+    }
+
+    .auth-samping {
+        min-height: 0;
+        padding: 24px 20px;
+    }
+
+    .auth-samping h2 {
+        font-size: clamp(1.35rem, 6vw, 1.7rem);
+    }
+
+    .auth-samping > p {
+        font-size: .8rem;
+    }
+
+    .auth-jadwal {
+        margin-top: 16px;
+        padding-top: 14px;
+    }
+
+    .auth-kontak {
+        margin-top: 16px;
+    }
+
+    .auth-baris-opsi .auth-lupa {
+        margin-left: auto;
+    }
+}
+
+@media (max-width: 380px) {
+    .halaman-auth .wadah {
+        padding-inline: 14px;
+    }
+
+    .auth-form {
+        padding: 20px 16px 22px;
+    }
+
+    .auth-samping {
+        padding: 22px 16px;
+    }
 }
 
 .auth-samping {
@@ -4091,29 +4162,55 @@ a.kontak-item:hover {
 }
 
 .input-sandi .kendali {
-    padding-right: 46px;
+    padding-right: 54px;
 }
 
 .tombol-sandi {
     position: absolute;
     top: 50%;
-    right: 4px;
+    right: 2px;
     display: grid;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     padding: 0;
     place-items: center;
     border: 0;
-    border-radius: 4px;
+    border-radius: 8px;
     background: transparent;
     color: var(--tinta-samar);
     cursor: pointer;
     transform: translateY(-50%);
+    transition: background-color var(--transisi), color var(--transisi), box-shadow var(--transisi);
 }
 
 .tombol-sandi:hover {
     background: var(--latar-lembut);
     color: var(--ungu-700);
+}
+
+.tombol-sandi:focus-visible {
+    outline: 2px solid var(--ungu-500);
+    outline-offset: -2px;
+    background: var(--latar-lembut);
+    color: var(--ungu-700);
+}
+
+.tombol-sandi-ikon {
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+}
+
+.tombol-sandi-ikon-sembunyi {
+    display: none;
+}
+
+.tombol-sandi[aria-pressed="true"] .tombol-sandi-ikon-tampil {
+    display: none;
+}
+
+.tombol-sandi[aria-pressed="true"] .tombol-sandi-ikon-sembunyi {
+    display: grid;
 }
 
 .kekuatan-sandi {
@@ -7285,6 +7382,170 @@ html[data-tema="gelap"] .peta-teks { fill: var(--tinta-samar); }
     line-height: 1.62;
 }
 
+.unit-struktur-detail-tombol {
+    display: inline-flex;
+    min-height: 34px;
+    align-items: center;
+    align-self: flex-start;
+    gap: 5px;
+    margin-top: auto;
+    padding: 8px 0 0;
+    border: 0;
+    background: none;
+    color: var(--ungu-700);
+    font-family: inherit;
+    font-size: .7rem;
+    font-weight: 750;
+    letter-spacing: .01em;
+    cursor: pointer;
+    transition: color var(--transisi);
+}
+
+.unit-struktur-detail-tombol .ikon {
+    opacity: .8;
+}
+
+.unit-struktur-detail-tombol:hover {
+    color: var(--ungu-800);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.unit-struktur-detail-tombol:focus-visible {
+    outline: 2px solid var(--ungu-500);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.unit-struktur-detail {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 22px 58px 20px 22px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: inherit;
+    background:
+        radial-gradient(520px 240px at 100% 0%, rgba(124, 58, 237, .28), transparent 65%),
+        linear-gradient(155deg, #241138, #3b1f5e);
+    color: #fff;
+}
+
+.unit-struktur[data-detail-terbuka="true"] .unit-struktur-detail {
+    animation: detail-struktur-muncul .2s ease-out;
+}
+
+@keyframes detail-struktur-muncul {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+
+.unit-struktur-detail-label {
+    margin: 0;
+    color: var(--emas-300);
+    font-size: .6rem;
+    font-weight: 800;
+    letter-spacing: .13em;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+
+.unit-struktur-detail-isi {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-block: auto;
+}
+
+.unit-struktur-detail h4 {
+    margin: 0;
+    color: #fff;
+    font-size: 1.08rem;
+    line-height: 1.3;
+    letter-spacing: -.015em;
+}
+
+.unit-struktur-detail-nama {
+    margin: 0;
+    color: var(--emas-200);
+    font-size: .82rem;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.unit-struktur-detail-deskripsi {
+    margin: 2px 0 0;
+    color: rgba(255, 253, 249, .8);
+    font-size: .78rem;
+    line-height: 1.65;
+}
+
+@media (min-width: 760px) {
+    .unit-struktur-puncak .unit-struktur-detail {
+        padding: 30px 64px 26px 32px;
+    }
+
+    .unit-struktur-puncak .unit-struktur-detail h4 {
+        font-size: 1.5rem;
+    }
+
+    .unit-struktur-puncak .unit-struktur-detail-nama {
+        font-size: 1rem;
+    }
+
+    .unit-struktur-puncak .unit-struktur-detail-deskripsi {
+        max-width: 640px;
+        font-size: .88rem;
+    }
+}
+
+.unit-struktur-detail-petunjuk {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 253, 249, .14);
+    color: rgba(255, 253, 249, .56);
+    font-size: .64rem;
+    line-height: 1.5;
+}
+
+.unit-struktur-detail-petunjuk .ikon {
+    margin-top: 1px;
+    flex: none;
+}
+
+.unit-struktur-detail-tutup {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .08);
+    color: #fff;
+    cursor: pointer;
+    transition: background-color var(--transisi), border-color var(--transisi);
+}
+
+.unit-struktur-detail-tutup:hover {
+    border-color: rgba(255, 255, 255, .5);
+    background: rgba(255, 255, 255, .16);
+}
+
+.unit-struktur-detail-tutup:focus-visible {
+    outline: 2px solid var(--emas-300);
+    outline-offset: 2px;
+}
+
 @media (min-width: 760px) {
     .unit-struktur-puncak {
         display: grid;
@@ -7301,6 +7562,10 @@ html[data-tema="gelap"] .peta-teks { fill: var(--tinta-samar); }
     .unit-struktur-puncak .unit-struktur-isi {
         justify-content: center;
         padding: 26px 30px;
+    }
+
+    .unit-struktur-puncak .unit-struktur-detail-tombol {
+        margin-top: 16px;
     }
 
     .unit-struktur-puncak h3 {

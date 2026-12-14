@@ -77,7 +77,7 @@ test.describe('halaman publik', () => {
         await page.locator('[data-tema-toggle]:visible').first().click();
         await expect(page.locator('html')).toHaveAttribute('data-tema', 'gelap');
 
-        await page.reload({ waitUntil: 'networkidle' });
+        await page.reload({ waitUntil: 'domcontentloaded' });
         await expect(page.locator('html')).toHaveAttribute('data-tema', 'gelap');
 
         await page.evaluate(() => localStorage.removeItem('tema-publik'));
@@ -129,6 +129,55 @@ test.describe('halaman publik', () => {
 
         await lewati.press('Enter');
         await expect(page).toHaveURL(/#konten-utama$/);
+    });
+
+    test('tombol kata sandi menampilkan dan menyembunyikan isian dengan label aksesibel', async ({ page }) => {
+        await kunjungi(page, '/masuk');
+
+        const isian = page.locator('#password');
+        const tombol = page.locator('[data-lihat-sandi="password"]');
+
+        await expect(tombol).toHaveAttribute('aria-pressed', 'false');
+        await page.fill('#password', 'rahasia-uji');
+
+        await tombol.click();
+        await expect(isian).toHaveAttribute('type', 'text');
+        await expect(tombol).toHaveAttribute('aria-pressed', 'true');
+        await expect(tombol).toHaveAttribute('aria-label', 'Sembunyikan kata sandi');
+
+        await tombol.click();
+        await expect(isian).toHaveAttribute('type', 'password');
+        await expect(tombol).toHaveAttribute('aria-pressed', 'false');
+        await expect(tombol).toHaveAttribute('aria-label', 'Tampilkan kata sandi');
+    });
+
+    test('detail bagan struktur terbuka saat kursor diarahkan, fokus, dan Escape', async ({ page }) => {
+        await kunjungi(page, '/profil#struktur');
+
+        const unit = page.locator('[data-unit-struktur]').first();
+        const panel = unit.locator('[data-detail-panel]');
+
+        await expect(panel).toBeHidden();
+
+        await unit.hover();
+        await expect(unit).toHaveAttribute('data-detail-terbuka', 'true');
+        await expect(panel).toBeVisible();
+        await expect(panel).toContainText(/Kepala Desa/i);
+
+        await page.keyboard.press('Escape');
+        await expect(unit).toHaveAttribute('data-detail-terbuka', 'false');
+        await expect(panel).toBeHidden();
+
+        const tombol = unit.locator('[data-detail-tombol]');
+        await tombol.focus();
+        await page.keyboard.press('Enter');
+
+        await expect(panel).toBeVisible();
+        await expect(unit.locator('[data-detail-tutup]')).toBeFocused();
+
+        await page.keyboard.press('Escape');
+        await expect(panel).toBeHidden();
+        await expect(tombol).toBeFocused();
     });
 
     test('animasi masuk dimatikan saat prefers-reduced-motion aktif', async ({ browser }) => {

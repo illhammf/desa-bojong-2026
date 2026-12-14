@@ -151,7 +151,7 @@ Catatan untuk menulis tes panel Filament:
 
 `scripts/gerbang-mutu.sh` memeriksa hal-hal yang tidak terlihat oleh tes di memori: rahasia atau data pribadi yang terlacak Git, penjaga `project:init` pada entrypoint, sintaks PHP, kerentanan dependensi, tes penuh, kondisi basis data asli setelah kontainer dihidupkan ulang (tanpa izin liar, log tidak dapat diubah), konsistensi data, dan uji pemulihan cadangan. Proses berhenti pada kegagalan pertama dan menjelaskan sebabnya.
 
-Gerbang yang sama juga berjalan tanpa Docker di CI: Pest, `vendor/bin/pint --test`, `composer audit`, build Vite, Playwright, dan axe. Jalankan `vendor/bin/pint` sebelum commit agar pemeriksaan format tidak gagal.
+Gerbang yang sama juga berjalan tanpa Docker di CI: Pest, `vendor/bin/pint --test`, `composer audit`, build Vite, Playwright, dan axe. Jalankan `vendor/bin/pint` sebelum commit agar pemeriksaan format tidak gagal. Direktori `app/Policies` dikecualikan lewat `src/pint.json` karena `RolePolicy.php` dan `UserPolicy.php` dihasilkan Shield dan ditimpa setiap startup; jangan memformat keduanya secara manual.
 
 ## 11. Pencadangan dan pemulihan
 
@@ -183,3 +183,5 @@ Cabang utama `main`. Pesan commit berawalan jenis perubahan: `feat`, `fix`, `ref
 | `docker compose exec` menelan masukan loop pada skrip bash | Selalu beri `</dev/null` atau baca loop lewat descriptor terpisah |
 | Tempelan blok besar ke terminal zsh dengan fitur otomatis merusak kode | Simpan blok besar lewat editor, atau matikan `DISABLE_MAGIC_FUNCTIONS` di zsh, lalu periksa dengan md5 |
 | Pesan penolakan hapus atau ganti nama peran inti tidak pernah tampil (galat berkunci `name`, sedangkan kolom formulir bernama `data.name`) | Uji penerimaan manual di panel menangkap hal yang lolos dari tes otomatis. Tes kini memeriksa pesan yang benar-benar terkirim ke pengguna, bukan hanya bahwa penolakan terjadi |
+| Lupa kata sandi akun lokal dan email reset tidak terkirim (`MAIL_MAILER=log`) | Reset hanya akun yang bersangkutan lewat Tinker: `docker compose exec php php artisan tinker --execute='$u = App\Models\User::where("email", "superadmin@demo.test")->firstOrFail(); $u->forceFill(["password" => Illuminate\Support\Facades\Hash::make("kata-sandi-baru")])->save();'` Ganti alamat dan kata sandi; jangan menjalankan `db:seed`, karena `UserSeeder` memakai `updateOrCreate` dan akan mengatur ulang kata sandi semua akun demo. |
+| Tombol tampil/sembunyikan kata sandi tertutup ikon mata | Tombol memakai `aria-pressed`, label aksesibel yang berubah, dan dua ikon yang ditukar CSS; isian tetap `type="password"` sampai pengguna memilih menampilkan. |

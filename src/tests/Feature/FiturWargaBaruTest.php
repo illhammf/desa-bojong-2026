@@ -66,7 +66,10 @@ it('menampilkan halaman Berkas Saya dan Biodata Saya untuk warga', function () {
     $this->actingAs($warga)->get(route('biodata.edit'))
         ->assertOk()
         ->assertSee('Biodata Saya')
-        ->assertSee($warga->email);
+        ->assertSee($warga->email)
+        ->assertSee('data-lihat-sandi="kata_sandi_lama"', false)
+        ->assertSee('data-lihat-sandi="kata_sandi"', false)
+        ->assertSee('data-lihat-sandi="kata_sandi_confirmation"', false);
 });
 
 it('memperbarui biodata, alamat, dan kata sandi warga', function () {
@@ -292,7 +295,11 @@ it('menampilkan wakil dan foto pada bagan struktur pelayanan', function () {
         ->assertSee('Wakil Kepala Desa')
         ->assertSee('bagan-wakil', false)
         ->assertSee('unit-struktur-foto', false)
-        ->assertSee('storage/situs/puncak.jpg', false);
+        ->assertSee('storage/situs/puncak.jpg', false)
+        ->assertSee('data-detail-tombol', false)
+        ->assertSee('data-detail-panel', false)
+        ->assertSee('Detail profil')
+        ->assertSee('Tampilkan detail Kepala Desa');
 });
 
 it('menyembunyikan tombol bantuan melayang di halaman autentikasi', function () {

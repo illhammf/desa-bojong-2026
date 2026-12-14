@@ -79,7 +79,7 @@
             @endif
         </div>
 
-        <p class="struktur-catatan"><x-publik.ikon nama="informasi" :ukuran="14" /> Bagan ini menggambarkan koordinasi pelayanan. Foto, nama, dan urutan pejabat dapat diubah administrator melalui Pengaturan Situs.</p>
+        <p class="struktur-catatan"><x-publik.ikon nama="informasi" :ukuran="14" /> Arahkan kursor ke kartu atau fokuskan tombol <strong>Detail profil</strong> untuk melihat ringkasan. Pada perangkat sentuh, ketuk tombol yang sama. Foto, nama, dan urutan pejabat dapat diubah administrator melalui Pengaturan Situs.</p>
     @if (! $dalam)
         </div>
     @endif

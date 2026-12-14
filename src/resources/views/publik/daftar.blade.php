@@ -102,7 +102,7 @@
                                     <label for="password">Kata Sandi <span class="wajib">*</span></label>
                                     <div class="input-sandi">
                                         <input id="password" name="password" type="password" class="kendali" placeholder="Minimal 8 karakter" autocomplete="new-password" aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}" required>
-                                        <button type="button" class="tombol-sandi" data-lihat-sandi="password" aria-label="Tampilkan kata sandi">Lihat</button>
+                                        <x-publik.tombol-sandi target="password" label="kata sandi" />
                                     </div>
                                     @error('password')<p class="galat" role="alert">{{ $message }}</p>@enderror
                                 </div>
@@ -110,7 +110,7 @@
                                     <label for="password_confirmation">Konfirmasi Kata Sandi <span class="wajib">*</span></label>
                                     <div class="input-sandi">
                                         <input id="password_confirmation" name="password_confirmation" type="password" class="kendali" placeholder="Ulangi kata sandi" autocomplete="new-password" required>
-                                        <button type="button" class="tombol-sandi" data-lihat-sandi="password_confirmation" aria-label="Tampilkan konfirmasi kata sandi">Lihat</button>
+                                        <x-publik.tombol-sandi target="password_confirmation" label="konfirmasi kata sandi" />
                                     </div>
                                 </div>
                             </div>

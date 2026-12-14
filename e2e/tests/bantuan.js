@@ -13,7 +13,10 @@ export async function kunjungi(page, jalur) {
         galat.push(`pageerror: ${galatHalaman.message}`);
     });
 
-    const respons = await page.goto(jalur, { waitUntil: 'networkidle' });
+    // `networkidle` tidak dapat diandalkan saat iframe Google Maps menahan
+    // koneksi pihak ketiga; DOMContentLoaded cukup karena skrip publik dimuat
+    // dengan `defer` dan interaksi diuji lewat auto-wait Playwright.
+    const respons = await page.goto(jalur, { waitUntil: 'domcontentloaded' });
 
     expect(respons, `Tidak ada respons untuk ${jalur}`).not.toBeNull();
     expect(respons.status(), `Status ${jalur} tidak sehat`).toBeLessThan(400);
