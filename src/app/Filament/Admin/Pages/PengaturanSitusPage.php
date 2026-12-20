@@ -171,12 +171,12 @@ class PengaturanSitusPage extends Page implements HasForms
                                     ->label('Tingkat / Posisi Bagan')
                                     ->options([
                                         'puncak' => 'Puncak (Kepala Desa)',
-                                        'wakil' => 'Wakil Kepala Desa',
+                                        'wakil' => 'Wakil (data lama)',
                                         'unit' => 'Unit / Seksi / Petugas',
                                     ])
                                     ->default('unit')
                                     ->native(false)
-                                    ->helperText('Pilih satu Puncak, satu Wakil, dan sisanya Unit. Urutan kartu mengikuti urutan di daftar ini.'),
+                                    ->helperText('Posisi utama ditentukan dari nama jabatan baku di bawah. Pilihan ini dipakai untuk data lama: entri bertanda Puncak yang jabatannya belum dikenali tetap masuk ke slot Kepala Desa, sedangkan Wakil ditampilkan pada kelompok unit tambahan.'),
                                 Forms\Components\TextInput::make('jabatan')
                                     ->label('Jabatan / Unit')
                                     ->required()
@@ -221,6 +221,7 @@ class PengaturanSitusPage extends Page implements HasForms
                             ->minItems(1)
                             ->maxItems(30)
                             ->addActionLabel('Tambah pejabat atau unit')
+                            ->helperText('Nama jabatan baku seperti Kepala Desa, Sekretaris Desa, Kaur Keuangan, Kaur Umum, Kaur Perencanaan, Kepala Seksi Pelayanan, Staff Pelayanan, Kepala Seksi Kesejahteraan, Kepala Seksi Pemerintahan, dan Kepala Dusun 1–6 otomatis ditempatkan pada posisinya di bagan. Posisi inti selalu tampil meski kosong; Kepala Dusun hanya tampil bila ditambahkan di daftar ini, sehingga jumlahnya mengikuti data. Petugas Loket dan Sekretariat Desa tetap dikenali sebagai sebutan lama. Jabatan lain ditampilkan sebagai unit tambahan. Nama, foto, dan uraian boleh dikosongkan.')
                             ->columnSpanFull(),
                         Forms\Components\Repeater::make('langkah_alur')
                             ->label('Langkah Alur Pelayanan')

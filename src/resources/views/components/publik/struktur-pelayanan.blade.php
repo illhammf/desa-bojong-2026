@@ -1,25 +1,8 @@
 @props(['struktur' => [], 'dalam' => false])
 
 @php
-    $unit = collect($struktur)
-        ->filter(fn ($item) => is_array($item) && filled($item['jabatan'] ?? null))
-        ->values();
-
-    if ($unit->isEmpty()) {
-        $unit = collect([
-            ['jabatan' => 'Kepala Desa', 'nama' => null, 'tingkat' => 'puncak', 'ikon' => 'pengguna', 'foto_url' => null, 'deskripsi' => 'Penanggung jawab kebijakan, pelayanan, dan keterbukaan informasi desa.'],
-            ['jabatan' => 'Wakil Kepala Desa', 'nama' => null, 'tingkat' => 'wakil', 'ikon' => 'pengguna', 'foto_url' => null, 'deskripsi' => 'Membantu Kepala Desa dalam koordinasi pelayanan dan pemerintahan desa.'],
-            ['jabatan' => 'Sekretariat Desa', 'nama' => null, 'tingkat' => 'unit', 'ikon' => 'dokumen', 'foto_url' => null, 'deskripsi' => 'Mengoordinasikan administrasi, data kependudukan, dan keuangan desa.'],
-            ['jabatan' => 'Seksi Pelayanan', 'nama' => null, 'tingkat' => 'unit', 'ikon' => 'perisai', 'foto_url' => null, 'deskripsi' => 'Memeriksa kelengkapan permohonan dan menyiapkan surat resmi.'],
-            ['jabatan' => 'Petugas Loket', 'nama' => null, 'tingkat' => 'unit', 'ikon' => 'bantuan', 'foto_url' => null, 'deskripsi' => 'Mendampingi warga, menerima berkas, dan menyerahkan surat siap diambil.'],
-        ]);
-    }
-
-    $puncak = $unit->firstWhere('tingkat', 'puncak') ?? $unit->first();
-    $sisa = $unit->reject(fn ($item) => $item === $puncak)->values();
-    $wakil = $sisa->where('tingkat', 'wakil')->values();
-    $anggota = $sisa->whereNotIn('tingkat', ['wakil'])->values();
-    $nomor = 0;
+    $bagan = \App\Support\BaganStruktur::susun(is_array($struktur) ? $struktur : []);
+    $jumlahDusun = count($bagan['dusun']);
 @endphp
 
 <section class="bagian bagian-struktur" id="struktur" aria-labelledby="judul-struktur">
@@ -35,51 +18,129 @@
             <a class="tautan-panah" href="{{ route('profil') }}#struktur">Kenali profil desa <x-publik.ikon nama="panah-kanan" :ukuran="15" /></a>
         </div>
 
-        <div class="bagan-struktur" role="group" aria-label="Bagan struktur pelayanan Desa Bojong">
-            @php
-                $nomorPuncak = $nomor++;
-            @endphp
+        <div class="bagan-struktur" role="group" aria-label="Susunan organisasi tata kerja Pemerintah Desa Bojong">
             <div class="bagan-puncak">
-                <x-publik.struktur-unit :item="$puncak" :indeks="$nomorPuncak" puncak class="akan-muncul" />
+                <x-publik.struktur-unit
+                    :item="$bagan['puncak']"
+                    :indeks="$bagan['puncak']['indeks']"
+                    puncak
+                    jenis="puncak"
+                    class="akan-muncul"
+                />
             </div>
 
-            @if ($wakil->isNotEmpty())
-                <p class="bagan-label">Wakil Kepala Desa</p>
-                <div class="bagan-wakil">
-                    @foreach ($wakil as $item)
-                        @php
-                            $nomorWakil = $nomor++;
-                        @endphp
-                        <x-publik.struktur-unit
-                            :item="$item"
-                            :indeks="$nomorWakil"
-                            wakil
-                            class="akan-muncul"
-                            style="--jeda: {{ min($loop->iteration * 80, 320) }}ms"
-                        />
-                    @endforeach
+            <div class="bagan-cabang">
+                <div class="bagan-sayap bagan-sayap-kiri" role="group" aria-label="Kepala Seksi">
+                    <p class="bagan-label">Kepala Seksi</p>
+                    <div class="bagan-kasi">
+                        <div class="bagan-sel bagan-sel-pelayanan">
+                            <x-publik.struktur-unit
+                                :item="$bagan['kasi_pelayanan']"
+                                :indeks="$bagan['kasi_pelayanan']['indeks']"
+                                jenis="kasi"
+                                class="akan-muncul"
+                            />
+                        </div>
+                        <div class="bagan-sel bagan-sel-staff bagan-staff">
+                            <x-publik.struktur-unit
+                                :item="$bagan['staff_pelayanan']"
+                                :indeks="$bagan['staff_pelayanan']['indeks']"
+                                jenis="staff"
+                                class="akan-muncul"
+                            />
+                        </div>
+                        <div class="bagan-sel bagan-sel-kesejahteraan">
+                            <x-publik.struktur-unit
+                                :item="$bagan['kasi_kesejahteraan']"
+                                :indeks="$bagan['kasi_kesejahteraan']['indeks']"
+                                jenis="kasi"
+                                class="akan-muncul"
+                            />
+                        </div>
+                        <div class="bagan-sel bagan-sel-pemerintahan">
+                            <x-publik.struktur-unit
+                                :item="$bagan['kasi_pemerintahan']"
+                                :indeks="$bagan['kasi_pemerintahan']['indeks']"
+                                jenis="kasi"
+                                class="akan-muncul"
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bagan-sayap bagan-sayap-kanan" role="group" aria-label="Sekretariat Desa">
+                    <p class="bagan-label">Sekretariat Desa</p>
+                    <div class="bagan-sekretaris">
+                        <div class="bagan-sel-sekretaris">
+                            <x-publik.struktur-unit
+                                :item="$bagan['sekretaris']"
+                                :indeks="$bagan['sekretaris']['indeks']"
+                                jenis="sekretaris"
+                                class="akan-muncul"
+                            />
+                        </div>
+                        <div class="bagan-kaur">
+                            @foreach ($bagan['kaur'] as $item)
+                                <div class="bagan-sel">
+                                    <x-publik.struktur-unit
+                                        :item="$item"
+                                        :indeks="$item['indeks']"
+                                        jenis="kaur"
+                                        class="akan-muncul"
+                                    />
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if ($jumlahDusun > 0)
+                <div class="bagan-dusun" role="group" aria-label="Kepala Dusun">
+                    <p class="bagan-label">Kepala Dusun</p>
+                    <div
+                        class="bagan-dusun-isi"
+                        data-jumlah-dusun="{{ $jumlahDusun }}"
+                        style="--lebar-dusun: calc({{ $jumlahDusun }} * 250px + {{ max(0, $jumlahDusun - 1) }} * var(--celah-bagan)); --tepi-dusun: calc((100% - {{ max(0, $jumlahDusun - 1) }} * var(--celah-bagan)) / {{ 2 * $jumlahDusun }});"
+                    >
+                        @foreach ($bagan['dusun'] as $item)
+                            <div class="bagan-sel">
+                                <x-publik.struktur-unit
+                                    :item="$item"
+                                    :indeks="$item['indeks']"
+                                    jenis="kadus"
+                                    class="akan-muncul"
+                                />
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
             @endif
 
-            @if ($anggota->isNotEmpty())
-                <p class="bagan-label">Unit, seksi, dan petugas pelayanan</p>
-                <div class="bagan-cabang">
-                    @foreach ($anggota as $item)
-                        @php
-                            $nomorAnggota = $nomor++;
-                        @endphp
-                        <x-publik.struktur-unit
-                            :item="$item"
-                            :indeks="$nomorAnggota"
-                            class="akan-muncul"
-                            style="--jeda: {{ min($loop->iteration * 80, 360) }}ms"
-                        />
-                    @endforeach
+            @if ($bagan['lainnya'] !== [])
+                <div class="bagan-lainnya" role="group" aria-label="Unit dan pejabat lainnya">
+                    <p class="bagan-label">Unit dan pejabat lainnya</p>
+                    <div class="bagan-lainnya-isi">
+                        @foreach ($bagan['lainnya'] as $item)
+                            <div class="bagan-sel {{ $item['legacy_wakil'] ? 'bagan-wakil' : '' }}">
+                                <x-publik.struktur-unit
+                                    :item="$item"
+                                    :indeks="$item['indeks']"
+                                    :wakil="$item['legacy_wakil']"
+                                    jenis="lain"
+                                    class="akan-muncul"
+                                />
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
             @endif
         </div>
 
-        <p class="struktur-catatan"><x-publik.ikon nama="informasi" :ukuran="14" /> Arahkan kursor ke kartu atau fokuskan tombol <strong>Detail profil</strong> untuk melihat ringkasan. Pada perangkat sentuh, ketuk tombol yang sama. Foto, nama, dan urutan pejabat dapat diubah administrator melalui Pengaturan Situs.</p>
+        <p class="struktur-catatan">
+            <x-publik.ikon nama="informasi" :ukuran="14" />
+            <span>Arahkan kursor ke kartu atau fokuskan tombol <strong>Detail profil</strong> untuk melihat ringkasan. Pada perangkat sentuh, ketuk tombol yang sama. Nama dan foto pejabat yang belum tersedia dibiarkan kosong sampai dilengkapi administrator melalui Pengaturan Situs.</span>
+        </p>
     @if (! $dalam)
         </div>
     @endif

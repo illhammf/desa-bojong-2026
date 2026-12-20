@@ -71,13 +71,13 @@ it('mencari berita berdasarkan kata kunci dan kategori', function () {
         ->assertDontSee('Jadwal Layanan Balai Desa Bojong pada Bulan Desember');
 });
 
-it('beranda menampilkan tiga kabar terbaru dan struktur organisasi', function () {
+it('beranda menampilkan tiga kabar terbaru tanpa mengulang bagan struktur profil', function () {
     $this->get('/')
         ->assertOk()
         ->assertSee('Berita dan informasi terbaru')
-        ->assertSee('Satu struktur, satu arah pelayanan')
-        ->assertSee('Kepala Desa')
-        ->assertSee('Sekretariat Desa');
+        ->assertDontSee('Satu struktur, satu arah pelayanan')
+        ->assertDontSee('data-unit-struktur', false)
+        ->assertDontSee('Kepala Seksi Pelayanan');
 });
 
 // ------------------------------------------------------------ Panel berita

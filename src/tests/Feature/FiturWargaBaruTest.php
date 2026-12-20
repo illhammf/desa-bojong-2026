@@ -279,7 +279,7 @@ it('menampilkan peta Google hanya untuk sematan yang sah', function () {
         ->assertDontSee('peta-google', false);
 });
 
-it('menampilkan wakil dan foto pada bagan struktur pelayanan', function () {
+it('menampilkan foto, detail, dan jabatan lama pada bagan struktur pelayanan', function () {
     $situs = PengaturanSitus::ambil();
     $situs->forceFill([
         'struktur_organisasi' => [
@@ -293,6 +293,7 @@ it('menampilkan wakil dan foto pada bagan struktur pelayanan', function () {
     $this->get(route('profil'))
         ->assertOk()
         ->assertSee('Wakil Kepala Desa')
+        ->assertSee('Staff Pelayanan')
         ->assertSee('bagan-wakil', false)
         ->assertSee('unit-struktur-foto', false)
         ->assertSee('storage/situs/puncak.jpg', false)

@@ -98,7 +98,7 @@ Aturan bisnis ditempatkan pada lapisan service dan kebijakan, bukan pada tampila
 | Service | `app/Services` | `AlurStatusService` (satu-satunya pintu perubahan status), `PengajuanService` (pengajuan dan perbaikan), `PenggunaService` (aturan akun dan peran), `RegistrasiService`, `AutentikasiService` |
 | Kebijakan | `app/Policies` | `AkunPolicy`, `KelolaLayananPolicy`, `PersyaratanPolicy`, `AksesPermohonanPolicy`, `LogAktivitasPolicy` |
 | Panel pengelola | `app/Filament/Admin` | Resource (`PermohonanResource`, `JenisLayananResource`, `UserResource`, `LogAktivitasResource`), halaman (Dashboard, Laporan, Pengaturan Situs), dan widget |
-| Pendukung | `app/Http`, `app/Listeners`, `app/Console`, `app/Support` | `DokumenController` (menyajikan dokumen), `PastikanAkunAktif` (middleware), `CatatAutentikasi` (log masuk dan keluar), perintah `app:periksa-konsistensi`, `app:periksa-produksi`, dan `app:siapkan-produksi`, serta `PelindungPeranInti` (pesan penolakan hapus peran inti pada panel) |
+| Pendukung | `app/Http`, `app/Listeners`, `app/Console`, `app/Support` | `DokumenController` (menyajikan dokumen), `PastikanAkunAktif` (middleware), `CatatAutentikasi` (log masuk dan keluar), `BaganStruktur` (penyusun bagan organisasi dari pengaturan situs), perintah `app:periksa-konsistensi`, `app:periksa-produksi`, dan `app:siapkan-produksi`, serta `PelindungPeranInti` (pesan penolakan hapus peran inti pada panel) |
 | Data awal | `database/seeders` | Peran, izin, akun demo, 20 layanan beserta persyaratan, pengaturan situs, dan permohonan contoh (khusus lokal) |
 
 ## 6. Aturan bisnis yang paling penting
@@ -118,6 +118,8 @@ Melalui panel pengelola: daftar layanan dan kategorinya, persyaratan tiap layana
 
 Untuk peta, tempel **Kode Semat Google Maps** (Bagikan → Sematkan peta) agar peta tampil di beranda dan profil, lalu isi **Tautan Google Maps** dengan tautan bagikan yang mengarah langsung ke kantor desa. Bila tautan kosong, sistem memakai koordinat dari kode semat; bila keduanya kosong, alamat kantor dipakai sebagai pencarian. Identitas dan kontak yang sama juga tampil pada halaman galat 403/404/419/429/500/503, termasuk kanal bantuan dan tautan peta.
 
+Struktur pelayanan diatur lewat repeater **Struktur Pelayanan Desa** di Pengaturan Situs. Bagan disusun bertingkat dan **hanya tampil di halaman Profil Desa** (tidak diulang di beranda): Kepala Desa di puncak; sayap kiri tiga Kepala Seksi (Pelayanan, Kesejahteraan, Pemerintahan) dengan **Staff Pelayanan** di bawah Kepala Seksi Pelayanan; sayap kanan Sekretaris Desa dengan Kaur Keuangan, Kaur Umum, dan Kaur Perencanaan; lalu baris Kepala Dusun. Nama jabatan baku ditempatkan otomatis pada posisinya; sebutan lama seperti `Sekretariat Desa`, `Seksi Pelayanan`, `Petugas Loket`, `Kepala Urusan (Kaur) ...`, `Kepala Seksi (Kasi) ...`, dan `Kepala Dusun I–VI` tetap dikenali. Jabatan lain ditampilkan sebagai unit tambahan. Sembilan slot inti yang belum diisi tampil dengan keterangan “Data pejabat belum tersedia” tanpa nama atau foto karangan. Kepala Dusun tidak dibuatkan slot kosong: hanya dusun yang ditambahkan administrator yang tampil, sehingga bila hanya Kepala Dusun 1 dan 2 yang diisi, bagan hanya menampilkan keduanya.
+
 ## 8. Keamanan
 
 - **Izin Shield dibuat ulang saat kontainer menyala.** Berkas `UserPolicy.php` dan `RolePolicy.php` dikelola Shield, jangan diedit. Kebijakan buatan sendiri memakai nama berbeda dan didaftarkan secara eksplisit di `AppServiceProvider`. Resource yang aturannya terkunci di kode dikecualikan lewat `exclude.resources` pada `config/filament-shield.php`, dan izin halaman serta widget dimatikan.
@@ -127,7 +129,7 @@ Untuk peta, tempel **Kode Semat Google Maps** (Bagikan → Sematkan peta) agar p
 
 ## 9. Pengujian
 
-Pengujian memakai Pest dengan basis data SQLite di memori. Berkas ada di `tests/Feature`, dengan pembantu skenario di `tests/Support/Skenario.php`. Tes mencakup alur status, pengajuan dan perbaikan, hak akses per peran, panel Filament (Livewire), log aktivitas, kegagalan penyimpanan, kondisi startup, SEO, dan optimasi gambar berita.
+Pengujian memakai Pest dengan basis data SQLite di memori. Berkas ada di `tests/Feature`, dengan pembantu skenario di `tests/Support/Skenario.php`. Tes mencakup alur status, pengajuan dan perbaikan, hak akses per peran, panel Filament (Livewire), log aktivitas, kegagalan penyimpanan, kondisi startup, SEO, optimasi gambar berita, dan penyusunan bagan struktur (`BaganStrukturTest`).
 
 Uji end-to-end memakai Playwright + axe-core di folder `e2e/`. Prasyarat: `src/vendor` sudah terpasang dan PHP tersedia di `PATH`. Perintah:
 

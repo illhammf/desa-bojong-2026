@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\PengaturanSitus;
+use App\Support\BaganStruktur;
 use Illuminate\Database\Seeder;
 
 class PengaturanSitusSeeder extends Seeder
@@ -37,13 +38,7 @@ class PengaturanSitusSeeder extends Seeder
             'pengumuman' => 'Seluruh pelayanan pembuatan surat administrasi di Balai Desa Bojong adalah bebas biaya (gratis Rp 0,-).',
             'judul_informasi' => 'Informasi Penting Tata Cara Pelayanan',
             'isi_informasi' => 'Seluruh permohonan surat diajukan secara online melalui portal ini dan diverifikasi oleh petugas kantor desa. Surat resmi yang telah berstatus "Siap Diambil" wajib diambil secara langsung di Kantor Balai Desa Bojong dengan membawa dokumen persyaratan asli untuk verifikasi fisik akhir dan pemberian tanda tangan basah serta stempel resmi desa.',
-            'struktur_organisasi' => [
-                ['jabatan' => 'Kepala Desa', 'nama' => null, 'tingkat' => 'puncak', 'ikon' => 'pengguna', 'foto' => null, 'deskripsi' => 'Penanggung jawab kebijakan, pelayanan, dan keterbukaan informasi desa.'],
-                ['jabatan' => 'Wakil Kepala Desa', 'nama' => null, 'tingkat' => 'wakil', 'ikon' => 'pengguna', 'foto' => null, 'deskripsi' => 'Membantu Kepala Desa dalam koordinasi pelayanan, pembinaan, dan penyelenggaraan pemerintahan desa.'],
-                ['jabatan' => 'Sekretariat Desa', 'nama' => null, 'tingkat' => 'unit', 'ikon' => 'dokumen', 'foto' => null, 'deskripsi' => 'Mengoordinasikan administrasi, data kependudukan, dan keuangan desa.'],
-                ['jabatan' => 'Seksi Pelayanan', 'nama' => null, 'tingkat' => 'unit', 'ikon' => 'perisai', 'foto' => null, 'deskripsi' => 'Memeriksa kelengkapan permohonan dan menyiapkan surat resmi.'],
-                ['jabatan' => 'Petugas Loket', 'nama' => null, 'tingkat' => 'unit', 'ikon' => 'bantuan', 'foto' => null, 'deskripsi' => 'Mendampingi warga, menerima berkas, dan menyerahkan surat siap diambil.'],
-            ],
+            'struktur_organisasi' => BaganStruktur::bawaan(),
             'langkah_alur' => [
                 ['judul' => 'Pilih Jenis Layanan', 'deskripsi' => 'Tentukan jenis surat administrasi yang dibutuhkan dari daftar layanan desa sesuai kebutuhan perurusan Anda.'],
                 ['judul' => 'Isi Formulir & Syarat', 'deskripsi' => 'Lengkapi data diri pemohon dan siapkan berkas persyaratan sesuai ketentuan layanan.'],

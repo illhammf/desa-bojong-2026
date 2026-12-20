@@ -1,7 +1,8 @@
-@props(['item', 'indeks', 'puncak' => false, 'wakil' => false])
+@props(['item', 'indeks', 'puncak' => false, 'wakil' => false, 'jenis' => null])
 
 @php
     $nama = filled($item['nama'] ?? null) ? $item['nama'] : null;
+    $jenisKartu = $jenis ?: ($puncak ? 'puncak' : ($wakil ? 'wakil' : 'unit'));
     $label = $puncak ? 'Pimpinan' : ($wakil ? 'Wakil' : null);
     $idDetail = 'detail-struktur-' . uniqid();
     $inisial = $item['inisial'] ?? '';
@@ -13,20 +14,33 @@
         }
         $inisial = $inisial !== '' ? $inisial : '?';
     }
+    $kelasUnit = array_values(array_filter([
+        'unit-struktur',
+        'unit-struktur-' . $jenisKartu,
+        $puncak ? 'unit-struktur-puncak' : null,
+        $wakil ? 'unit-struktur-wakil' : null,
+        (! $puncak && ! $wakil) ? 'unit-struktur-anak' : null,
+        (($item['terisi'] ?? true) === false) ? 'unit-struktur-kosong' : null,
+    ]));
 @endphp
 
 <article
-    {{ $attributes->class(['unit-struktur', 'unit-struktur-puncak' => $puncak, 'unit-struktur-wakil' => $wakil, 'unit-struktur-anak' => ! $puncak && ! $wakil]) }}
+    {{ $attributes->class($kelasUnit) }}
     data-unit-struktur
+    data-jenis-struktur="{{ $jenisKartu }}"
     data-detail-terbuka="false"
 >
     <div class="unit-struktur-media">
         @if (filled($item['foto_url'] ?? null))
             <img class="unit-struktur-foto" src="{{ $item['foto_url'] }}" alt="Foto {{ $nama ?: $item['jabatan'] }}" loading="lazy" width="800" height="600">
         @else
-            <div class="unit-struktur-tanpa-foto" aria-hidden="true">
-                <span class="unit-struktur-inisial">{{ $inisial }}</span>
-                <span class="unit-struktur-ikon"><x-publik.ikon :nama="$item['ikon'] ?? 'dokumen'" :ukuran="20" /></span>
+            <div class="unit-struktur-tanpa-foto {{ $nama ? '' : 'unit-struktur-tanpa-nama' }}" aria-hidden="true">
+                @if ($nama)
+                    <span class="unit-struktur-inisial">{{ $inisial }}</span>
+                    <span class="unit-struktur-ikon"><x-publik.ikon :nama="$item['ikon'] ?? 'dokumen'" :ukuran="20" /></span>
+                @else
+                    <span class="unit-struktur-ikon"><x-publik.ikon :nama="$item['ikon'] ?? 'dokumen'" :ukuran="24" /></span>
+                @endif
             </div>
         @endif
         <span class="unit-struktur-nomor">{{ str_pad((string) ($indeks + 1), 2, '0', STR_PAD_LEFT) }}</span>
@@ -38,10 +52,12 @@
     <div class="unit-struktur-isi">
         <h3>{{ $item['jabatan'] }}</h3>
         @if ($nama)
-            <p class="unit-struktur-nama">{{ $nama }}</p>
+            <p class="unit-struktur-nama" title="{{ $nama }}">{{ $nama }}</p>
+        @else
+            <p class="unit-struktur-kosong">Data pejabat belum tersedia</p>
         @endif
         @if (filled($item['deskripsi'] ?? null))
-            <p>{{ $item['deskripsi'] }}</p>
+            <p class="unit-struktur-deskripsi">{{ $item['deskripsi'] }}</p>
         @endif
 
         <button

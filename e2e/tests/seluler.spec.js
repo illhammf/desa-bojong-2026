@@ -44,6 +44,51 @@ test('detail struktur dapat dibuka dan ditutup dengan ketukan', async ({ browser
     }
 });
 
+test('bagan struktur tersusun vertikal di ponsel dan Staff Pelayanan dapat diketuk', async ({ browser }) => {
+    const konteks = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+        reducedMotion: 'reduce',
+        ignoreHTTPSErrors: true,
+    });
+    const page = await konteks.newPage();
+
+    try {
+        await kunjungi(page, '/profil#struktur');
+
+        const kasiPelayanan = page.locator('[data-jenis-struktur="kasi"]', { hasText: 'Kepala Seksi Pelayanan' });
+        const kasiKesejahteraan = page.locator('[data-jenis-struktur="kasi"]', { hasText: 'Kepala Seksi Kesejahteraan' });
+        const staff = page.locator('[data-jenis-struktur="staff"]');
+
+        const [kotakPelayanan, kotakStaff, kotakSejahtera] = await Promise.all([
+            kasiPelayanan.boundingBox(),
+            staff.boundingBox(),
+            kasiKesejahteraan.boundingBox(),
+        ]);
+
+        expect(kotakStaff.x).toBeGreaterThan(kotakPelayanan.x);
+        expect(kotakStaff.x + kotakStaff.width).toBeLessThanOrEqual(390);
+        expect(kotakStaff.y).toBeGreaterThanOrEqual(kotakPelayanan.y + kotakPelayanan.height);
+        expect(kotakSejahtera.y).toBeGreaterThanOrEqual(kotakStaff.y + kotakStaff.height);
+
+        const tombol = staff.locator('[data-detail-tombol]');
+        await staff.scrollIntoViewIfNeeded();
+        await tombol.tap();
+
+        const panel = staff.locator('[data-detail-panel]');
+        await expect(panel).toBeVisible();
+        await expect(panel).toContainText('Staff Pelayanan');
+        await expect(staff).toHaveAttribute('data-detail-terbuka', 'true');
+
+        await staff.locator('[data-detail-tutup]').tap();
+        await expect(panel).toBeHidden();
+        await expect(tombol).toBeFocused();
+    } finally {
+        await konteks.close();
+    }
+});
+
 for (const layar of lebarLayar) {
     test.describe(`layout ${layar.lebar}px`, () => {
         for (const halaman of halamanPublik) {

@@ -180,6 +180,58 @@ test.describe('halaman publik', () => {
         await expect(tombol).toBeFocused();
     });
 
+    test('bagan struktur menempatkan Staff Pelayanan di bawah Kepala Seksi Pelayanan', async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 1000 });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await kunjungi(page, '/profil#struktur');
+
+        const unit = page.locator('[data-unit-struktur]');
+        await expect(unit).toHaveCount(11);
+
+        const kasiPelayanan = page.locator('[data-jenis-struktur="kasi"]', { hasText: 'Kepala Seksi Pelayanan' });
+        const kasiKesejahteraan = page.locator('[data-jenis-struktur="kasi"]', { hasText: 'Kepala Seksi Kesejahteraan' });
+        const kasiPemerintahan = page.locator('[data-jenis-struktur="kasi"]', { hasText: 'Kepala Seksi Pemerintahan' });
+        const staff = page.locator('[data-jenis-struktur="staff"]');
+        const sekretaris = page.locator('[data-jenis-struktur="sekretaris"]');
+        const puncak = page.locator('[data-jenis-struktur="puncak"]');
+        const kaur = page.locator('[data-jenis-struktur="kaur"]');
+        const kadus = page.locator('[data-jenis-struktur="kadus"]');
+
+        await expect(staff.locator('h3')).toHaveText('Staff Pelayanan');
+        await expect(kaur).toHaveCount(3);
+        await expect(kadus).toHaveCount(2);
+        await expect(kadus.nth(0).locator('h3')).toHaveText('Kepala Dusun 1');
+        await expect(kadus.nth(1).locator('h3')).toHaveText('Kepala Dusun 2');
+        await expect(page.getByRole('heading', { name: 'Kepala Dusun 3' })).toHaveCount(0);
+        await expect(page.getByRole('heading', { name: 'Kepala Dusun 6' })).toHaveCount(0);
+
+        const [kotakPuncak, kotakPelayanan, kotakStaff, kotakSejahtera, kotakPemerintahan, kotakSekretaris] =
+            await Promise.all([
+                puncak.boundingBox(),
+                kasiPelayanan.boundingBox(),
+                staff.boundingBox(),
+                kasiKesejahteraan.boundingBox(),
+                kasiPemerintahan.boundingBox(),
+                sekretaris.boundingBox(),
+            ]);
+
+        expect(kotakPuncak.y).toBeLessThan(kotakPelayanan.y);
+        expect(Math.abs(kotakStaff.x - kotakPelayanan.x)).toBeLessThanOrEqual(1);
+        expect(kotakStaff.y).toBeGreaterThan(kotakPelayanan.y + kotakPelayanan.height);
+        expect(Math.abs(kotakSejahtera.y - kotakPelayanan.y)).toBeLessThanOrEqual(1);
+        expect(kotakSejahtera.x).toBeGreaterThan(kotakPelayanan.x);
+        expect(kotakPemerintahan.x).toBeGreaterThan(kotakSejahtera.x);
+        expect(kotakSekretaris.x).toBeGreaterThan(kotakPemerintahan.x);
+    });
+
+    test('beranda tidak mengulang bagan struktur yang sudah ada di halaman profil', async ({ page }) => {
+        await kunjungi(page, '/');
+
+        await expect(page.locator('[data-unit-struktur]')).toHaveCount(0);
+        await expect(page.getByRole('heading', { name: 'Satu struktur, satu arah pelayanan' })).toHaveCount(0);
+        await expect(page.getByRole('heading', { name: 'Berita dan informasi terbaru' })).toHaveCount(1);
+    });
+
     test('animasi masuk dimatikan saat prefers-reduced-motion aktif', async ({ browser }) => {
         const konteks = await browser.newContext({ reducedMotion: 'reduce' });
         const page = await konteks.newPage();

@@ -69,3 +69,22 @@ it('menyiapkan satu super admin aktif, satu admin, satu petugas, dan satu warga 
     expect(User::role('masyarakat')->first()->masyarakat->nik)->toBe('3603192008850003');
     expect(User::role('super_admin')->first()->admin)->toBeNull();
 });
+
+it('mengisi struktur organisasi awal dengan posisi inti baku tanpa nama pejabat', function () {
+    $struktur = PengaturanSitus::firstOrFail()->struktur_organisasi;
+
+    expect($struktur)->toHaveCount(9)
+        ->and(array_column($struktur, 'jabatan'))->toBe([
+            'Kepala Desa',
+            'Sekretaris Desa',
+            'Kaur Keuangan',
+            'Kaur Umum',
+            'Kaur Perencanaan',
+            'Kepala Seksi Pelayanan',
+            'Staff Pelayanan',
+            'Kepala Seksi Kesejahteraan',
+            'Kepala Seksi Pemerintahan',
+        ])
+        ->and(collect($struktur)->pluck('nama')->filter()->all())->toBe([])
+        ->and(collect($struktur)->pluck('foto')->filter()->all())->toBe([]);
+});
