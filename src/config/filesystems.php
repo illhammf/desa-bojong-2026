@@ -1,9 +1,11 @@
 <?php
 
+// Memakai nama S3_* karena nilai AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY tidak sampai ke container di Vercel.
+// AWS_* tetap menjadi cadangan untuk lingkungan lain.
 $s3 = fn (?string $bucket, ?string $url = null): array => [
     'driver' => 's3',
-    'key' => env('AWS_ACCESS_KEY_ID'),
-    'secret' => env('AWS_SECRET_ACCESS_KEY'),
+    'key' => env('S3_ACCESS_KEY_ID') ?: env('AWS_ACCESS_KEY_ID'),
+    'secret' => env('S3_SECRET_ACCESS_KEY') ?: env('AWS_SECRET_ACCESS_KEY'),
     'region' => env('AWS_DEFAULT_REGION'),
     'bucket' => $bucket,
     'url' => $url,
@@ -55,7 +57,8 @@ return [
             ],
 
         'public' => env('PUBLIC_DISK_DRIVER', 'local') === 's3'
-            ? $s3(env('AWS_BUCKET_PUBLIC'), env('AWS_PUBLIC_URL')) + ['visibility' => 'public']
+            // throw: unggahan yang gagal harus terlihat sebagai galat, bukan tersimpan sebagai jalur gambar yang rusak.
+            ? array_merge($s3(env('AWS_BUCKET_PUBLIC'), env('AWS_PUBLIC_URL')), ['visibility' => 'public', 'throw' => true])
             : [
                 'driver' => 'local',
                 'root' => storage_path('app/public'),
