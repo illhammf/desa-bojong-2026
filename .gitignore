@@ -19,3 +19,6 @@ Thumbs.db
 src/.env
 /cadangan/
 /src/storage/framework/testing/disks/
+
+# Rahasia produksi untuk Vercel
+.env.produksi

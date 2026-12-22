@@ -1,0 +1,33 @@
+# Image produksi untuk Vercel: nginx + PHP-FPM dalam SATU container.
+# Tidak dipakai oleh docker-compose.yml, jadi lingkungan lokal tidak berubah.
+FROM php:8.3-fpm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        nginx unzip ca-certificates \
+        libicu-dev libzip-dev libpng-dev libjpeg-dev libwebp-dev libfreetype6-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
+    && docker-php-ext-install -j"$(nproc)" intl zip gd exif bcmath pdo_mysql opcache \
+    && rm -rf /var/lib/apt/lists/* /etc/nginx/sites-enabled/default
+
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+
+WORKDIR /var/www/html
+
+# Dependensi dipasang lebih dulu agar layer ini bisa di-cache selama composer.lock tidak berubah.
+COPY src/composer.json src/composer.lock ./
+RUN COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
+
+COPY src/ ./
+RUN mkdir -p storage/app/private storage/app/public storage/logs bootstrap/cache \
+        storage/framework/cache/data storage/framework/sessions storage/framework/views \
+    && COMPOSER_ALLOW_SUPERUSER=1 composer dump-autoload --no-dev --optimize --no-interaction \
+    && chown -R www-data:www-data storage bootstrap/cache
+
+COPY vercel/php.ini /usr/local/etc/php/conf.d/zz-vercel.ini
+COPY vercel/php-fpm.conf /usr/local/etc/php-fpm.d/zz-vercel.conf
+COPY vercel/nginx.conf /etc/nginx/nginx.conf
+COPY vercel/start.sh /usr/local/bin/start-vercel
+RUN chmod +x /usr/local/bin/start-vercel
+
+EXPOSE 80
+CMD ["start-vercel"]

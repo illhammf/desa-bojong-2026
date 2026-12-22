@@ -1,5 +1,18 @@
 <?php
 
+$s3 = fn (?string $bucket, ?string $url = null): array => [
+    'driver' => 's3',
+    'key' => env('AWS_ACCESS_KEY_ID'),
+    'secret' => env('AWS_SECRET_ACCESS_KEY'),
+    'region' => env('AWS_DEFAULT_REGION'),
+    'bucket' => $bucket,
+    'url' => $url,
+    'endpoint' => env('AWS_ENDPOINT'),
+    'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+    'throw' => false,
+    'report' => true,
+];
+
 return [
 
     /*
@@ -30,19 +43,33 @@ return [
 
     'disks' => [
 
-        'local' => [
+        // Dokumen privat warga (KTP, KK). Di Vercel berkas lokal hilang, jadi driver diganti s3 lewat env.
+        'local' => env('PRIVATE_DISK_DRIVER', 'local') === 's3'
+            ? $s3(env('AWS_BUCKET_PRIVATE'))
+            : [
+                'driver' => 'local',
+                'root' => storage_path('app/private'),
+                'serve' => false,
+                'throw' => false,
+                'report' => false,
+            ],
+
+        'public' => env('PUBLIC_DISK_DRIVER', 'local') === 's3'
+            ? $s3(env('AWS_BUCKET_PUBLIC'), env('AWS_PUBLIC_URL')) + ['visibility' => 'public']
+            : [
+                'driver' => 'local',
+                'root' => storage_path('app/public'),
+                'url' => env('APP_URL').'/storage',
+                'visibility' => 'public',
+                'throw' => false,
+                'report' => false,
+            ],
+
+        // Berkas sementara Livewire/Filament, selalu lokal (lihat config/livewire.php).
+        'livewire' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
             'serve' => false,
-            'throw' => false,
-            'report' => false,
-        ],
-
-        'public' => [
-            'driver' => 'local',
-            'root' => storage_path('app/public'),
-            'url' => env('APP_URL').'/storage',
-            'visibility' => 'public',
             'throw' => false,
             'report' => false,
         ],

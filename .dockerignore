@@ -1,0 +1,16 @@
+# Daftar putih: hanya yang disebut di bawah yang ikut ke image.
+# Mencegah .env, cadangan (NIK/KTP), dan db/data terbawa.
+*
+!src
+!vercel
+src/.env
+src/.env.*
+src/vendor
+src/node_modules
+src/public/hot
+src/public/storage
+src/bootstrap/cache/*.php
+src/storage/app
+src/storage/logs
+src/storage/framework
+src/tests
