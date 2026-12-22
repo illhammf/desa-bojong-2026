@@ -43,6 +43,11 @@ Route::get('/favicon.ico', function () {
     $jalur = filled($situs->favicon) ? $situs->favicon : $situs->logo;
 
     if (filled($jalur) && Storage::disk('public')->exists($jalur)) {
+        // Berkas di S3 tidak punya jalur lokal, jadi peramban diarahkan ke URL publiknya.
+        if (config('filesystems.disks.public.driver') === 's3') {
+            return redirect($situs->faviconUrl());
+        }
+
         return response()->file(
             Storage::disk('public')->path($jalur),
             ['Cache-Control' => 'public, max-age=86400'],
