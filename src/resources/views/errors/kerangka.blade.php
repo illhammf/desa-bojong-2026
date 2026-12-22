@@ -4,7 +4,15 @@
     $situs = PengaturanSitus::ambil();
     $namaInstansi = filled($situs->nama_instansi) ? $situs->nama_instansi : 'Pemerintah Desa Bojong';
     $namaSitus = filled($situs->nama_situs) ? $situs->nama_situs : 'Portal Desa Bojong';
-    $alamat = filled($situs->alamat_kantor) ? trim($situs->alamat_kantor) : 'Balai Desa Bojong, Kecamatan Cikupa, Kabupaten Tangerang';
+    $alamat = filled($situs->alamat_kantor)
+        ? trim(preg_replace('/[,\s]+$/u', '', trim((string) $situs->alamat_kantor)))
+        : 'Balai Desa Bojong, Kecamatan Cikupa';
+    if ($alamat === '') {
+        $alamat = 'Balai Desa Bojong, Kecamatan Cikupa';
+    }
+    if (stripos($alamat, 'Kabupaten Tangerang') === false) {
+        $alamat .= ', Kabupaten Tangerang';
+    }
     $kodePos = filled($situs->kode_pos) ? 'Kode pos '.$situs->kode_pos : null;
     $logo = $situs->logoUrl();
     $favicon = $situs->faviconUrl() ?: asset('img/lambang-desa.svg');

@@ -11,6 +11,16 @@
                     <h1>{{ $situs->nama_situs ?: 'Masuk ke Portal Warga' }}</h1>
                     <p>Masukkan email dan kata sandi akun warga Anda untuk melanjutkan.</p>
 
+                    <div class="peringatan-keamanan-auth" role="note">
+                        <span class="peringatan-keamanan-auth-ikon" aria-hidden="true">
+                            <x-publik.ikon nama="perisai" :ukuran="18" />
+                        </span>
+                        <div>
+                            <strong>Peringatan keamanan dan privasi</strong>
+                            <p>Area ini dan seluruh aktivitas di dalamnya dipantau administrator demi keamanan layanan. Data pribadi Anda bersifat privat; jangan bagikan kata sandi kepada siapa pun.</p>
+                        </div>
+                    </div>
+
                     @if (session('status'))
                         <div class="kotak-sukses" role="status"><x-publik.ikon nama="cek-lingkaran" :ukuran="17" /> {{ session('status') }}</div>
                     @endif

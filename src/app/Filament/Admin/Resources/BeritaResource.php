@@ -157,6 +157,7 @@ class BeritaResource extends Resource
                             ->imageEditor()
                             ->imageEditorAspectRatios(['16:9', '4:3', '1:1', null])
                             ->disk('public')
+                            ->fetchFileInformation(false)
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => OptimasiGambarBerita::simpan($file))
                             ->maxSize(3072)

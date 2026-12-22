@@ -3,9 +3,9 @@
 namespace App\Models;
 
 use App\Support\OptimasiGambarBerita;
+use App\Support\PenyimpananPublik;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -43,7 +43,7 @@ class Berita extends Model
             $lama = $berita->getOriginal('gambar');
 
             if (filled($lama) && $lama !== $berita->gambar) {
-                Storage::disk('public')->delete([
+                PenyimpananPublik::hapus([
                     $lama,
                     OptimasiGambarBerita::jalurKartu($lama),
                 ]);
@@ -53,7 +53,7 @@ class Berita extends Model
         // Jangan tinggalkan gambar yatim di disk publik saat berita dihapus.
         static::deleting(function (Berita $berita) {
             if (filled($berita->gambar)) {
-                Storage::disk('public')->delete([
+                PenyimpananPublik::hapus([
                     $berita->gambar,
                     OptimasiGambarBerita::jalurKartu($berita->gambar),
                 ]);
@@ -76,7 +76,7 @@ class Berita extends Model
 
     public function gambarUrl(): ?string
     {
-        return filled($this->gambar) ? Storage::disk('public')->url($this->gambar) : null;
+        return PenyimpananPublik::url($this->gambar);
     }
 
     /** Versi kecil untuk kartu dan daftar samping; jatuh kembali ke gambar utama bila belum ada. */
@@ -88,8 +88,8 @@ class Berita extends Model
 
         $kartu = OptimasiGambarBerita::jalurKartu($this->gambar);
 
-        return $kartu !== $this->gambar && Storage::disk('public')->exists($kartu)
-            ? Storage::disk('public')->url($kartu)
+        return $kartu !== $this->gambar && PenyimpananPublik::ada($kartu)
+            ? (PenyimpananPublik::url($kartu) ?? $this->gambarUrl())
             : $this->gambarUrl();
     }
 

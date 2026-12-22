@@ -26,22 +26,24 @@ it('memetakan sebutan jabatan lama ke posisi baku bagan', function () {
 
     expect($bagan['puncak']['jabatan'])->toBe('Kepala Desa')
         ->and($bagan['puncak']['nama'])->toBe('Kepala Uji')
-        ->and($bagan['sekretaris']['jabatan'])->toBe('Sekretaris Desa')
+        ->and($bagan['sekretaris']['jabatan'])->toBe('Sekretariat Desa')
         ->and($bagan['sekretaris']['nama'])->toBe('Sekretaris Uji')
-        ->and($bagan['kasi_pelayanan']['jabatan'])->toBe('Kepala Seksi Pelayanan')
+        ->and($bagan['kasi_pelayanan']['jabatan'])->toBe('Seksi Pelayanan')
         ->and($bagan['kasi_pelayanan']['nama'])->toBe('Kasi Uji')
-        ->and($bagan['staff_pelayanan']['jabatan'])->toBe('Staff Pelayanan')
+        ->and($bagan['staff_pelayanan']['jabatan'])->toBe('Petugas Loket')
         ->and($bagan['staff_pelayanan']['nama'])->toBe('Petugas Uji')
+        ->and($bagan['kasi_kesejahteraan']['jabatan'])->toBe('Kepala Seksi (Kasi) Kesejahteraan')
         ->and($bagan['kasi_kesejahteraan']['nama'])->toBe('Sejahtera Uji')
-        ->and($bagan['kaur'][0]['jabatan'])->toBe('Kaur Keuangan')
+        ->and($bagan['kaur'][0]['jabatan'])->toBe('Kepala Urusan (Kaur) Keuangan')
         ->and($bagan['kaur'][0]['nama'])->toBe('Kaur Uji')
+        ->and($bagan['kaur'][1]['jabatan'])->toBe('Kaur Umum')
         ->and($bagan['kaur'][1]['terisi'])->toBeFalse()
         ->and($bagan['kaur'][1]['nama'])->toBeNull()
         ->and($bagan['kaur'][2]['terisi'])->toBeFalse();
 
     expect(array_column($bagan['dusun'], 'jabatan'))->toBe([
         'Kepala Dusun 1',
-        'Kepala Dusun 3',
+        'Kepala Dusun III',
     ])
         ->and($bagan['dusun'][0]['nama'])->toBe('Dusun Satu')
         ->and($bagan['dusun'][1]['nama'])->toBe('Dusun Uji');
@@ -146,11 +148,11 @@ it('tetap menampilkan jabatan lama dan entri yang tidak dikenali', function () {
 
     $this->get(route('profil'))
         ->assertOk()
-        ->assertSee('<h3>Sekretaris Desa</h3>', false)
+        ->assertSee('<h3>Sekretariat Desa</h3>', false)
         ->assertSee('Sekretaris Lama')
-        ->assertSee('<h3>Kepala Seksi Pelayanan</h3>', false)
+        ->assertSee('<h3>Seksi Pelayanan</h3>', false)
         ->assertSee('Kasi Lama')
-        ->assertSee('<h3>Staff Pelayanan</h3>', false)
+        ->assertSee('<h3>Petugas Loket</h3>', false)
         ->assertSee('Petugas Lama')
         ->assertSee('<h3>Wakil Kepala Desa</h3>', false)
         ->assertSee('Wakil Lama')

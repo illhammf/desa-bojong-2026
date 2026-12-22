@@ -137,18 +137,27 @@
 
 .fi-sisi-auth {
     position: relative;
-    display: none;
+    display: flex;
     flex-direction: column;
     justify-content: center;
+    order: 2;
     overflow: hidden;
-    padding: 44px 40px;
+    padding: 28px 24px;
     background: linear-gradient(160deg, #4a2070 0%, #2e1249 58%, #1f0b33 100%);
     color: rgba(255, 255, 255, .78);
 }
 
+@media (min-width: 640px) {
+    .fi-sisi-auth {
+        padding: 34px 34px;
+    }
+}
+
 @media (min-width: 900px) {
     .fi-sisi-auth {
-        display: flex;
+        order: 0;
+        justify-content: center;
+        padding: 44px 40px;
     }
 }
 
@@ -275,8 +284,15 @@
 }
 
 .fi-sisi-auth-form {
+    order: 1;
     padding: 30px 24px;
     background: #fff;
+}
+
+@media (min-width: 900px) {
+    .fi-sisi-auth-form {
+        order: 0;
+    }
 }
 
 @media (min-width: 640px) {
@@ -325,6 +341,50 @@
     color: var(--admin-tinta-lembut);
     font-size: .78rem;
     line-height: 1.6;
+}
+
+.fi-peringatan-auth {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 12px 13px;
+    border: 1px solid #eed6a8;
+    border-radius: 9px;
+    background: #fff6e7;
+    color: var(--admin-tinta);
+}
+
+.fi-peringatan-auth-ikon {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    place-items: center;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--admin-ungu-700);
+    box-shadow: 0 3px 10px rgba(46, 18, 73, .06);
+}
+
+.fi-peringatan-auth-ikon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.fi-peringatan-auth strong {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--admin-tinta);
+    font-size: .76rem;
+    font-weight: 800;
+}
+
+.fi-peringatan-auth p {
+    margin: 0;
+    color: #5a4a3a;
+    font-size: .71rem;
+    line-height: 1.58;
 }
 
 .fi-sisi-auth-form .fi-form {
@@ -1118,7 +1178,23 @@
     }
 
     .fi-kartu-auth {
-        border-radius: 16px;
+        border-radius: 14px;
+    }
+
+    .fi-sisi-auth {
+        padding: 24px 20px;
+    }
+
+    .fi-sisi-auth h2 {
+        font-size: 1.35rem;
+    }
+
+    .fi-sisi-auth-deskripsi {
+        font-size: .78rem;
+    }
+
+    .fi-sisi-auth-fakta > div {
+        padding-block: 8px;
     }
 
     .fi-sisi-auth-form {

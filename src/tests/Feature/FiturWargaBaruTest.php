@@ -293,7 +293,7 @@ it('menampilkan foto, detail, dan jabatan lama pada bagan struktur pelayanan', f
     $this->get(route('profil'))
         ->assertOk()
         ->assertSee('Wakil Kepala Desa')
-        ->assertSee('Staff Pelayanan')
+        ->assertSee('Petugas Loket')
         ->assertSee('bagan-wakil', false)
         ->assertSee('unit-struktur-foto', false)
         ->assertSee('storage/situs/puncak.jpg', false)

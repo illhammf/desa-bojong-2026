@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use App\Support\PenyimpananPublik;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -26,20 +26,20 @@ class JenisLayanan extends Model
         // Foto lama tidak lagi dirujuk setelah diganti atau layanan dihapus.
         static::updated(function (JenisLayanan $layanan) {
             if ($layanan->wasChanged('foto') && filled($layanan->getOriginal('foto'))) {
-                Storage::disk('public')->delete($layanan->getOriginal('foto'));
+                PenyimpananPublik::hapus($layanan->getOriginal('foto'));
             }
         });
 
         static::deleted(function (JenisLayanan $layanan) {
             if (filled($layanan->foto)) {
-                Storage::disk('public')->delete($layanan->foto);
+                PenyimpananPublik::hapus($layanan->foto);
             }
         });
     }
 
     public function fotoUrl(): ?string
     {
-        return filled($this->foto) ? Storage::disk('public')->url($this->foto) : null;
+        return PenyimpananPublik::url($this->foto);
     }
 
     public function scopeAktif(Builder $query): Builder

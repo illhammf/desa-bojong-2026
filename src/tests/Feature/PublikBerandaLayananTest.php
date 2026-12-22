@@ -31,6 +31,12 @@ it('beranda menyediakan tautan masuk untuk ajukan sekarang bagi tamu', function 
 it('beranda menampilkan langkah pengajuan', function () {
     $this->get('/')->assertSee('Cara Mengajukan Permohonan')->assertSee('Daftar atau Masuk')->assertSee('Pilih Layanan')->assertSee('Pantau dan Ambil');
 });
+it('beranda menempatkan layanan yang sering dibutuhkan sebelum alur pengajuan', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSeeInOrder(['Layanan yang sering dibutuhkan', 'Cara Mengajukan Permohonan'])
+        ->assertSeeInOrder(['id="judul-layanan"', 'id="alur-layanan"'], false);
+});
 it('beranda menampilkan informasi jam layanan', function () {
     $this->get('/')->assertSee('Jam Layanan Balai Desa')->assertSee('08.00 - 15.00 WIB');
 });

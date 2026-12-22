@@ -645,6 +645,65 @@
         });
     });
 
+    /* Gulir mendatar bagan struktur ---------------------------------------- */
+    pilihSemua('[data-bagan-gulir]').forEach((wadah) => {
+        const bagian = wadah.closest('.bagian-struktur');
+        const petunjuk = bagian?.querySelector('[data-bagan-petunjuk]');
+        let sudahDipusatkan = false;
+        let bingkai = 0;
+
+        const bisaDigulir = () => wadah.scrollWidth > wadah.clientWidth + 4;
+
+        const pusatkan = () => {
+            if (!bisaDigulir()) return;
+            wadah.scrollLeft = Math.max(0, (wadah.scrollWidth - wadah.clientWidth) / 2);
+            sudahDipusatkan = true;
+        };
+
+        const perbaruiPetunjuk = () => {
+            const mendatar = bisaDigulir();
+            wadah.dataset.bisaGulir = String(mendatar);
+
+            if (petunjuk) petunjuk.hidden = !mendatar;
+
+            if (mendatar && !sudahDipusatkan) pusatkan();
+            if (!mendatar) sudahDipusatkan = false;
+        };
+
+        const jadwalkan = () => {
+            if (bingkai) return;
+            bingkai = window.requestAnimationFrame(() => {
+                bingkai = 0;
+                perbaruiPetunjuk();
+            });
+        };
+
+        wadah.addEventListener('keydown', (peristiwa) => {
+            if (!bisaDigulir()) return;
+            if (peristiwa.key !== 'ArrowLeft' && peristiwa.key !== 'ArrowRight') return;
+            peristiwa.preventDefault();
+            const langkah = Math.max(180, wadah.clientWidth * 0.55);
+            wadah.scrollBy({
+                left: peristiwa.key === 'ArrowRight' ? langkah : -langkah,
+                behavior: gerakDikurangi.matches ? 'auto' : 'smooth',
+            });
+        });
+
+        wadah.addEventListener('scroll', () => {
+            if (bisaDigulir()) sudahDipusatkan = true;
+        }, { passive: true });
+
+        window.addEventListener('resize', jadwalkan, { passive: true });
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(jadwalkan).observe(wadah);
+        }
+
+        requestAnimationFrame(() => {
+            perbaruiPetunjuk();
+            pusatkan();
+        });
+    });
+
     /* Detail bagan struktur pelayanan -------------------------------------- */
     const unitStruktur = pilihSemua('[data-unit-struktur]');
     if (unitStruktur.length > 0) {

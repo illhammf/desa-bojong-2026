@@ -105,6 +105,7 @@ class UserResource extends Resource
                             ->image()
                             ->avatar()
                             ->directory('avatars')
+                            ->fetchFileInformation(false)
                             ->columnSpanFull(),
                     ])
                     ->columns(2),

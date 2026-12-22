@@ -66,6 +66,16 @@
                 <h2>Masuk ke akun petugas</h2>
                 <p class="fi-sub-judul">Gunakan akun yang diberikan administrator desa untuk membuka layanan ini.</p>
 
+                <div class="fi-peringatan-auth" role="note">
+                    <span class="fi-peringatan-auth-ikon" aria-hidden="true">
+                        <x-filament::icon icon="heroicon-o-shield-check" />
+                    </span>
+                    <div>
+                        <strong>Peringatan keamanan dan privasi</strong>
+                        <p>Area ini dan seluruh aktivitas di dalamnya dipantau administrator demi keamanan layanan. Data pribadi Anda bersifat privat; jangan bagikan kata sandi kepada siapa pun.</p>
+                    </div>
+                </div>
+
                 <x-filament-panels::form id="form" wire:submit="authenticate">
                     {{ $this->form }}
 

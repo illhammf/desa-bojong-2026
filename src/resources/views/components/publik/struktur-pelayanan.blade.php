@@ -18,8 +18,25 @@
             <a class="tautan-panah" href="{{ route('profil') }}#struktur">Kenali profil desa <x-publik.ikon nama="panah-kanan" :ukuran="15" /></a>
         </div>
 
-        <div class="bagan-struktur" role="group" aria-label="Susunan organisasi tata kerja Pemerintah Desa Bojong">
-            <div class="bagan-puncak">
+        <p class="bagan-petunjuk-gulir" id="bagan-petunjuk-gulir" data-bagan-petunjuk>
+            <span class="bagan-petunjuk-ikon" aria-hidden="true">
+                <x-publik.ikon nama="panah-kiri" :ukuran="13" />
+                <x-publik.ikon nama="panah-kanan" :ukuran="13" />
+            </span>
+            <span>Geser bagan ke kiri dan kanan untuk melihat seluruh hierarki.</span>
+        </p>
+
+        <div
+            class="bagan-gulir"
+            data-bagan-gulir
+            role="region"
+            aria-label="Bagan struktur organisasi Pemerintah Desa Bojong"
+            aria-describedby="bagan-petunjuk-gulir"
+            tabindex="0"
+        >
+            <div class="bagan-kanvas">
+                <div class="bagan-struktur" role="group" aria-label="Susunan organisasi tata kerja Pemerintah Desa Bojong">
+                    <div class="bagan-puncak">
                 <x-publik.struktur-unit
                     :item="$bagan['puncak']"
                     :indeks="$bagan['puncak']['indeks']"
@@ -101,7 +118,7 @@
                     <div
                         class="bagan-dusun-isi"
                         data-jumlah-dusun="{{ $jumlahDusun }}"
-                        style="--lebar-dusun: calc({{ $jumlahDusun }} * 250px + {{ max(0, $jumlahDusun - 1) }} * var(--celah-bagan)); --tepi-dusun: calc((100% - {{ max(0, $jumlahDusun - 1) }} * var(--celah-bagan)) / {{ 2 * $jumlahDusun }});"
+                        style="--lebar-dusun: calc({{ $jumlahDusun }} * 160px + {{ max(0, $jumlahDusun - 1) }} * var(--celah-bagan)); --tepi-dusun: calc((100% - {{ max(0, $jumlahDusun - 1) }} * var(--celah-bagan)) / {{ 2 * $jumlahDusun }});"
                     >
                         @foreach ($bagan['dusun'] as $item)
                             <div class="bagan-sel">
@@ -135,6 +152,8 @@
                     </div>
                 </div>
             @endif
+                </div>
+            </div>
         </div>
 
         <p class="struktur-catatan">

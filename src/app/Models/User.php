@@ -8,12 +8,12 @@ use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasAvatar;
 use Filament\Panel;
+use App\Support\PenyimpananPublik;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
@@ -93,7 +93,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function avatarUrl(): ?string
     {
-        return filled($this->avatar_url) ? Storage::disk('public')->url($this->avatar_url) : null;
+        return PenyimpananPublik::url($this->avatar_url);
     }
 
     /** Foto profil publik, atau null bila warga belum mengunggahnya. */

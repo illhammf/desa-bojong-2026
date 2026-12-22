@@ -54,3 +54,30 @@ test.describe('autentikasi dan panel', () => {
         await expect(page.locator('body')).not.toContainText(/Selamat bertugas/i);
     });
 });
+
+test.describe('peringatan keamanan login', () => {
+    for (const ukuran of [
+        { lebar: 320, tinggi: 700 },
+        { lebar: 390, tinggi: 844 },
+        { lebar: 1440, tinggi: 900 },
+    ]) {
+        test(`tampil di /masuk dan /admin/login pada ${ukuran.lebar}px`, async ({ page }) => {
+            await page.setViewportSize({ width: ukuran.lebar, height: ukuran.tinggi });
+
+            for (const jalur of ['/masuk', '/admin/login']) {
+                await kunjungi(page, jalur);
+
+                const peringatan = page.locator('.peringatan-keamanan-auth, .fi-peringatan-auth').first();
+                await peringatan.scrollIntoViewIfNeeded();
+                await expect(peringatan).toBeVisible();
+                await expect(peringatan).toContainText('Peringatan keamanan dan privasi');
+                await expect(peringatan).toContainText(/dipantau administrator/i);
+                await expect(peringatan).toContainText(/Data pribadi Anda bersifat privat/i);
+
+                const kotak = await peringatan.boundingBox();
+                expect(kotak.x).toBeGreaterThanOrEqual(0);
+                expect(kotak.x + kotak.width).toBeLessThanOrEqual(ukuran.lebar + 1);
+            }
+        });
+    }
+});

@@ -70,6 +70,9 @@ it('menampilkan halaman Masuk dengan data dari pengaturan situs', function () {
         ->assertSee('data-lihat-sandi="password"', false)
         ->assertSee('aria-pressed="false"', false)
         ->assertSee('Daftar Akun Baru')
+        ->assertSee('Peringatan keamanan dan privasi')
+        ->assertSee('dipantau administrator')
+        ->assertSee('Data pribadi Anda bersifat privat')
         ->assertSee('&copy; '.date('Y'), false)
         ->assertDontSee('Lupa Kata Sandi')
         ->assertDontSee('NIK atau');

@@ -14,6 +14,8 @@ use App\Policies\PersyaratanPolicy;
 use App\Services\PenggunaService;
 use App\Support\PelindungPeranInti;
 use Filament\Actions\MountableAction;
+use Filament\Forms\Components\BaseFileUpload;
+use Filament\Forms\Components\FileUpload;
 use Filament\Notifications\Livewire\Notifications;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -24,6 +26,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Role;
+use Throwable;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -82,5 +85,58 @@ class AppServiceProvider extends ServiceProvider
         MountableAction::configureUsing(function (MountableAction $action) {
             $action->modalFooterActionsAlignment(Alignment::Right);
         });
+
+        // Disk publik produksi S3 memakai throw => true. Pembacaan ukuran/tipe
+        // berkas pratinjau tidak boleh membuat halaman panel gagal dimuat.
+        FileUpload::configureUsing(function (FileUpload $component): void {
+            $component->getUploadedFileUsing(static function (BaseFileUpload $component, string $file, string | array | null $storedFileNames): ?array {
+                try {
+                    $storage = $component->getDisk();
+                    $shouldFetch = $component->shouldFetchFileInformation();
+
+                    if ($shouldFetch && ! $storage->exists($file)) {
+                        return null;
+                    }
+
+                    $url = null;
+
+                    if ($component->getVisibility() === 'private') {
+                        try {
+                            $url = $storage->temporaryUrl($file, now()->addMinutes(5));
+                        } catch (Throwable) {
+                            // Driver ini tidak mendukung URL sementara.
+                        }
+                    }
+
+                    $url ??= $storage->url($file);
+
+                    $size = 0;
+                    $type = null;
+
+                    if ($shouldFetch) {
+                        try {
+                            $size = $storage->size($file);
+                        } catch (Throwable) {
+                            // Abaikan metadata yang gagal dibaca; pratinjau tetap tampil.
+                        }
+
+                        try {
+                            $type = $storage->mimeType($file);
+                        } catch (Throwable) {
+                            // Abaikan metadata yang gagal dibaca; pratinjau tetap tampil.
+                        }
+                    }
+
+                    return [
+                        'name' => ($component->isMultiple() ? ($storedFileNames[$file] ?? null) : $storedFileNames) ?? basename($file),
+                        'size' => $size,
+                        'type' => $type,
+                        'url' => $url,
+                    ];
+                } catch (Throwable) {
+                    return null;
+                }
+            });
+        }, isImportant: true);
     }
 }

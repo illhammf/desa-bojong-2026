@@ -6,13 +6,13 @@ use App\Enums\JenisDokumenWarga;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\OptimasiGambar;
+use App\Support\PenyimpananPublik;
 use App\Support\TampilanSitus;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -108,7 +108,7 @@ class BiodataController extends Controller
         $warga->forceFill(['avatar_url' => $path])->save();
 
         if (filled($lama) && $lama !== $path) {
-            Storage::disk('public')->delete($lama);
+            PenyimpananPublik::hapus($lama);
         }
 
         return redirect()

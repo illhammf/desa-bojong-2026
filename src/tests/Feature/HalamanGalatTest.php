@@ -16,7 +16,7 @@ beforeEach(function () {
 it('setiap halaman galat tersedia dalam Bahasa Indonesia dan mengarahkan kembali ke beranda', function (int $kode, string $judul) {
     $html = view("errors.{$kode}")->render();
 
-    expect($html)->toContain((string) $kode)->toContain($judul)->toContain('Kembali ke Beranda')->toContain('lang="id"');
+    expect($html)->toContain((string) $kode)->toContain($judul)->toContain('Kembali ke Beranda')->toContain('lang="id"')->toContain('Kabupaten Tangerang');
 })->with([
     [403, 'Akses ditolak'],
     [404, 'Halaman tidak ditemukan'],
@@ -49,7 +49,7 @@ it('menampilkan identitas situs, kontak, dan arahan panel pada halaman galat', f
 
     expect($html)
         ->toContain('Pemerintah Desa Uji')
-        ->toContain('Jl. Uji No. 1, Cikupa')
+        ->toContain('Jl. Uji No. 1, Cikupa, Kabupaten Tangerang')
         ->toContain('storage/situs/logo-uji.png')
         ->toContain('021-5550100')
         ->toContain('081234567890')
@@ -58,6 +58,20 @@ it('menampilkan identitas situs, kontak, dan arahan panel pada halaman galat', f
         ->toContain('https://maps.app.goo.gl/kantor-uji')
         ->toContain('panel pengelola')
         ->toContain('Apa yang dapat dilakukan');
+});
+
+it('alamat kustom tanpa nama kabupaten tetap menampilkan Kabupaten Tangerang di semua halaman galat', function () {
+    $situs = PengaturanSitus::ambil();
+    $situs->forceFill(['alamat_kantor' => 'Jl. Uji No. 1, Cikupa'])->save();
+    PengaturanSitus::lupakan();
+
+    foreach ([403, 404, 419, 429, 500, 503] as $kode) {
+        $html = view("errors.{$kode}")->render();
+
+        expect($html)
+            ->toContain('Jl. Uji No. 1, Cikupa, Kabupaten Tangerang')
+            ->toContain('Kabupaten Tangerang');
+    }
 });
 
 it('halaman tidak ditemukan berbahasa Indonesia tanpa rincian teknis', function () {
@@ -84,6 +98,7 @@ it('gangguan sistem menampilkan pesan umum tanpa rincian teknis saat debug mati 
     $this->get('/uji-gangguan-sistem')
         ->assertStatus(500)
         ->assertSee('Terjadi gangguan')
+        ->assertSee('Kabupaten Tangerang')
         ->assertDontSee('rahasia-internal-xyz')
         ->assertDontSee('RuntimeException');
 });

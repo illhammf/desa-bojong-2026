@@ -104,7 +104,7 @@
                             default => 'dokumen',
                         };
                     @endphp
-                    <a class="kartu-kategori akan-muncul" href="{{ route('layanan.daftar', ['kategori' => $kategori]) }}">
+                    <a class="kartu-kategori akan-muncul" style="--jeda: {{ min($loop->index * 60, 240) }}ms" href="{{ route('layanan.daftar', ['kategori' => $kategori]) }}">
                         <span class="kartu-kategori-ikon"><x-publik.ikon :nama="$ikon" :ukuran="21" /></span>
                         <span class="kartu-kategori-teks"><strong>{{ $kategori }}</strong><small>{{ $jumlah }} layanan tersedia</small></span>
                         <x-publik.ikon nama="panah-kanan" :ukuran="17" />
@@ -171,27 +171,6 @@
         </div>
     </section>
 
-    <section class="bagian" id="alur-layanan" aria-labelledby="judul-alur">
-        <div class="wadah">
-            <div class="judul-bagian akan-muncul">
-                <p class="eyebrow">Mudah dan transparan</p>
-                <h2 id="judul-alur">Cara Mengajukan Permohonan</h2>
-                <p>Empat langkah yang sama untuk seluruh layanan, dari akun warga sampai pengambilan surat di balai desa.</p>
-            </div>
-            <ol class="alur-layanan">
-                @foreach ($langkah as $indeks => $item)
-                    <li class="langkah-layanan akan-muncul">
-                        <span class="langkah-nomor">LANGKAH {{ str_pad((string) ($indeks + 1), 2, '0', STR_PAD_LEFT) }}</span>
-                        <span class="langkah-ikon"><x-publik.ikon :nama="$item['ikon']" :ukuran="20" /></span>
-                        <h3>{{ $item['judul'] }}</h3>
-                        <p>{{ $item['deskripsi'] }}</p>
-                    </li>
-                @endforeach
-            </ol>
-            <p class="alur-catatan"><x-publik.ikon nama="peringatan" :ukuran="15" /> Pastikan data dan dokumen sesuai sebelum mengirim. Perbaikan dapat dilakukan bila petugas memintanya.</p>
-        </div>
-    </section>
-
     <section class="bagian bagian-layanan" aria-labelledby="judul-layanan">
         <div class="wadah">
             <div class="kepala-bagian">
@@ -205,7 +184,7 @@
 
             <div class="grid-layanan">
                 @forelse ($layananUnggulan as $item)
-                    <x-publik.kartu-layanan :layanan="$item" />
+                    <x-publik.kartu-layanan :layanan="$item" animasi :jeda="min($loop->index * 70, 280)" />
                 @empty
                     <div class="kotak-info">Daftar layanan sedang disiapkan oleh petugas desa.</div>
                 @endforelse
@@ -214,6 +193,27 @@
             <div class="tengah">
                 <a class="tombol tombol-garis" href="{{ route('layanan.daftar') }}">Lihat Semua Layanan <x-publik.ikon nama="panah-kanan" :ukuran="16" /></a>
             </div>
+        </div>
+    </section>
+
+    <section class="bagian" id="alur-layanan" aria-labelledby="judul-alur">
+        <div class="wadah">
+            <div class="judul-bagian akan-muncul">
+                <p class="eyebrow">Mudah dan transparan</p>
+                <h2 id="judul-alur">Cara Mengajukan Permohonan</h2>
+                <p>Empat langkah yang sama untuk seluruh layanan, dari akun warga sampai pengambilan surat di balai desa.</p>
+            </div>
+            <ol class="alur-layanan">
+                @foreach ($langkah as $indeks => $item)
+                    <li class="langkah-layanan akan-muncul" style="--jeda: {{ $indeks * 80 }}ms">
+                        <span class="langkah-nomor">LANGKAH {{ str_pad((string) ($indeks + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                        <span class="langkah-ikon"><x-publik.ikon :nama="$item['ikon']" :ukuran="20" /></span>
+                        <h3>{{ $item['judul'] }}</h3>
+                        <p>{{ $item['deskripsi'] }}</p>
+                    </li>
+                @endforeach
+            </ol>
+            <p class="alur-catatan"><x-publik.ikon nama="peringatan" :ukuran="15" /> Pastikan data dan dokumen sesuai sebelum mengirim. Perbaikan dapat dilakukan bila petugas memintanya.</p>
         </div>
     </section>
 

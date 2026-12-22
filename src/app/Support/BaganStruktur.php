@@ -265,13 +265,16 @@ class BaganStruktur
             $slot = self::SLOT[$kunci];
             $data = $terisi[$kunci] ?? null;
             $nama = filled($data['nama'] ?? null) ? trim((string) $data['nama']) : null;
+            $jabatan = filled($data['jabatan'] ?? null)
+                ? trim((string) $data['jabatan'])
+                : $slot['jabatan'];
             $deskripsi = filled($data['deskripsi'] ?? null)
                 ? trim((string) $data['deskripsi'])
                 : $slot['deskripsi'];
 
             return [
                 'kunci' => $kunci,
-                'jabatan' => $slot['jabatan'],
+                'jabatan' => $jabatan,
                 'nama' => $nama,
                 'ikon' => filled($data['ikon'] ?? null) ? (string) $data['ikon'] : $slot['ikon'],
                 'deskripsi' => $deskripsi,
@@ -280,7 +283,7 @@ class BaganStruktur
                 'tingkat' => $slot['tingkat'],
                 'inisial' => filled($data['inisial'] ?? null)
                     ? (string) $data['inisial']
-                    : self::inisial($nama ?: $slot['jabatan']),
+                    : self::inisial($nama ?: $jabatan),
                 'indeks' => $nomor++,
                 'terisi' => $data !== null,
             ];

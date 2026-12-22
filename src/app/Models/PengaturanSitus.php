@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\PenyimpananPublik;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Throwable;
@@ -52,26 +52,27 @@ class PengaturanSitus extends Model
     /** URL logo unggahan; dipakai header publik, favicon, panel admin, dan semua halaman login. */
     public function logoUrl(): ?string
     {
-        return filled($this->logo) ? Storage::disk('public')->url($this->logo) : null;
+        return PenyimpananPublik::url($this->logo);
     }
 
     /** URL favicon khusus; bila belum diunggah, logo dipakai sebagai ikon tab. */
     public function faviconUrl(): ?string
     {
         $jalur = filled($this->favicon) ? $this->favicon : $this->logo;
+        $url = PenyimpananPublik::url($jalur);
 
-        if (blank($jalur)) {
+        if ($url === null) {
             return null;
         }
 
         // Versi berubah saat berkas diganti agar favicon lama tidak tersangkut di cache peramban.
-        return Storage::disk('public')->url($jalur).'?v='.substr(md5((string) $jalur), 0, 8);
+        return $url.'?v='.substr(md5((string) $jalur), 0, 8);
     }
 
     /** URL foto kantor unggahan; jatuh ke ilustrasi bawaan bila kosong. */
     public function fotoUrl(): ?string
     {
-        return filled($this->foto_beranda) ? Storage::disk('public')->url($this->foto_beranda) : null;
+        return PenyimpananPublik::url($this->foto_beranda);
     }
 
     /**
@@ -179,7 +180,7 @@ class PengaturanSitus extends Model
                 'ikon' => (string) ($item['ikon'] ?? 'dokumen'),
                 'deskripsi' => trim((string) ($item['deskripsi'] ?? '')),
                 'foto' => $foto,
-                'foto_url' => $foto ? Storage::disk('public')->url($foto) : null,
+                'foto_url' => PenyimpananPublik::url($foto),
                 'tingkat' => $tingkat,
                 'inisial' => $this->inisialDari($nama ?: $jabatan),
             ];

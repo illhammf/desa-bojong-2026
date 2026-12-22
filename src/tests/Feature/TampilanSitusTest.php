@@ -50,6 +50,23 @@ it('memakai logo unggahan pada halaman masuk warga dan panel admin', function ()
         ->assertSee('storage/situs/logo-uji.png', false);
 });
 
+it('menyamakan label dan peringatan keamanan pada login warga dan petugas', function () {
+    foreach (['/masuk', '/admin/login'] as $jalur) {
+        $this->get($jalur)
+            ->assertOk()
+            ->assertSee('Peringatan keamanan dan privasi')
+            ->assertSee('Area ini dan seluruh aktivitas di dalamnya dipantau administrator')
+            ->assertSee('Data pribadi Anda bersifat privat')
+            ->assertSee('jangan bagikan kata sandi kepada siapa pun.');
+    }
+
+    $this->get('/admin/login')
+        ->assertOk()
+        ->assertSee('Masuk ke Sistem')
+        ->assertSee('Ingat saya di perangkat ini')
+        ->assertSee('Kata Sandi');
+});
+
 it('menampilkan jam layanan dari pengaturan pada beranda, masuk warga, dan panel admin', function () {
     $jam = "Senin - Jumat: 07.30 - 16.00 WIB\nSabtu: 08.00 - 12.00 WIB";
     PengaturanSitus::ambil()->update(['jam_layanan' => $jam]);

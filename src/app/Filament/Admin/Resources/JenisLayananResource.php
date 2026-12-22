@@ -71,6 +71,7 @@ class JenisLayananResource extends Resource
                             ->disk('public')
                             ->directory('layanan')
                             ->visibility('public')
+                            ->fetchFileInformation(false)
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => OptimasiGambar::simpan($file, 'layanan', 1280, 82))
                             ->maxSize(3072)

@@ -4,13 +4,13 @@ namespace App\Filament\Admin\Pages;
 
 use App\Models\PengaturanSitus;
 use App\Support\OptimasiGambar;
+use App\Support\PenyimpananPublik;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class PengaturanSitusPage extends Page implements HasForms
@@ -65,6 +65,7 @@ class PengaturanSitusPage extends Page implements HasForms
                             ->disk('public')
                             ->directory('situs')
                             ->visibility('public')
+                            ->fetchFileInformation(false)
                             ->maxSize(2048)
                             ->imagePreviewHeight('130')
                             ->helperText('Maksimal 2 MB. Dipakai juga sebagai ikon tab browser.'),
@@ -73,6 +74,7 @@ class PengaturanSitusPage extends Page implements HasForms
                             ->disk('public')
                             ->directory('situs')
                             ->visibility('public')
+                            ->fetchFileInformation(false)
                             ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml', 'image/x-icon', 'image/vnd.microsoft.icon'])
                             ->maxSize(1024)
                             ->imagePreviewHeight('56')
@@ -86,6 +88,7 @@ class PengaturanSitusPage extends Page implements HasForms
                             ->disk('public')
                             ->directory('situs')
                             ->visibility('public')
+                            ->fetchFileInformation(false)
                             ->maxSize(2048)
                             ->imagePreviewHeight('160')
                             ->helperText('Foto kantor balai desa pada bagian atas beranda.'),
@@ -193,6 +196,7 @@ class PengaturanSitusPage extends Page implements HasForms
                                     ->disk('public')
                                     ->directory('struktur')
                                     ->visibility('public')
+                                    ->fetchFileInformation(false)
                                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                                     ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => OptimasiGambar::simpan($file, 'struktur', 1000, 82))
                                     ->maxSize(3072)
@@ -272,7 +276,7 @@ class PengaturanSitusPage extends Page implements HasForms
         // Ganti logo/favicon/foto berarti berkas lama tidak lagi dirujuk halaman mana pun.
         foreach ($berkasLama as $kolom => $jalur) {
             if (filled($jalur) && $pengaturan->{$kolom} !== $jalur) {
-                Storage::disk('public')->delete($jalur);
+                PenyimpananPublik::hapus($jalur);
             }
         }
 
@@ -280,7 +284,7 @@ class PengaturanSitusPage extends Page implements HasForms
             ->pluck('foto')->filter(fn ($jalur) => is_string($jalur) && $jalur !== '')->unique();
 
         foreach ($fotoStrukturLama->diff($fotoStrukturBaru) as $jalur) {
-            Storage::disk('public')->delete($jalur);
+            PenyimpananPublik::hapus($jalur);
         }
 
         Notification::make()

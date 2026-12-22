@@ -1,4 +1,4 @@
-@props(['layanan'])
+@props(['layanan', 'animasi' => false, 'jeda' => 0])
 
 @php
     $kategori = $layanan->kategori ?: 'Layanan Umum';
@@ -12,7 +12,11 @@
     };
 @endphp
 
-<article class="kartu-layanan {{ $layanan->fotoUrl() ? 'kartu-layanan-berfoto' : '' }}" data-kata-layanan="{{ mb_strtolower($layanan->nama_layanan.' '.$kategori.' '.$layanan->deskripsi) }}">
+<article
+    class="kartu-layanan {{ $layanan->fotoUrl() ? 'kartu-layanan-berfoto' : '' }} {{ $animasi ? 'akan-muncul' : '' }}"
+    @if ($animasi) style="--jeda: {{ (int) $jeda }}ms" @endif
+    data-kata-layanan="{{ mb_strtolower($layanan->nama_layanan.' '.$kategori.' '.$layanan->deskripsi) }}"
+>
     @if ($layanan->fotoUrl())
         <a class="kartu-layanan-media" href="{{ route('layanan.detail', $slug) }}" tabindex="-1" aria-hidden="true">
             <img src="{{ $layanan->fotoUrl() }}" alt="" loading="lazy" width="640" height="360">

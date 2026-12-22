@@ -222,6 +222,29 @@ test.describe('halaman publik', () => {
         expect(kotakSejahtera.x).toBeGreaterThan(kotakPelayanan.x);
         expect(kotakPemerintahan.x).toBeGreaterThan(kotakSejahtera.x);
         expect(kotakSekretaris.x).toBeGreaterThan(kotakPemerintahan.x);
+
+        const wadah = page.locator('[data-bagan-gulir]');
+        const bisaDigulir = await wadah.evaluate((elemen) => elemen.scrollWidth > elemen.clientWidth + 4);
+        expect(bisaDigulir).toBe(false);
+        await expect(wadah).toHaveAttribute('data-bisa-gulir', 'false');
+        await expect(page.locator('[data-bagan-petunjuk]')).toBeHidden();
+    });
+
+    test('beranda menampilkan layanan sebelum alur pengajuan', async ({ page }) => {
+        await kunjungi(page, '/');
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+
+        const layanan = page.locator('#judul-layanan');
+        const alur = page.locator('#judul-alur');
+        await expect(layanan).toBeVisible();
+        await expect(alur).toBeVisible();
+
+        const [kotakLayanan, kotakAlur] = await Promise.all([
+            layanan.boundingBox(),
+            alur.boundingBox(),
+        ]);
+
+        expect(kotakLayanan.y).toBeLessThan(kotakAlur.y);
     });
 
     test('beranda tidak mengulang bagan struktur yang sudah ada di halaman profil', async ({ page }) => {
