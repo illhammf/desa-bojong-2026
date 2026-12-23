@@ -11,7 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
-use Mockery;
+use Tests\Support\Skenario;
 
 uses(RefreshDatabase::class);
 
@@ -74,7 +74,8 @@ it('model tetap aman saat URL atau pemeriksaan berkas gagal', function () {
     expect($situs->logoUrl())->toBeNull()
         ->and($situs->faviconUrl())->toBeNull()
         ->and($situs->fotoUrl())->toBeNull()
-        ->and($situs->strukturTampil()[0]['foto_url'] ?? 'x')->toBeNull();
+        ->and(array_key_exists('foto_url', $situs->strukturTampil()[0]))->toBeTrue()
+        ->and($situs->strukturTampil()[0]['foto_url'])->toBeNull();
 
     $berita = new Berita(['gambar' => 'berita/kabar-uji.webp']);
 
@@ -117,9 +118,9 @@ it('halaman Pengaturan Situs terbuka walau metadata pratinjau berkas gagal dibac
 
     diskPublikRusak();
 
-    $this->actingAs(\Tests\Support\Skenario::user('admin'));
+    $this->actingAs(Skenario::user('admin'));
 
-    Livewire::test(PengaturanSitusPage::class)
-        ->assertOk()
-        ->assertFormSet(['logo' => 'situs/logo-uji.png']);
+    $uji = Livewire::test(PengaturanSitusPage::class)->assertOk();
+
+    expect($uji->get('data.logo'))->toBeArray()->toContain('situs/logo-uji.png');
 });

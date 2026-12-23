@@ -65,7 +65,6 @@ class PengaturanSitusPage extends Page implements HasForms
                             ->disk('public')
                             ->directory('situs')
                             ->visibility('public')
-                            ->fetchFileInformation(false)
                             ->maxSize(2048)
                             ->imagePreviewHeight('130')
                             ->helperText('Maksimal 2 MB. Dipakai juga sebagai ikon tab browser.'),
@@ -74,7 +73,6 @@ class PengaturanSitusPage extends Page implements HasForms
                             ->disk('public')
                             ->directory('situs')
                             ->visibility('public')
-                            ->fetchFileInformation(false)
                             ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml', 'image/x-icon', 'image/vnd.microsoft.icon'])
                             ->maxSize(1024)
                             ->imagePreviewHeight('56')
@@ -88,7 +86,6 @@ class PengaturanSitusPage extends Page implements HasForms
                             ->disk('public')
                             ->directory('situs')
                             ->visibility('public')
-                            ->fetchFileInformation(false)
                             ->maxSize(2048)
                             ->imagePreviewHeight('160')
                             ->helperText('Foto kantor balai desa pada bagian atas beranda.'),
@@ -196,7 +193,6 @@ class PengaturanSitusPage extends Page implements HasForms
                                     ->disk('public')
                                     ->directory('struktur')
                                     ->visibility('public')
-                                    ->fetchFileInformation(false)
                                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                                     ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => OptimasiGambar::simpan($file, 'struktur', 1000, 82))
                                     ->maxSize(3072)

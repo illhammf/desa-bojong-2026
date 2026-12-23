@@ -21,8 +21,10 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Enums\Alignment;
 use Filament\Support\Enums\VerticalAlignment;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Role;
@@ -89,7 +91,25 @@ class AppServiceProvider extends ServiceProvider
         // Disk publik produksi S3 memakai throw => true. Pembacaan ukuran/tipe
         // berkas pratinjau tidak boleh membuat halaman panel gagal dimuat.
         FileUpload::configureUsing(function (FileUpload $component): void {
-            $component->getUploadedFileUsing(static function (BaseFileUpload $component, string $file, string | array | null $storedFileNames): ?array {
+            // Paket joshembling/image-optimizer mengganti BaseFileUpload bawaan lewat alias
+            // sehingga fetchFileInformation() tidak tersedia. Ganti kait hidrasi dan pratinjau
+            // di sini agar pemeriksaan berkas S3 yang gagal tidak membuat halaman 500.
+            $component->afterStateHydrated(static function (BaseFileUpload $component, string|array|null $state): void {
+                if (blank($state)) {
+                    $component->state([]);
+
+                    return;
+                }
+
+                $files = collect(Arr::wrap($state))
+                    ->filter(fn ($file): bool => is_string($file) && trim($file) !== '')
+                    ->mapWithKeys(fn (string $file): array => [((string) Str::uuid()) => $file])
+                    ->all();
+
+                $component->state($files);
+            });
+
+            $component->getUploadedFileUsing(static function (BaseFileUpload $component, string $file, string|array|null $storedFileNames): ?array {
                 try {
                     $storage = $component->getDisk();
                     $shouldFetch = $component->shouldFetchFileInformation();

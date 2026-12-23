@@ -102,7 +102,6 @@ class EditProfile extends BaseEditProfile
                             ->panelAspectRatio('5:4')
                             ->panelLayout('integrated')
                             ->inlineLabel(false)
-                            ->fetchFileInformation(false)
                             ->optimize('webp'),
                     ])
                     ->columnSpan(2)

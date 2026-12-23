@@ -9306,3 +9306,36 @@ html[data-tema="gelap"] .kotak-info a {
         background: color-mix(in srgb, var(--kertas) 94%, var(--ungu-100));
     }
 }
+
+/* ==========================================================================
+   Penyeimbang urutan CSS bagan: ukuran media puncak mengikuti breakpoint
+   (aturan dasar .bagan-puncak berada setelah blok @media sebelumnya)
+   ========================================================================== */
+@media (min-width: 1024px) {
+    .bagan-puncak .unit-struktur-media {
+        flex-basis: 156px;
+        width: 156px;
+        min-height: 144px;
+    }
+}
+
+@media (max-width: 560px) {
+    .bagan-puncak .unit-struktur-media {
+        flex-basis: 104px;
+        width: 104px;
+        min-height: 104px;
+    }
+
+    .bagan-puncak .unit-struktur-isi {
+        gap: 3px;
+        padding: 12px 14px;
+    }
+
+    .bagan-puncak .unit-struktur h3 {
+        font-size: .9rem;
+    }
+
+    .bagan-puncak .unit-struktur-nama {
+        font-size: .78rem;
+    }
+}
