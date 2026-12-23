@@ -44,7 +44,10 @@ class DaftarController extends Controller
         }
 
         try {
-            $user = $registrasi->daftar($masukan, $google['google_id'] ?? null);
+            $googleId = is_array($google) && is_string($google['google_id'] ?? null)
+                ? $google['google_id']
+                : null;
+            $user = $registrasi->daftar($masukan, $googleId);
         } catch (ValidationException $e) {
             // Kata sandi tidak pernah dikembalikan ke formulir.
             return back()->withErrors($e->errors())->withInput($request->except(['password', 'password_confirmation']));

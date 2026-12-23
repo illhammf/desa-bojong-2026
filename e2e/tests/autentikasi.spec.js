@@ -1,5 +1,6 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { kunjungi } from './bantuan.js';
+import { kunjungi, pastikanTanpaGulirHorizontal } from './bantuan.js';
 
 test.describe('autentikasi dan panel', () => {
     test('warga dapat masuk, melihat ruang warga, dan keluar lewat dialog', async ({ page }) => {
@@ -78,6 +79,60 @@ test.describe('peringatan keamanan login', () => {
                 expect(kotak.x).toBeGreaterThanOrEqual(0);
                 expect(kotak.x + kotak.width).toBeLessThanOrEqual(ukuran.lebar + 1);
             }
+        });
+    }
+});
+
+test.describe('pemulihan akun OTP', () => {
+    for (const lebar of [320, 390]) {
+        test(`halaman verifikasi OTP rapi dan aksesibel pada ${lebar}px`, async ({ page }) => {
+            // Pemeriksaan axe dan tata letak pada dua halaman bisa lebih lama saat
+            // seluruh suite berjalan paralel.
+            test.slow();
+
+            await page.setViewportSize({ width: lebar, height: 844 });
+
+            const galat = await kunjungi(page, '/lupa-kata-sandi');
+            expect(galat).toEqual([]);
+
+            // Email tak terdaftar tetap diarahkan ke halaman verifikasi dengan pesan seragam.
+            // Alamat dibuat unik per tes agar batas kirim 60 detik tidak saling memengaruhi.
+            const email = `tidak.terdaftar.${lebar}.${Date.now()}@uji.test`;
+            await page.fill('#email', email);
+            await page.getByRole('button', { name: /Kirim Kode OTP/i }).click();
+            await page.waitForURL('**/lupa-kata-sandi/verifikasi', { waitUntil: 'domcontentloaded' });
+
+            await expect(page.getByRole('heading', { name: 'Masukkan kode OTP' })).toBeVisible();
+            await expect(page.getByText(email)).toBeVisible();
+            await expect(page.locator('.kotak-otp-info')).toBeVisible();
+
+            const kode = page.locator('#kode');
+            await expect(kode).toHaveAttribute('inputmode', 'numeric');
+            await expect(kode).toHaveAttribute('maxlength', '6');
+            await expect(kode).toHaveAttribute('autocomplete', 'one-time-code');
+
+            // Email panjang dan kartu formulir tidak boleh terpotong di layar sempit.
+            const kotakForm = await page.locator('.auth-form').boundingBox();
+            expect(kotakForm.x).toBeGreaterThanOrEqual(0);
+            expect(kotakForm.x + kotakForm.width).toBeLessThanOrEqual(lebar + 1);
+
+            await kode.fill('12ab34');
+            await expect(kode).toHaveValue('1234');
+            await kode.fill('123456');
+            await expect(kode).toHaveValue('123456');
+
+            await expect(page.locator('[data-lihat-sandi="password"]')).toBeVisible();
+            await expect(page.locator('[data-lihat-sandi="password_confirmation"]')).toBeVisible();
+
+            await pastikanTanpaGulirHorizontal(page);
+
+            const hasil = await new AxeBuilder({ page })
+                .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+                .analyze();
+
+            const serius = hasil.violations.filter((item) => ['serious', 'critical'].includes(item.impact));
+
+            expect(serius, JSON.stringify(serius, null, 2)).toEqual([]);
         });
     }
 });

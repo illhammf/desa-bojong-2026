@@ -637,6 +637,37 @@ textarea.kendali {
     color: var(--peringatan);
 }
 
+.kotak-bahaya,
+.kotak-sukses {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-kecil);
+    font-size: .8rem;
+    line-height: 1.6;
+}
+
+.kotak-sukses {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.kotak-sukses .ikon {
+    flex: none;
+    margin-top: 1px;
+}
+
+.kotak-bahaya strong {
+    display: inline-block;
+    margin-bottom: 2px;
+}
+
+.kotak-bahaya ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+}
+
 .kotak-bahaya {
     border-color: var(--bahaya-garis);
     background: var(--bahaya-latar);
@@ -4046,6 +4077,7 @@ a.kontak-item:hover {
 .auth-samping {
     position: relative;
     display: flex;
+    min-width: 0;
     min-height: 250px;
     flex-direction: column;
     overflow: hidden;
@@ -4211,7 +4243,9 @@ a.kontak-item:hover {
 }
 
 .auth-form {
+    min-width: 0;
     padding: 24px;
+    overflow-wrap: anywhere;
 }
 
 @media (min-width: 900px) {
@@ -8482,6 +8516,64 @@ html[data-tema="gelap"] .unit-struktur-media .unit-struktur-ikon {
 .kotak-google .ikon-google {
     flex: none;
     margin-top: 2px;
+}
+
+/* Pemulihan akun: input kode OTP, info masa berlaku, dan aksi kirim ulang */
+.kotak-otp-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 16px;
+}
+
+.kotak-otp-info .ikon {
+    flex: none;
+    margin-top: 2px;
+}
+
+.halaman-auth .kendali-otp {
+    min-height: 52px;
+    padding-inline: 12px;
+    font-size: 1.35rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .38em;
+    text-align: center;
+    text-indent: .38em;
+}
+
+.kendali-otp::placeholder {
+    font-weight: 600;
+    letter-spacing: .38em;
+}
+
+.aksi-otp {
+    display: grid;
+    gap: 4px;
+    margin-top: 14px;
+}
+
+.auth-form .aksi-otp form {
+    margin-top: 0;
+}
+
+.aksi-otp .auth-lupa {
+    display: inline-flex;
+    justify-content: center;
+    padding: 6px 0;
+    text-align: center;
+}
+
+@media (max-width: 899px) {
+    .halaman-auth .kendali-otp {
+        font-size: 1.25rem;
+        letter-spacing: .3em;
+        text-indent: .3em;
+    }
+
+    .kendali-otp::placeholder {
+        letter-spacing: .3em;
+    }
 }
 
 /* ==========================================================================

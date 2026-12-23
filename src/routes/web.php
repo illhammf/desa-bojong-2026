@@ -98,11 +98,19 @@ Route::post('/daftar', [DaftarController::class, 'proses'])
     ->middleware('throttle:10,1')
     ->name('daftar.proses');
 
-// Pemulihan kata sandi dan login Google.
+// Pemulihan kata sandi (kode OTP email + tautan lama) dan login Google.
 Route::get('/lupa-kata-sandi', [LupaKataSandiController::class, 'tampilPermintaan'])->name('lupa-kata-sandi');
 Route::post('/lupa-kata-sandi', [LupaKataSandiController::class, 'kirimTautan'])
     ->middleware('throttle:6,1')
     ->name('lupa-kata-sandi.kirim');
+Route::get('/lupa-kata-sandi/verifikasi', [LupaKataSandiController::class, 'tampilVerifikasi'])
+    ->name('lupa-kata-sandi.verifikasi');
+Route::post('/lupa-kata-sandi/verifikasi', [LupaKataSandiController::class, 'verifikasiKode'])
+    ->middleware('throttle:10,1')
+    ->name('lupa-kata-sandi.verifikasi.simpan');
+Route::post('/lupa-kata-sandi/kirim-ulang', [LupaKataSandiController::class, 'kirimUlang'])
+    ->middleware('throttle:6,1')
+    ->name('lupa-kata-sandi.kirim-ulang');
 Route::get('/reset-kata-sandi/{token}', [LupaKataSandiController::class, 'tampilReset'])->name('reset-kata-sandi');
 Route::post('/reset-kata-sandi', [LupaKataSandiController::class, 'simpanReset'])
     ->middleware('throttle:6,1')

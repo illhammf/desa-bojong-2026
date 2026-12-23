@@ -563,6 +563,14 @@
         perbaruiNik();
     }
 
+    /* Kode OTP: hanya angka dan maksimal 6 digit --------------------------- */
+    pilihSemua('[data-kode-otp]').forEach((isian) => {
+        isian.addEventListener('input', () => {
+            const bersih = isian.value.replace(/\D/g, '').slice(0, 6);
+            if (isian.value !== bersih) isian.value = bersih;
+        });
+    });
+
     /* Kekuatan kata sandi --------------------------------------------------- */
     pilihSemua('[data-kekuatan-sandi]').forEach((wadah) => {
         const isian = pilih('input', wadah.parentElement) || pilih('input', wadah.closest('.bidang') || document);

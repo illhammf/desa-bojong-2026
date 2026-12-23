@@ -52,9 +52,16 @@ class RegistrasiService
     public function daftar(array $input, ?string $googleId = null): User
     {
         $data = $this->rapikan($input);
-        $dariGoogle = filled($googleId);
+        $googleId = filled($googleId) ? trim($googleId) : null;
+        $dariGoogle = $googleId !== null;
 
-        Validator::make($data, [
+        if ($dariGoogle && mb_strlen($googleId) > 255) {
+            throw ValidationException::withMessages([
+                'email' => 'Data akun Google tidak valid. Silakan ulangi masuk dengan Google.',
+            ]);
+        }
+
+        $validator = Validator::make($data, [
             'nama' => ['required', 'string', 'min:2', 'max:255'],
             'nik' => ['required', 'digits:16', Rule::unique('masyarakat', 'nik')],
             'alamat' => ['required', 'string', 'min:5', 'max:500'],
@@ -62,7 +69,17 @@ class RegistrasiService
             'no_hp' => ['required', 'regex:/^(\+62|62|0)8[0-9]{7,11}$/'],
             'password' => [$dariGoogle ? 'nullable' : 'required', 'string', 'min:8', 'max:72', 'confirmed'],
             'pernyataan' => ['accepted'],
-        ], self::PESAN, self::ATRIBUT)->validate();
+        ], self::PESAN, self::ATRIBUT);
+
+        if ($dariGoogle) {
+            $validator->after(function ($validator) use ($googleId): void {
+                if (User::where('google_id', $googleId)->exists()) {
+                    $validator->errors()->add('email', 'Akun Google ini sudah terhubung ke akun lain. Silakan masuk melalui tombol Google.');
+                }
+            });
+        }
+
+        $validator->validate();
 
         try {
             return DB::transaction(function () use ($data, $googleId, $dariGoogle) {
@@ -87,8 +104,16 @@ class RegistrasiService
                 return $user;
             });
         } catch (UniqueConstraintViolationException $e) {
-            // Pendaftaran bersamaan dengan NIK atau email yang sama: indeks unik basis data yang menentukan.
-            $nik = str_contains(strtolower($e->getMessage()), 'nik');
+            // Pendaftaran bersamaan dengan NIK, email, atau ID Google yang sama: indeks unik basis data yang menentukan.
+            $pesan = strtolower($e->getMessage());
+
+            if (str_contains($pesan, 'google_id')) {
+                throw ValidationException::withMessages([
+                    'email' => 'Akun Google ini sudah terhubung ke akun lain. Silakan masuk melalui tombol Google.',
+                ]);
+            }
+
+            $nik = str_contains($pesan, 'nik');
 
             throw ValidationException::withMessages([
                 $nik ? 'nik' : 'email' => $nik ? 'NIK sudah terdaftar pada akun lain.' : 'Email sudah digunakan.',

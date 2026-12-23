@@ -125,21 +125,35 @@ Buka <http://127.0.0.1:8000>. Panel admin ada di <http://127.0.0.1:8000/admin>.
 
 Jika memakai MariaDB/MySQL lokal, sesuaikan `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` di `src/.env`, lalu ulangi `php artisan migrate --seed`.
 
-### Login Google (opsional)
+### Login Google
 
-Login Google memakai Laravel Socialite. Isi kredensial OAuth di `src/.env`:
+Login Google memakai Laravel Socialite. Isi kredensial OAuth di `src/.env` (lokal) atau `.env.produksi` (deploy):
 
 ```dotenv
 GOOGLE_CLIENT_ID=isi-client-id.apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=isi-client-secret
-GOOGLE_REDIRECT_URI=https://desa-bojong.test/auth/google/callback
+GOOGLE_REDIRECT_URI=https://domain-anda/auth/google/callback
 ```
 
-Daftarkan redirect URI yang sama di Google Cloud Console. Bila `GOOGLE_REDIRECT_URI` dikosongkan, aplikasi memakai `${APP_URL}/auth/google/callback`. Tanpa kredensial, tombol Google tetap tampil tetapi menampilkan pesan bahwa login Google belum diaktifkan; warga tetap dapat masuk dengan email dan kata sandi.
+Di Google Cloud Console, buat OAuth client ID jenis **Web application** dan daftarkan redirect URI yang sama persis dengan `GOOGLE_REDIRECT_URI` (bila dikosongkan, aplikasi memakai `${APP_URL}/auth/google/callback`). Login hanya menerima email Google yang sudah diverifikasi. Email Google yang sudah terdaftar dihubungkan ke akun tersebut lewat `google_id`; email baru diarahkan ke `/daftar` untuk melengkapi NIK dan alamat. Tanpa kredensial, tombol Google tetap tampil tetapi menampilkan pesan bahwa login Google belum diaktifkan; warga tetap dapat masuk dengan email dan kata sandi.
 
-### Email lupa kata sandi
+### Email OTP lupa kata sandi
 
-Halaman lupa kata sandi memakai password broker Laravel dan notifikasi email. Pada pengembangan lokal, `MAIL_MAILER=log` sehingga tautan reset hanya tercatat di `src/storage/logs/laravel.log`. Untuk produksi, atur `MAIL_MAILER=smtp` beserta `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, dan `MAIL_FROM_ADDRESS`, lalu uji alur lupa kata sandi dari halaman `/lupa-kata-sandi`.
+Halaman `/lupa-kata-sandi` mengirim **kode OTP 6 digit** ke email akun aktif yang terdaftar. Kode berlaku 10 menit, hanya dapat dipakai satu kali, dibatasi 5 percobaan salah, dan dapat dikirim ulang setelah 60 detik. Respons halaman tetap sama untuk email yang tidak terdaftar agar keberadaan akun tidak bocor.
+
+Pada pengembangan lokal, `MAIL_MAILER=log` sehingga email OTP hanya tercatat di `src/storage/logs/laravel.log` dan tidak sampai ke kotak masuk. Untuk pengiriman nyata, isi variabel SMTP di `src/.env` atau `.env.produksi`:
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.domain-anda
+MAIL_PORT=587
+MAIL_USERNAME=akun-smtp@domain-anda
+MAIL_PASSWORD=kata-sandi-smtp
+MAIL_FROM_ADDRESS=no-reply@domain-anda
+MAIL_FROM_NAME="Desa Bojong"
+```
+
+Kosongkan `MAIL_SCHEME` (otomatis memakai `smtps` untuk port 465); bila memakai penyedia yang meminta skema khusus, isi `MAIL_SCHEME=smtps`. Setelah mengubah env jalankan `php artisan config:clear` atau restart kontainer, lalu uji alur `/lupa-kata-sandi`. Atur SPF/DKIM domain pengirim agar email OTP tidak masuk folder spam.
 
 ### Gambar unggahan tidak muncul
 
