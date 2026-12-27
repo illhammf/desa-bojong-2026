@@ -58,18 +58,14 @@ it('menampilkan halaman Masuk dengan data dari pengaturan situs', function () {
     $this->get('/masuk')
         ->assertOk()
         ->assertSee('<html lang="id">', false)
-        ->assertSee('Masuk ke Sistem')
+        ->assertSee('Masuk Warga')
         ->assertSee('Sistem Pelayanan Administrasi Desa Bojong')
-        ->assertSee('Jadwal Operasional Loket')
-        ->assertSee('Senin - Kamis')
-        ->assertSee('08.00 - 15.00 WIB')
-        ->assertSee('Jl. Raya Bojong No. 01')
-        ->assertSee('Kode Pos 15710')
+        ->assertSee('Layanan Mandiri Warga Desa')
         ->assertSee('name="email"', false)
         ->assertSee('name="password"', false)
         ->assertSee('data-lihat-sandi="password"', false)
         ->assertSee('aria-pressed="false"', false)
-        ->assertSee('Daftar Akun Baru')
+        ->assertSee('Daftar Akun')
         ->assertSee('Peringatan keamanan dan privasi')
         ->assertSee('dipantau administrator')
         ->assertSee('Data pribadi Anda bersifat privat')
@@ -78,17 +74,23 @@ it('menampilkan halaman Masuk dengan data dari pengaturan situs', function () {
         ->assertDontSee('NIK atau');
 });
 
-it('menampilkan telepon dan WhatsApp bila diisi, dan tetap rapi saat kosong', function () {
-    $this->get('/masuk')->assertOk()->assertDontSee('Bantuan Teknis');
+it('halaman Masuk hanya memuat identitas dan tagline di sidebar tanpa jam, alamat, atau kontak', function () {
+    $this->get('/masuk')
+        ->assertOk()
+        ->assertDontSee('Bantuan Teknis')
+        ->assertDontSee('Jadwal Operasional Loket')
+        ->assertDontSee('auth-poin', false)
+        ->assertDontSee('auth-jadwal', false);
 
     aturSitusPublik(['telepon' => '(021) 5961234', 'whatsapp' => '081200001111']);
 
     $this->get('/masuk')
         ->assertOk()
-        ->assertSee('Bantuan Teknis')
-        ->assertDontSee('Bantuan Teknis: (021) 5961234 / 081200001111')
-        ->assertSee('Telepon: (021) 5961234')
-        ->assertSee('WhatsApp: 081200001111');
+        ->assertDontSee('Bantuan Teknis')
+        ->assertDontSee('Telepon: (021) 5961234')
+        ->assertDontSee('WhatsApp: 081200001111')
+        ->assertDontSee('auth-alamat', false)
+        ->assertDontSee('auth-kontak', false);
 });
 
 it('menampilkan halaman Daftar dengan seluruh isian dan tanpa janji yang tidak ada di BRD', function () {
@@ -114,7 +116,7 @@ it('menampilkan halaman Daftar dengan seluruh isian dan tanpa janji yang tidak a
 it('mengosongkan semua isian opsional tanpa merusak halaman', function () {
     aturSitusPublik(['tagline' => null, 'alamat_kantor' => null, 'kode_pos' => null, 'email' => null, 'jam_layanan' => null]);
 
-    $this->get('/masuk')->assertOk()->assertDontSee('Jadwal Operasional Loket');
+    $this->get('/masuk')->assertOk()->assertDontSee('Jadwal Operasional Loket')->assertDontSee('auth-jadwal', false)->assertDontSee('auth-poin', false);
     $this->get('/daftar')->assertOk();
 });
 

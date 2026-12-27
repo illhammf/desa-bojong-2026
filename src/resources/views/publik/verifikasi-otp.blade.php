@@ -1,16 +1,11 @@
-@php
-    $namaInstansi = $situs->nama_instansi ?: 'Pemerintah Desa Bojong';
-@endphp
-
 <x-publik.kerangka judul="Verifikasi Kode OTP" judul-halaman="Verifikasi Kode OTP" deskripsi-halaman="Masukkan kode OTP dari email dan buat kata sandi baru untuk akun portal warga Desa Bojong." :bantuan-melayang="false">
     <div class="halaman-auth">
         <div class="wadah">
             <div class="auth-grid auth-grid-masuk">
                 <div class="auth-form">
                     <section aria-labelledby="judul-verifikasi">
-                        <p class="eyebrow">Verifikasi email</p>
                         <h1 id="judul-verifikasi">Masukkan kode OTP</h1>
-                        <p>Kami mengirim kode verifikasi 6 digit ke <strong>{{ $email }}</strong>. Masukkan kode tersebut lalu buat kata sandi baru Anda.</p>
+                        <p>Kami mengirim kode 6 digit ke <strong>{{ $email }}</strong>; masukkan kode tersebut lalu buat kata sandi baru.</p>
 
                         <div class="kotak-info kotak-otp-info" role="note">
                             <x-publik.ikon nama="jam" :ukuran="17" />
@@ -63,34 +58,13 @@
                         </div>
 
                         <p class="auth-kaki"><a href="{{ route('login') }}"><x-publik.ikon nama="panah-kiri" :ukuran="14" /> Kembali ke halaman masuk</a></p>
-                        <div class="kotak-info">
-                            Tidak menerima email? Periksa folder spam/promosi, tunggu 60 detik untuk mengirim ulang, atau hubungi petugas di {{ $situs->telepon ?: 'Balai Desa' }}.
-                        </div>
+                        <p class="petunjuk">Tidak menerima email? Periksa folder spam, tunggu 60 detik untuk mengirim ulang, atau hubungi petugas{{ $situs->telepon ? ' di '.$situs->telepon : '' }}.</p>
                     </section>
                 </div>
 
                 <aside class="auth-samping">
-                    <p class="eyebrow">Keamanan akun</p>
-                    <h2>Kode OTP menjaga akun tetap milik Anda.</h2>
-                    <p>Kami hanya mengirim kode ke email yang terdaftar. Selesaikan verifikasi untuk mengganti kata sandi dan kembali mengakses layanan desa.</p>
-
-                    <ul class="auth-poin">
-                        <li><x-publik.ikon nama="cek-lingkaran" :ukuran="16" /> Kode OTP hanya berlaku sekali dan kedaluwarsa dalam {{ $berlakuMenit }} menit.</li>
-                        <li><x-publik.ikon nama="cek-lingkaran" :ukuran="16" /> Kata sandi baru minimal 8 karakter dan tidak dapat ditebak.</li>
-                        <li><x-publik.ikon nama="cek-lingkaran" :ukuran="16" /> Jangan bagikan kode OTP atau kata sandi kepada siapa pun.</li>
-                    </ul>
-
-                    @if ($situs->kontak() !== '')
-                        <div class="auth-kontak">
-                            <p><strong>Bantuan Teknis</strong></p>
-                            @if ($situs->telepon)
-                                <p><a href="tel:{{ preg_replace('/[^0-9+]/', '', $situs->telepon) }}">Telepon: {{ $situs->telepon }}</a></p>
-                            @endif
-                            @if ($situs->whatsapp)
-                                <p><a href="{{ $situs->whatsappUrl() }}" target="_blank" rel="noopener">WhatsApp: {{ $situs->whatsapp }}</a></p>
-                            @endif
-                        </div>
-                    @endif
+                    <h2>{{ $situs->nama_situs ?: 'Portal Desa Bojong' }}</h2>
+                    <p>{{ $situs->tagline ?: 'Layanan Mandiri Warga Desa' }}</p>
                 </aside>
             </div>
         </div>

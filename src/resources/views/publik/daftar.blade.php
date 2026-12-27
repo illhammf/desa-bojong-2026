@@ -1,5 +1,4 @@
 @php
-    $namaInstansi = $situs->nama_instansi ?: 'Pemerintah Desa Bojong';
     $googleAktif = is_array($google ?? null) && filled($google['email'] ?? null);
 @endphp
 
@@ -8,45 +7,18 @@
         <div class="wadah">
             <div class="auth-grid auth-grid-daftar">
                 <aside class="auth-samping">
-                    <p class="eyebrow">Pendaftaran akun warga</p>
-                    <h2>{{ $situs->tagline ?: 'Layanan mandiri warga desa' }}</h2>
-                    <p>Pendaftaran ini khusus bagi warga berdomisili di Desa Bojong, Kecamatan Cikupa, Kabupaten Tangerang.</p>
-
-                    <ul class="auth-poin">
-                        <li><x-publik.ikon nama="cek-lingkaran" :ukuran="16" /> <span><strong>100% bebas biaya.</strong> Seluruh pengurusan administrasi desa tidak dipungut biaya.</span></li>
-                        <li><x-publik.ikon nama="cek-lingkaran" :ukuran="16" /> <span><strong>Siapkan KTP &amp; KK.</strong> NIK wajib 16 digit sesuai dokumen Anda.</span></li>
-                        <li><x-publik.ikon nama="cek-lingkaran" :ukuran="16" /> <span><strong>Surat fisik.</strong> Dokumen resmi tetap diambil di Balai Desa dengan cap dan tanda tangan basah.</span></li>
-                    </ul>
-
-                    <div class="auth-jadwal">
-                        <strong>Loket pendampingan</strong>
-                        <p>Kesulitan mendaftar atau NIK tidak terdeteksi? Datang ke loket pelayanan atau hubungi petugas desa.</p>
-                        @if ($situs->kontak() !== '')
-                            <p class="auth-kontak-utama">{{ $situs->kontak() }}</p>
-                        @endif
-                        @if (count($situs->jam()) > 0)
-                            <dl>
-                                @foreach ($situs->jam() as [$hari, $waktu])
-                                    <div><dt>{{ $hari }}</dt><dd>{{ $waktu }}</dd></div>
-                                @endforeach
-                            </dl>
-                        @endif
-                    </div>
-
-                    @if ($situs->alamat_kantor)
-                        <p class="auth-alamat"><x-publik.ikon nama="lokasi" :ukuran="15" /> {{ $situs->alamat_kantor }}@if ($situs->kode_pos) · Kode Pos {{ $situs->kode_pos }}@endif</p>
-                    @endif
+                    <h2>{{ $situs->nama_situs ?: 'Portal Desa Bojong' }}</h2>
+                    <p>{{ $situs->tagline ?: 'Layanan Mandiri Warga Desa' }}</p>
                 </aside>
 
                 <section class="auth-form" aria-labelledby="judul-daftar">
-                    <p class="eyebrow">Formulir mandiri</p>
                     <h1 id="judul-daftar">{{ $googleAktif ? 'Lengkapi Pendaftaran Google' : 'Daftar Akun Masyarakat' }}</h1>
-                    <p>{{ $googleAktif ? 'Email dan nama sudah diambil dari akun Google Anda. Lengkapi NIK, alamat, dan nomor HP sesuai KTP/KK untuk menyelesaikan pendaftaran.' : 'Isi data sesuai KTP/KK. Akun digunakan untuk mengajukan dan memantau permohonan layanan desa.' }}</p>
+                    <p>{{ $googleAktif ? 'Email dan nama diambil dari akun Google Anda; lengkapi NIK, alamat, dan nomor HP sesuai KTP/KK.' : 'Isi data sesuai KTP/KK untuk mengajukan dan memantau permohonan layanan desa.' }}</p>
 
                     @if ($googleAktif)
                         <div class="kotak-info kotak-google">
                             <x-publik.ikon-google :ukuran="18" />
-                            <span>Terhubung dengan Google sebagai <strong>{{ $google['email'] }}</strong>. Anda tidak perlu membuat kata sandi; masuk berikutnya dapat memakai tombol Google.</span>
+                            <span>Terhubung dengan Google sebagai <strong>{{ $google['email'] }}</strong>. Anda tidak perlu membuat kata sandi untuk akun ini.</span>
                         </div>
                     @endif
 
@@ -121,16 +93,15 @@
                         <div class="kotak-pernyataan">
                             <label class="cek">
                                 <input type="checkbox" name="pernyataan" value="1" @checked(old('pernyataan')) aria-invalid="{{ $errors->has('pernyataan') ? 'true' : 'false' }}">
-                                <span>Saya menyatakan dengan sadar bahwa data kependudukan (nama dan NIK) yang saya masukkan adalah sah dan benar milik saya pribadi sebagai warga Desa Bojong. Saya bersedia bertanggung jawab sesuai hukum jika memberikan data palsu.</span>
+                                <span>Saya menyatakan data di atas benar milik saya dan bersedia bertanggung jawab. Surat resmi diambil di Balai Desa dengan cap dan tanda tangan basah.</span>
                             </label>
                             @error('pernyataan')<p class="galat" role="alert">{{ $message }}</p>@enderror
                         </div>
 
-                        <button type="submit" class="tombol tombol-utama tombol-blok">{{ $googleAktif ? 'Selesaikan Pendaftaran' : 'Daftar Akun Masyarakat' }} <x-publik.ikon nama="panah-kanan" :ukuran="16" /></button>
+                        <button type="submit" class="tombol tombol-utama tombol-blok">{{ $googleAktif ? 'Selesaikan Pendaftaran' : 'Daftar Akun' }} <x-publik.ikon nama="panah-kanan" :ukuran="16" /></button>
                     </form>
 
-                    <p class="auth-kaki">Sudah memiliki akun terdaftar? <a href="{{ route('login') }}">Masuk</a></p>
-                    <div class="kotak-info">Data pribadi Anda dilindungi Undang-Undang Perlindungan Data Pribadi (UU PDP). Sistem pelayanan ini dikelola oleh {{ $namaInstansi }}.</div>
+                    <p class="auth-kaki">Sudah punya akun? <a href="{{ route('login') }}">Masuk</a></p>
                 </section>
             </div>
         </div>

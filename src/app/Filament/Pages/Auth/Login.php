@@ -31,6 +31,6 @@ class Login extends HalamanLogin
 
     protected function getAuthenticateFormAction(): Action
     {
-        return parent::getAuthenticateFormAction()->label('Masuk ke Sistem');
+        return parent::getAuthenticateFormAction()->label('Masuk Petugas');
     }
 }

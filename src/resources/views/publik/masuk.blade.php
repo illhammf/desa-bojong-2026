@@ -1,15 +1,10 @@
-@php
-    $namaInstansi = $situs->nama_instansi ?: 'Pemerintah Desa Bojong';
-@endphp
-
-<x-publik.kerangka judul="Masuk" judul-halaman="Masuk ke Portal Warga" deskripsi-halaman="Masuk ke akun warga untuk mengajukan dan memantau layanan administrasi Desa Bojong." :bantuan-melayang="false">
+<x-publik.kerangka judul="Masuk" judul-halaman="Masuk" deskripsi-halaman="Masuk ke akun warga untuk mengajukan dan memantau layanan administrasi Desa Bojong." :bantuan-melayang="false">
     <div class="halaman-auth">
         <div class="wadah">
             <div class="auth-grid auth-grid-masuk">
                 <div class="auth-form">
-                    <p class="eyebrow">Portal layanan mandiri</p>
-                    <h1>{{ $situs->nama_situs ?: 'Masuk ke Portal Warga' }}</h1>
-                    <p>Masukkan email dan kata sandi akun warga Anda untuk melanjutkan.</p>
+                    <h1>Masuk</h1>
+                    <p>Masuk dengan email dan kata sandi akun warga Desa Bojong.</p>
 
                     <div class="peringatan-keamanan-auth" role="note">
                         <span class="peringatan-keamanan-auth-ikon" aria-hidden="true">
@@ -60,62 +55,15 @@
                             <a class="auth-lupa" href="{{ route('lupa-kata-sandi') }}">Lupa kata sandi?</a>
                         </div>
 
-                        <button type="submit" class="tombol tombol-utama tombol-blok">Masuk ke Sistem <x-publik.ikon nama="panah-kanan" :ukuran="16" /></button>
+                        <button type="submit" class="tombol tombol-utama tombol-blok">Masuk Warga <x-publik.ikon nama="panah-kanan" :ukuran="16" /></button>
                     </form>
 
-                    <div class="auth-pemisah"><span>atau masuk dengan</span></div>
-                    <a class="tombol tombol-garis tombol-blok auth-google" href="{{ route('google.redirect') }}">
-                        <x-publik.ikon-google :ukuran="19" />
-                        Lanjutkan dengan Google
-                    </a>
-                    @if (session('google_belum_dikonfigurasi'))
-                        <p class="petunjuk auth-catatan-google">Login Google belum diaktifkan oleh pengelola desa.</p>
-                    @endif
-
-                    <p class="auth-kaki">Belum memiliki akun warga? <a href="{{ route('daftar') }}">Daftar Akun Baru</a></p>
-
-                    <div class="kotak-info">
-                        Warga yang belum memiliki akun dapat mendaftar dengan NIK yang terdaftar pada Kartu Keluarga Desa Bojong, atau meminta bantuan pendaftaran langsung di Loket Pelayanan Balai Desa Bojong.
-                    </div>
+                    <p class="auth-kaki">Belum punya akun? <a href="{{ route('daftar') }}">Daftar Akun</a></p>
                 </div>
 
                 <aside class="auth-samping">
-                    <p class="eyebrow">Pusat pelayanan publik</p>
-                    <h2>{{ $situs->tagline ?: 'Layanan mandiri warga desa' }}</h2>
-                    <p>Ajukan surat administrasi, pantau prosesnya, dan siapkan pengambilan di Balai Desa dalam satu akun warga.</p>
-
-                    <ul class="auth-poin">
-                        <li><x-publik.ikon nama="cek-lingkaran" :ukuran="16" /> Persyaratan jelas sebelum mengajukan.</li>
-                        <li><x-publik.ikon nama="cek-lingkaran" :ukuran="16" /> Status permohonan dapat dipantau daring.</li>
-                        <li><x-publik.ikon nama="cek-lingkaran" :ukuran="16" /> Data hanya diakses pemohon dan petugas.</li>
-                    </ul>
-
-                    @if (count($situs->jam()) > 0)
-                        <div class="auth-jadwal">
-                            <strong>Jadwal Operasional Loket</strong>
-                            <dl>
-                                @foreach ($situs->jam() as [$hari, $waktu])
-                                    <div><dt>{{ $hari }}</dt><dd>{{ $waktu }}</dd></div>
-                                @endforeach
-                            </dl>
-                        </div>
-                    @endif
-
-                    @if ($situs->alamat_kantor)
-                        <p class="auth-alamat"><x-publik.ikon nama="lokasi" :ukuran="15" /> {{ $situs->alamat_kantor }}@if ($situs->kode_pos) · Kode Pos {{ $situs->kode_pos }}@endif</p>
-                    @endif
-
-                    @if ($situs->kontak() !== '')
-                        <div class="auth-kontak">
-                            <p><strong>Bantuan Teknis</strong></p>
-                            @if ($situs->telepon)
-                                <p><a href="tel:{{ preg_replace('/[^0-9+]/', '', $situs->telepon) }}">Telepon: {{ $situs->telepon }}</a></p>
-                            @endif
-                            @if ($situs->whatsapp)
-                                <p><a href="{{ $situs->whatsappUrl() }}" target="_blank" rel="noopener">WhatsApp: {{ $situs->whatsapp }}</a></p>
-                            @endif
-                        </div>
-                    @endif
+                    <h2>{{ $situs->nama_situs ?: 'Portal Desa Bojong' }}</h2>
+                    <p>{{ $situs->tagline ?: 'Layanan Mandiri Warga Desa' }}</p>
                 </aside>
             </div>
         </div>

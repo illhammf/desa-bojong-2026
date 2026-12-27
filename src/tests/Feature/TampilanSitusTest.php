@@ -62,12 +62,12 @@ it('menyamakan label dan peringatan keamanan pada login warga dan petugas', func
 
     $this->get('/admin/login')
         ->assertOk()
-        ->assertSee('Masuk ke Sistem')
+        ->assertSee('Masuk Petugas')
         ->assertSee('Ingat saya di perangkat ini')
         ->assertSee('Kata Sandi');
 });
 
-it('menampilkan jam layanan dari pengaturan pada beranda, masuk warga, dan panel admin', function () {
+it('menampilkan jam layanan dari pengaturan pada beranda dan panel admin, tanpa daftar jam di sidebar auth', function () {
     $jam = "Senin - Jumat: 07.30 - 16.00 WIB\nSabtu: 08.00 - 12.00 WIB";
     PengaturanSitus::ambil()->update(['jam_layanan' => $jam]);
     PengaturanSitus::lupakan();
@@ -78,13 +78,13 @@ it('menampilkan jam layanan dari pengaturan pada beranda, masuk warga, dan panel
 
     $this->get('/masuk')
         ->assertOk()
-        ->assertSee('Senin - Jumat: 07.30 - 16.00 WIB')
-        ->assertSee('Sabtu')
-        ->assertSee('08.00 - 12.00 WIB');
+        ->assertDontSee('Sabtu: 08.00 - 12.00 WIB')
+        ->assertDontSee('auth-jadwal', false);
 
     $this->get('/admin/login')
         ->assertOk()
-        ->assertSee('Senin - Jumat: 07.30 - 16.00 WIB');
+        ->assertDontSee('Senin - Jumat: 07.30 - 16.00 WIB')
+        ->assertDontSee('Sabtu: 08.00 - 12.00 WIB');
 });
 
 it('menampilkan jam layanan yang sama pada dashboard pengelola', function () {

@@ -8,7 +8,7 @@ test.describe('autentikasi dan panel', () => {
 
         await page.fill('#email', 'warga@demo.test');
         await page.fill('#password', 'password');
-        await page.getByRole('button', { name: /Masuk ke Sistem/i }).click();
+        await page.getByRole('button', { name: /Masuk Warga/i }).click();
 
         await page.waitForURL('**/beranda');
         await expect(page.getByRole('heading', { name: /Selamat Datang, Ahmad Subagja/i })).toBeVisible();
@@ -45,7 +45,7 @@ test.describe('autentikasi dan panel', () => {
         await page.goto('/masuk');
         await page.fill('#email', 'warga@demo.test');
         await page.fill('#password', 'password');
-        await page.getByRole('button', { name: /Masuk ke Sistem/i }).click();
+        await page.getByRole('button', { name: /Masuk Warga/i }).click();
         await page.waitForURL('**/beranda');
 
         const respons = await page.goto('/admin');
@@ -81,6 +81,54 @@ test.describe('peringatan keamanan login', () => {
             }
         });
     }
+});
+
+test.describe('tata letak login seluler', () => {
+    test('login warga dan petugas memakai panel identitas ringkas di atas formulir', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+
+        const gaya = [];
+
+        for (const jalur of ['/masuk', '/admin/login']) {
+            await page.goto(jalur, { waitUntil: 'domcontentloaded' });
+
+            const ukuran = await page.evaluate(() => {
+                const panel = document.querySelector('.auth-samping, .fi-sisi-auth');
+                const form = document.querySelector('.auth-form, .fi-sisi-auth-form');
+                const judulPanel = panel.querySelector('h2');
+                const judulForm = document.querySelector('.auth-form h1, .fi-sisi-auth-form h2');
+                const kotakPanel = panel.getBoundingClientRect();
+                const kotakForm = form.getBoundingClientRect();
+                const gayaPanel = getComputedStyle(judulPanel);
+                const gayaJudul = getComputedStyle(judulForm);
+
+                return {
+                    panelBawah: kotakPanel.bottom,
+                    formAtas: kotakForm.top,
+                    tinggiPanel: kotakPanel.height,
+                    fontPanel: gayaPanel.fontFamily,
+                    fontJudul: gayaJudul.fontFamily,
+                    bobotPanel: gayaPanel.fontWeight,
+                    bobotJudul: gayaJudul.fontWeight,
+                    ukuranPanel: gayaPanel.fontSize,
+                    ukuranJudul: gayaJudul.fontSize,
+                };
+            });
+
+            expect(ukuran.panelBawah).toBeLessThanOrEqual(ukuran.formAtas + 1);
+            expect(ukuran.tinggiPanel).toBeLessThan(140);
+            expect(ukuran.fontPanel).toContain('Plus Jakarta Sans');
+            expect(ukuran.fontJudul).toContain('Plus Jakarta Sans');
+            expect(Number(ukuran.bobotPanel)).toBeGreaterThanOrEqual(700);
+            expect(Number(ukuran.bobotJudul)).toBeGreaterThanOrEqual(700);
+            gaya.push(ukuran);
+        }
+
+        expect(gaya[1].ukuranPanel).toBe(gaya[0].ukuranPanel);
+        expect(gaya[1].ukuranJudul).toBe(gaya[0].ukuranJudul);
+        expect(gaya[1].bobotPanel).toBe(gaya[0].bobotPanel);
+        expect(gaya[1].bobotJudul).toBe(gaya[0].bobotJudul);
+    });
 });
 
 test.describe('pemulihan akun OTP', () => {

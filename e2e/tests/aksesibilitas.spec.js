@@ -71,7 +71,7 @@ test('aksesibilitas halaman warga mode gelap', async ({ page }) => {
 
     await page.fill('#email', 'warga@demo.test');
     await page.fill('#password', 'password');
-    await page.getByRole('button', { name: /Masuk ke Sistem/i }).click();
+    await page.getByRole('button', { name: /Masuk Warga/i }).click();
     await page.waitForURL('**/beranda');
 
     for (const jalur of ['/berkas', '/biodata']) {

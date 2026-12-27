@@ -7,6 +7,7 @@ use App\Filament\Pages\Auth\Login;
 use App\Models\PengaturanSitus;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Enums\ThemeMode;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -46,7 +47,7 @@ class AdminPanelProvider extends PanelProvider
             ->passwordReset()
             ->profile(EditProfile::class, isSimple: false)
             ->defaultThemeMode(ThemeMode::Light)
-            ->font('Plus Jakarta Sans')
+            ->font('Plus Jakarta Sans', provider: LocalFontProvider::class)
             ->colors([
                 'primary' => Color::hex('#5B2A86'),
             ])

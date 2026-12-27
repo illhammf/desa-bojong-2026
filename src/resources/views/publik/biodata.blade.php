@@ -1,7 +1,3 @@
-@php
-    $terhubungGoogle = filled($warga->google_id);
-@endphp
-
 <x-publik.kerangka judul="Biodata Saya" judul-halaman="Biodata Saya" deskripsi-halaman="Perbarui nama, email, nomor HP, alamat, foto profil, dan kata sandi akun portal warga Desa Bojong." halaman-aktif="status">
     <div class="halaman-warga halaman-akun">
         <div class="wadah">
@@ -99,17 +95,6 @@
                                 <textarea id="alamat" name="alamat" class="kendali" rows="3" maxlength="500" autocomplete="street-address" required>{{ old('alamat', $masyarakat->alamat) }}</textarea>
                                 <p class="petunjuk">Tulis nama jalan, RT/RW, dan kelurahan/desa sesuai KTP atau KK.</p>
                                 @error('alamat')<p class="galat" role="alert">{{ $message }}</p>@enderror
-                            </div>
-
-                            <div class="kotak-info kotak-google">
-                                <x-publik.ikon-google :ukuran="18" />
-                                <span>
-                                    @if ($terhubungGoogle)
-                                        Akun ini terhubung dengan Google. Perubahan email tidak memutus tautan Google; Anda tetap dapat masuk lewat tombol Google.
-                                    @else
-                                        Ingin masuk lebih cepat? Gunakan tombol “Lanjutkan dengan Google” di halaman masuk untuk menghubungkan akun ini.
-                                    @endif
-                                </span>
                             </div>
 
                             <button type="submit" class="tombol tombol-utama">Simpan Biodata <x-publik.ikon nama="panah-kanan" :ukuran="16" /></button>

@@ -1,5 +1,9 @@
 @props(['nama' => 'dokumen', 'ukuran' => 20, 'kelas' => ''])
 
+@php
+    $kelas = trim($kelas . ($nama === 'whatsapp' ? ' ikon-whatsapp' : ''));
+@endphp
+
 <svg {{ $attributes->merge(['class' => 'ikon ' . $kelas, 'width' => $ukuran, 'height' => $ukuran, 'viewBox' => '0 0 24 24', 'fill' => 'none', 'stroke' => 'currentColor', 'stroke-width' => '1.75', 'stroke-linecap' => 'round', 'stroke-linejoin' => 'round', 'aria-hidden' => 'true', 'focusable' => 'false']) }}>
     @switch($nama)
         @case('beranda')

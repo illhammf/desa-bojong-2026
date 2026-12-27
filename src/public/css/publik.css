@@ -3979,7 +3979,7 @@ a.kontak-item:hover {
 
 /* Autentikasi -------------------------------------------------------------- */
 .halaman-auth {
-    padding-block: 28px 56px;
+    padding-block: 14px 32px;
     background:
         radial-gradient(800px 400px at 10% 0%, rgba(124, 58, 237, .07), transparent 60%),
         var(--latar);
@@ -3992,85 +3992,33 @@ a.kontak-item:hover {
     margin-inline: auto;
     overflow: hidden;
     border: 1px solid var(--garis);
-    border-radius: var(--radius-besar);
+    border-radius: 12px;
     background: var(--kertas-putih);
     box-shadow: var(--bayang-sedang);
 }
 
+.auth-grid > .auth-samping {
+    order: 1;
+}
+
+.auth-grid > .auth-form {
+    order: 2;
+}
+
 @media (min-width: 900px) {
-    .auth-grid {
-        grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    .halaman-auth {
+        padding-block: 28px 56px;
     }
 
-    .auth-grid-masuk .auth-samping {
-        order: -1;
+    .auth-grid {
+        grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+        border-radius: 16px;
     }
 }
 
 @media (max-width: 899px) {
-    .halaman-auth {
-        padding-block: 14px 40px;
-    }
-
-    .auth-grid {
-        border-radius: var(--radius);
-    }
-
-    .auth-form {
-        padding: 22px 20px 24px;
-    }
-
-    .auth-form h1 {
-        font-size: clamp(1.35rem, 6.4vw, 1.75rem);
-        line-height: 1.15;
-    }
-
     .halaman-auth .kendali {
         font-size: 1rem;
-    }
-
-    .auth-form form {
-        margin-top: 18px;
-    }
-
-    .auth-samping {
-        min-height: 0;
-        padding: 24px 20px;
-    }
-
-    .auth-samping h2 {
-        font-size: clamp(1.35rem, 6vw, 1.7rem);
-    }
-
-    .auth-samping > p {
-        font-size: .8rem;
-    }
-
-    .auth-jadwal {
-        margin-top: 16px;
-        padding-top: 14px;
-    }
-
-    .auth-kontak {
-        margin-top: 16px;
-    }
-
-    .auth-baris-opsi .auth-lupa {
-        margin-left: auto;
-    }
-}
-
-@media (max-width: 380px) {
-    .halaman-auth .wadah {
-        padding-inline: 14px;
-    }
-
-    .auth-form {
-        padding: 20px 16px 22px;
-    }
-
-    .auth-samping {
-        padding: 22px 16px;
     }
 }
 
@@ -4078,11 +4026,11 @@ a.kontak-item:hover {
     position: relative;
     display: flex;
     min-width: 0;
-    min-height: 250px;
+    min-height: 0;
     flex-direction: column;
     overflow: hidden;
-    padding: 26px;
-    background: var(--ungu-950);
+    padding: 20px 20px 22px;
+    background: linear-gradient(160deg, #4a2070 0%, #2e1249 58%, #1f0b33 100%);
     color: rgba(255, 253, 249, .74);
 }
 
@@ -4095,14 +4043,25 @@ a.kontak-item:hover {
 
 .auth-samping::before {
     position: absolute;
-    top: -100px;
-    right: -80px;
-    width: 280px;
-    height: 280px;
-    border: 1px solid rgba(124, 58, 237, .16);
+    top: -88px;
+    right: -56px;
+    width: 200px;
+    height: 200px;
+    border: 1px solid rgba(124, 58, 237, .2);
     border-radius: 50%;
-    box-shadow: 0 0 0 30px rgba(124, 58, 237, .05), 0 0 0 64px rgba(124, 58, 237, .04);
+    box-shadow: 0 0 0 22px rgba(124, 58, 237, .06), 0 0 0 48px rgba(124, 58, 237, .045);
     content: '';
+}
+
+@media (min-width: 900px) {
+    .auth-samping::before {
+        top: -100px;
+        right: -80px;
+        width: 280px;
+        height: 280px;
+        border-color: rgba(124, 58, 237, .16);
+        box-shadow: 0 0 0 30px rgba(124, 58, 237, .05), 0 0 0 64px rgba(124, 58, 237, .04);
+    }
 }
 
 .auth-samping > * {
@@ -4119,18 +4078,35 @@ a.kontak-item:hover {
 }
 
 .auth-samping h2 {
-    max-width: 330px;
-    margin-bottom: 10px;
+    max-width: none;
+    margin-bottom: 6px;
     color: #fff;
-    font-size: clamp(1.5rem, 3vw, 2rem);
-    line-height: 1.15;
+    font-size: clamp(1.2rem, 5.2vw, 1.4rem);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -.03em;
 }
 
 .auth-samping > p {
-    max-width: 340px;
-    color: rgba(255, 253, 249, .64);
-    font-size: .82rem;
-    line-height: 1.7;
+    max-width: none;
+    color: rgba(255, 253, 249, .66);
+    font-size: .78rem;
+    line-height: 1.55;
+}
+
+@media (min-width: 900px) {
+    .auth-samping h2 {
+        max-width: 330px;
+        margin-bottom: 10px;
+        font-size: clamp(1.5rem, 3vw, 2rem);
+        line-height: 1.15;
+    }
+
+    .auth-samping > p {
+        max-width: 340px;
+        font-size: .82rem;
+        line-height: 1.7;
+    }
 }
 
 .auth-poin {
@@ -4244,7 +4220,7 @@ a.kontak-item:hover {
 
 .auth-form {
     min-width: 0;
-    padding: 24px;
+    padding: 22px 20px 24px;
     overflow-wrap: anywhere;
 }
 
@@ -4269,58 +4245,52 @@ a.kontak-item:hover {
 .peringatan-keamanan-auth {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
-    margin-top: 16px;
-    padding: 12px 13px;
-    border: 1px solid var(--peringatan-garis);
-    border-radius: var(--radius);
-    background: var(--peringatan-latar);
-    color: var(--tinta);
+    gap: 6px;
+    margin-top: 14px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--tinta-samar);
+    font-size: .67rem;
+    line-height: 1.55;
 }
 
 .peringatan-keamanan-auth-ikon {
-    display: grid;
-    width: 32px;
-    height: 32px;
+    display: inline-flex;
+    width: auto;
+    height: auto;
     flex: none;
-    place-items: center;
-    border-radius: 9px;
-    background: var(--kertas-putih);
+    margin-top: 2px;
+    border-radius: 0;
+    background: transparent;
     color: var(--emas-700);
-    box-shadow: 0 3px 10px rgba(43, 18, 63, .06);
+    box-shadow: none;
 }
 
 .peringatan-keamanan-auth strong {
-    display: block;
-    margin-bottom: 2px;
-    font-size: .76rem;
-    font-weight: 800;
-    letter-spacing: -.005em;
+    display: inline;
+    margin: 0;
+    color: var(--tinta-lembut);
+    font-size: inherit;
+    font-weight: 750;
 }
 
 .peringatan-keamanan-auth p {
     margin: 0;
-    color: var(--tinta-lembut);
-    font-size: .71rem;
-    line-height: 1.58;
-}
-
-@media (max-width: 899px) {
-    .auth-grid-masuk {
-        grid-template-columns: 1fr;
-    }
-
-    .auth-grid-masuk .auth-samping {
-        order: 2;
-    }
-
-    .auth-grid-masuk .auth-form {
-        order: 1;
-    }
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
 }
 
 .auth-form form {
     margin-top: 20px;
+}
+
+@media (max-width: 899px) {
+    .auth-form form {
+        margin-top: 18px;
+    }
 }
 
 .auth-kaki {
@@ -6287,8 +6257,7 @@ html[data-tema="gelap"] .pita-label {
 }
 
 html[data-tema="gelap"] .panel-bantuan,
-html[data-tema="gelap"] .kaki-situs,
-html[data-tema="gelap"] .auth-samping {
+html[data-tema="gelap"] .kaki-situs {
     background: #190c24;
 }
 
@@ -6359,13 +6328,12 @@ html[data-tema="gelap"] .panel-bantuan h2 {
 }
 
 html[data-tema="gelap"] .peringatan-keamanan-auth {
-    border-color: var(--peringatan-garis);
-    background: var(--peringatan-latar);
+    color: var(--tinta-samar);
 }
 
 html[data-tema="gelap"] .peringatan-keamanan-auth-ikon {
-    background: var(--kertas-putih);
-    color: var(--peringatan);
+    background: transparent;
+    color: #c9a7f0;
 }
 
 html[data-tema="gelap"] .auth-samping > p,
@@ -7716,17 +7684,33 @@ html[data-tema="gelap"] .peta-teks { fill: var(--tinta-samar); }
     width: 100%;
     min-height: 0;
     flex: 0 0 auto;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 100 / 94;
+}
+
+.bagan-sel-sekretaris .unit-struktur-media {
+    flex: 0 0 114px;
+    width: 114px;
+    min-height: 114px;
+    aspect-ratio: 1;
 }
 
 .bagan-kasi .unit-struktur-media .unit-struktur-ikon,
 .bagan-kaur .unit-struktur-media .unit-struktur-ikon,
-.bagan-dusun-isi .unit-struktur-media .unit-struktur-ikon {
+.bagan-dusun-isi .unit-struktur-media .unit-struktur-ikon,
+.bagan-sel-sekretaris .unit-struktur-media .unit-struktur-ikon {
     bottom: 7px;
     left: 7px;
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     border-radius: 8px;
+}
+
+.bagan-kasi .unit-struktur-media .unit-struktur-ikon .ikon,
+.bagan-kaur .unit-struktur-media .unit-struktur-ikon .ikon,
+.bagan-dusun-isi .unit-struktur-media .unit-struktur-ikon .ikon,
+.bagan-sel-sekretaris .unit-struktur-media .unit-struktur-ikon .ikon {
+    width: 16px;
+    height: 16px;
 }
 
 .bagan-kasi .unit-struktur-isi,
@@ -7762,7 +7746,7 @@ html[data-tema="gelap"] .peta-teks { fill: var(--tinta-samar); }
 .bagan-kaur .unit-struktur-inisial,
 .bagan-dusun-isi .unit-struktur-inisial,
 .bagan-sel-sekretaris .unit-struktur-inisial {
-    font-size: 1.8rem;
+    font-size: 2rem;
 }
 
 .bagan-lainnya {
@@ -8129,8 +8113,19 @@ html[data-tema="gelap"] .peta-teks { fill: var(--tinta-samar); }
 }
 
 .unit-struktur-staff .unit-struktur-media {
-    flex-basis: 76px;
-    width: 76px;
+    flex: 0 0 92px;
+    width: 92px;
+    min-height: 92px;
+    aspect-ratio: 1;
+}
+
+.unit-struktur-staff .unit-struktur-inisial {
+    font-size: 1.85rem;
+}
+
+.unit-struktur-staff .unit-struktur-media .unit-struktur-ikon {
+    width: 28px;
+    height: 28px;
 }
 
 .unit-struktur-detail-tombol .ikon {
@@ -9430,4 +9425,52 @@ html[data-tema="gelap"] .kotak-info a {
     .bagan-puncak .unit-struktur-nama {
         font-size: .78rem;
     }
+}
+
+/* Ikon WhatsApp inline: hijau di latar terang, lebih terang di latar gelap. */
+.ikon-whatsapp {
+    color: #137a3d;
+}
+
+html[data-tema="gelap"] .ikon-whatsapp {
+    color: #4ade80;
+}
+
+.bilah-atas .ikon-whatsapp,
+.kaki-situs .ikon-whatsapp,
+.panel-bantuan .ikon-whatsapp,
+html[data-tema="gelap"] .bilah-atas .ikon-whatsapp,
+html[data-tema="gelap"] .kaki-situs .ikon-whatsapp,
+html[data-tema="gelap"] .panel-bantuan .ikon-whatsapp {
+    color: #86efac;
+}
+
+.tombol-wa-kontak .ikon-whatsapp,
+html[data-tema="gelap"] .tombol-wa-kontak .ikon-whatsapp {
+    color: #ffffff;
+}
+
+/* Beranda ringkas: layanan gabungan, pengumuman satu baris, dan peta bantuan. */
+.bagian-layanan .grid-kategori {
+    margin-bottom: 30px;
+}
+
+.subjudul-layanan {
+    margin: 0 0 14px;
+    color: var(--tinta);
+    font-size: 1.05rem;
+    letter-spacing: -.015em;
+}
+
+.bagian-layanan .tengah {
+    margin-top: 22px;
+}
+
+.panel-peta-kepala h3 {
+    margin-bottom: 5px;
+    font-size: 1.2rem;
+}
+
+.pita-pengumuman-dalam > p {
+    min-width: 0;
 }

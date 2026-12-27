@@ -1,29 +1,13 @@
-@php
-    $namaInstansi = $situs->nama_instansi ?: 'Pemerintah Desa Bojong';
-@endphp
-
 <x-publik.kerangka judul="Atur Ulang Kata Sandi" judul-halaman="Atur Ulang Kata Sandi" deskripsi-halaman="Buat kata sandi baru untuk akun portal warga Desa Bojong." :bantuan-melayang="false">
     <div class="halaman-auth">
         <div class="wadah">
             <div class="auth-grid">
                 <aside class="auth-samping">
-                    <p class="eyebrow">Keamanan akun</p>
-                    <h2>Buat kata sandi yang kuat dan mudah Anda ingat.</h2>
-                    <p>Gunakan sedikitnya 8 karakter. Hindari tanggal lahir atau angka berurutan yang mudah ditebak orang lain.</p>
-
-                    <ul class="auth-poin">
-                        <li><x-publik.ikon nama="cek-lingkaran" :ukuran="16" /> Gunakan kombinasi huruf dan angka.</li>
-                        <li><x-publik.ikon nama="cek-lingkaran" :ukuran="16" /> Jangan bagikan kata sandi kepada siapa pun.</li>
-                        <li><x-publik.ikon nama="cek-lingkaran" :ukuran="16" /> Keluar dari perangkat publik setelah selesai.</li>
-                    </ul>
-
-                    @if ($situs->alamat_kantor)
-                        <p class="auth-alamat"><x-publik.ikon nama="lokasi" :ukuran="15" /> {{ $situs->alamat_kantor }}@if ($situs->kode_pos) · Kode Pos {{ $situs->kode_pos }}@endif</p>
-                    @endif
+                    <h2>{{ $situs->nama_situs ?: 'Portal Desa Bojong' }}</h2>
+                    <p>{{ $situs->tagline ?: 'Layanan Mandiri Warga Desa' }}</p>
                 </aside>
 
                 <section class="auth-form" aria-labelledby="judul-reset">
-                    <p class="eyebrow">Pemulihan akun</p>
                     <h1 id="judul-reset">Atur ulang kata sandi</h1>
                     <p>Masukkan kata sandi baru untuk akun <strong>{{ $email }}</strong>.</p>
 
