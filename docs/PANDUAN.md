@@ -7,9 +7,7 @@ Dokumen terkait di folder `docs/`:
 |---|---|
 | `PEMULIHAN.md` | Pencadangan dan pemulihan basis data dan berkas |
 | `TRACEABILITY.md` | Setiap kebutuhan BRD (FR, BR, NFR) terhadap kode dan bukti pengujiannya |
-| `PROGRESS.md` | Catatan pengerjaan dan keputusan, untuk melanjutkan pekerjaan di sesi berikutnya |
-| BRD, PRD, SRS (PDF) | Dokumen kebutuhan dan perancangan |
-| `tangkapan-layar/` | Tangkapan layar panel pengelola per peran (menggantikan wireframe PRD bagian 8.13 sampai 8.21) |
+| BRD, PRD (PDF) | Dokumen kebutuhan dan perancangan |
 
 ## 1. Ringkasan sistem
 

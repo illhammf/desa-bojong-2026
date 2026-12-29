@@ -22,4 +22,4 @@ Pemulihan berkas hanya menimpa berkas bernama sama dan tidak menghapus berkas ya
 
 ## Penjadwalan harian (opsional, di WSL)
 `crontab -e` lalu tambahkan:
-`30 1 * * * cd /root/perkuliahan/desa-bojong && scripts/cadangkan.sh >> cadangan/cron.log 2>&1`
+`30 1 * * * cd /jalur/ke/desa-bojong-2026 && scripts/cadangkan.sh >> cadangan/cron.log 2>&1`

@@ -1,24 +1,65 @@
-# Data database MariaDB (dibuat otomatis oleh kontainer)
-db/data/
+# =====================================================================
+# Repo ini PUBLIK. Jangan pernah commit rahasia, cadangan, atau data warga.
+# Aturan khusus Laravel ada di src/.gitignore, khusus Playwright di e2e/.gitignore.
+# =====================================================================
 
-# Sertifikat SSL lokal (dibuat ulang di tiap laptop dengan mkcert)
-nginx/ssl/
+# --- Rahasia dan konfigurasi lingkungan ---
+.env
+.env.*
+!.env.example
+!.env.*.example
+auth.json
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+client_secret*.json
+*service-account*.json
+/nginx/ssl/
 
-# Dependencies
-src/vendor/
-src/node_modules/
+# --- Data warga, basis data, dan cadangan ---
+/cadangan/
+/db/data/
+*.sql
+*.sql.gz
+*.dump
+*.sqlite
+*.sqlite-*
+*.bak
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
 
-# IDE & OS files
+# --- Dependensi ---
+node_modules/
+/src/vendor/
+
+# --- Berkas yang dibuat ulang oleh aplikasi dan pengujian ---
+*.log
+/src/bootstrap/cache/*.php
+/src/storage/framework/testing/disks/
+/src/storage/framework/views/*.php
+/e2e/playwright-report/
+/e2e/test-results/
+
+# --- Dokumen internal, disimpan di komputer saja ---
+# SRS memuat nama dan NIM anggota kelompok; tangkapan layar lama memuat nama dan email pribadi.
+/docs/PROGRESS.md
+/docs/SRS_*.pdf
+/docs/tangkapan-layar/
+
+# --- Alat bantu, editor, dan sistem operasi ---
+.vercel/
+.claude/
+.opencode/
+.cursor/
 .idea/
 .vscode/
+*.swp
+*~
 .DS_Store
 Thumbs.db
-
-# Environment files (berisi nilai lokal). .env.example TETAP di-commit.
-.env
-src/.env
-/cadangan/
-/src/storage/framework/testing/disks/
-
-# Rahasia produksi untuk Vercel
-.env.produksi
+*:Zone.Identifier
