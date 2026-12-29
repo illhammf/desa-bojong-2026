@@ -819,6 +819,26 @@
         });
     }
 
+    /* Foto berita potret --------------------------------------------------- */
+    pilihSemua('.kartu-berita-media img, .berita-sorotan-media img').forEach((gambar) => {
+        const tandai = () => {
+            if (gambar.naturalHeight <= gambar.naturalWidth) return;
+            const media = gambar.parentElement;
+            media.style.setProperty('--gambar-latar', `url("${CSS.escape(gambar.currentSrc || gambar.src)}")`);
+            media.classList.add('gambar-potret');
+        };
+
+        if (gambar.complete) tandai();
+        else gambar.addEventListener('load', tandai, { once: true });
+    });
+
+    /* Jeda info berjalan ---------------------------------------------------- */
+    const pitaBerjalan = pilih('[data-pita-berjalan]');
+    const tombolJeda = pilih('[data-pita-jeda]');
+    tombolJeda?.addEventListener('click', () => {
+        tombolJeda.setAttribute('aria-pressed', String(pitaBerjalan.classList.toggle('dijeda')));
+    });
+
     /* Tutup laci saat layar membesar --------------------------------------- */
     const tanganiLebar = (peristiwa) => {
         if (peristiwa.matches && laci?.classList.contains('terbuka')) aturMenu(false);

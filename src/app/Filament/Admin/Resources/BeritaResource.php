@@ -155,12 +155,12 @@ class BeritaResource extends Resource
                             ->label('Gambar Berita')
                             ->image()
                             ->imageEditor()
-                            ->imageEditorAspectRatios(['16:9', '4:3', '1:1', null])
+                            ->imageEditorAspectRatios(['16:9', '4:3', '1:1', '4:5', '3:4', '9:16', null])
                             ->disk('public')
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => OptimasiGambarBerita::simpan($file))
                             ->maxSize(3072)
-                            ->helperText('Opsional. Maksimal 3 MB; otomatis diperkecil ke 1600 px dan disimpan sebagai WebP. Rasio yang disarankan 16:9.')
+                            ->helperText('Opsional. Foto mendatar (lanskap) maupun tegak (potret) bisa dipakai dan tampil utuh. Maksimal 3 MB; otomatis diperkecil ke 1600 px dan disimpan sebagai WebP.')
                             ->columnSpanFull(),
                     ])
                     ->columns(2),

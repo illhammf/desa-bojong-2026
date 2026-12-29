@@ -46,11 +46,31 @@
         </div>
     </section>
 
-    @if (filled($tampilan->pengumuman))
+    @php
+        $pengumuman = $tampilan->daftarPengumuman();
+        $pengumumanBerjalan = count($pengumuman) > 1;
+    @endphp
+    @if ($pengumuman !== [])
         <aside class="pita-pengumuman" aria-label="Pengumuman pelayanan">
             <div class="wadah pita-pengumuman-dalam">
                 <span class="pita-label"><x-publik.ikon nama="informasi" :ukuran="13" /> Info</span>
-                <p>{{ $tampilan->pengumuman }}</p>
+                @if ($pengumumanBerjalan)
+                    {{-- Daftar kedua hanya salinan visual agar putaran tidak terputus, jadi disembunyikan dari pembaca layar. --}}
+                    <div class="pita-berjalan" data-pita-berjalan style="--durasi-pita: {{ max(16, (int) round(mb_strlen(implode('', $pengumuman)) * 0.16)) }}s">
+                        @foreach ([false, true] as $salinan)
+                            <ul class="pita-daftar" @if ($salinan) aria-hidden="true" @endif>
+                                @foreach ($pengumuman as $isi)
+                                    <li>{{ $isi }}</li>
+                                @endforeach
+                            </ul>
+                        @endforeach
+                    </div>
+                    <button type="button" class="pita-jeda" data-pita-jeda aria-pressed="false" aria-label="Jeda info berjalan" title="Jeda info berjalan">
+                        <span class="pita-jeda-ikon" aria-hidden="true"></span>
+                    </button>
+                @else
+                    <p>{{ $pengumuman[0] }}</p>
+                @endif
             </div>
         </aside>
     @endif
@@ -171,26 +191,7 @@
                     <h2>Butuh bantuan?</h2>
                     <p>Hubungi petugas Balai Desa untuk pendaftaran akun, pengecekan dokumen, atau pengambilan surat.</p>
 
-                    <div class="daftar-kontak">
-                        @if ($tampilan->telepon)
-                            <a class="kontak-item" href="tel:{{ preg_replace('/[^0-9+]/', '', $tampilan->telepon) }}">
-                                <x-publik.ikon nama="telepon" :ukuran="18" />
-                                <span><small>Telepon kantor</small><strong>{{ $tampilan->telepon }}</strong></span>
-                            </a>
-                        @endif
-                        @if ($tampilan->whatsapp && $tampilan->whatsappUrl())
-                            <a class="kontak-item" href="{{ $tampilan->whatsappUrl() }}" target="_blank" rel="noopener">
-                                <x-publik.ikon nama="whatsapp" :ukuran="18" />
-                                <span><small>WhatsApp layanan</small><strong>{{ $tampilan->whatsapp }}</strong></span>
-                            </a>
-                        @endif
-                        @if ($tampilan->email)
-                            <a class="kontak-item" href="mailto:{{ $tampilan->email }}">
-                                <x-publik.ikon nama="surat" :ukuran="18" />
-                                <span><small>Email resmi</small><strong>{{ $tampilan->email }}</strong></span>
-                            </a>
-                        @endif
-                    </div>
+                    <x-publik.daftar-kontak :situs="$tampilan" />
 
                     <a class="tombol tombol-emas" href="{{ route('profil') }}#bantuan">Pusat bantuan <x-publik.ikon nama="panah-kanan" :ukuran="16" /></a>
                     <p class="catatan-kecil">Surat resmi diambil langsung di Balai Desa dengan tanda tangan basah dan stempel desa.</p>

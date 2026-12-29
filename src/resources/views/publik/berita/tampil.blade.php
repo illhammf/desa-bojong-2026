@@ -82,7 +82,7 @@
     <div class="halaman-berita-detail">
         <div class="wadah grid-berita-detail">
             <article class="artikel-berita akan-muncul">
-                <div class="artikel-berita-media">
+                <div @class(['artikel-berita-media', 'artikel-berita-media-foto' => $berita->gambarUrl()])>
                     <x-publik.gambar-berita :berita="$berita" :alt="'Ilustrasi berita '.$berita->judul" eager />
                 </div>
 

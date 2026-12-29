@@ -244,7 +244,7 @@
                     <x-publik.lambang :situs="$situs" :ukuran="48" />
                     <span class="merek-teks"><strong>{{ $namaInstansi }}</strong><small>Kecamatan Cikupa &middot; Kabupaten Tangerang</small></span>
                 </a>
-                <p>{{ $situs->teks_footer ?: 'Portal pelayanan administrasi masyarakat Desa Bojong.' }}</p>
+                <p>Portal pelayanan administrasi masyarakat Desa Bojong.</p>
                 @if ($situs->alamat_kantor)
                     <address><x-publik.ikon nama="lokasi" :ukuran="15" /> {{ $situs->alamat_kantor }}@if ($situs->kode_pos) &middot; {{ $situs->kode_pos }}@endif</address>
                 @endif
@@ -284,7 +284,7 @@
         </div>
         <div class="kaki-bawah">
             <div class="wadah kaki-bawah-dalam">
-                <p>&copy; {{ date('Y') }} {{ $namaInstansi }}. Hak cipta dilindungi undang-undang.</p>
+                <p>{{ $situs->hakCipta() }}</p>
                 <p><a href="{{ route('profil') }}#maklumat">Maklumat pelayanan</a> <span aria-hidden="true">&middot;</span> <a href="{{ route('profil') }}#bantuan">Bantuan warga</a></p>
             </div>
         </div>

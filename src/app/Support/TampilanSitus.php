@@ -104,6 +104,17 @@ class TampilanSitus
         return $this->model->whatsappUrl();
     }
 
+    /** @return list<string> */
+    public function daftarPengumuman(): array
+    {
+        return $this->model->daftarPengumuman();
+    }
+
+    public function hakCipta(): string
+    {
+        return $this->model->hakCipta();
+    }
+
     /** @return list<array<string, mixed>> */
     public function struktur(): array
     {

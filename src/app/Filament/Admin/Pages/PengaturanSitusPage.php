@@ -40,7 +40,12 @@ class PengaturanSitusPage extends Page implements HasForms
 
     public function mount(): void
     {
-        $this->form->fill(PengaturanSitus::ambil()->attributesToArray());
+        $pengaturan = PengaturanSitus::ambil();
+
+        $this->form->fill([
+            ...$pengaturan->attributesToArray(),
+            'pengumuman' => $pengaturan->daftarPengumuman(),
+        ]);
     }
 
     public function form(Form $form): Form
@@ -152,9 +157,19 @@ class PengaturanSitusPage extends Page implements HasForms
                             ->label('Deskripsi Utama')
                             ->rows(3)
                             ->columnSpanFull(),
-                        Forms\Components\Textarea::make('pengumuman')
-                            ->label('Pengumuman Pelayanan')
-                            ->rows(2)
+                        Forms\Components\Repeater::make('pengumuman')
+                            ->label('Pengumuman Pelayanan (Info Berjalan)')
+                            ->simple(
+                                Forms\Components\TextInput::make('isi')
+                                    ->label('Isi info')
+                                    ->required()
+                                    ->maxLength(250),
+                            )
+                            ->defaultItems(0)
+                            ->maxItems(10)
+                            ->reorderable()
+                            ->addActionLabel('Tambah info')
+                            ->helperText('Tampil pada pita Info di beranda. Bila lebih dari satu, info berjalan bergantian.')
                             ->columnSpanFull(),
                         Forms\Components\TextInput::make('judul_informasi')
                             ->label('Judul Informasi Penting')
@@ -248,8 +263,9 @@ class PengaturanSitusPage extends Page implements HasForms
                             ->helperText('Tampil pada permohonan berstatus Siap Diambil.')
                             ->columnSpanFull(),
                         Forms\Components\TextInput::make('teks_footer')
-                            ->label('Teks Footer')
+                            ->label('Teks Hak Cipta Footer')
                             ->maxLength(255)
+                            ->helperText('Baris paling bawah di semua halaman. Tanpa menulis tahun, tahun berjalan ditambahkan otomatis.')
                             ->columnSpanFull(),
                     ])
                     ->columns(2),
@@ -260,6 +276,7 @@ class PengaturanSitusPage extends Page implements HasForms
     public function save(): void
     {
         $data = $this->form->getState();
+        $data['pengumuman'] = implode("\n", $data['pengumuman'] ?? []) ?: null;
 
         $pengaturan = PengaturanSitus::query()->first() ?? new PengaturanSitus;
         $berkasLama = $pengaturan->only(['logo', 'favicon', 'foto_beranda']);

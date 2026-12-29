@@ -69,7 +69,7 @@ it('menampilkan halaman Masuk dengan data dari pengaturan situs', function () {
         ->assertSee('Peringatan keamanan dan privasi')
         ->assertSee('dipantau administrator')
         ->assertSee('Data pribadi Anda bersifat privat')
-        ->assertSee('&copy; '.date('Y'), false)
+        ->assertSee('© '.date('Y'))
         ->assertDontSee('Lupa Kata Sandi')
         ->assertDontSee('NIK atau');
 });

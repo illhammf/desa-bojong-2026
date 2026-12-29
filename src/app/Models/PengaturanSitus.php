@@ -217,6 +217,34 @@ class PengaturanSitus extends Model
         return $inisial !== '' ? $inisial : '?';
     }
 
+    /**
+     * Pengumuman beranda. Disimpan satu info per baris di kolom teks yang sama.
+     *
+     * @return list<string>
+     */
+    public function daftarPengumuman(): array
+    {
+        $baris = array_map('trim', preg_split('/\R/u', (string) $this->pengumuman) ?: []);
+
+        return array_values(array_filter($baris, fn (string $isi): bool => $isi !== ''));
+    }
+
+    /** Satu-satunya baris hak cipta di footer. Tahun berjalan ditambahkan bila isian admin tidak memuat tahun. */
+    public function hakCipta(): string
+    {
+        $teks = trim((string) $this->teks_footer);
+
+        if ($teks === '') {
+            $teks = ($this->nama_instansi ?: 'Pemerintah Desa Bojong').'. Hak cipta dilindungi undang-undang.';
+        }
+
+        if (preg_match('/\b20\d{2}\b/', $teks)) {
+            return $teks;
+        }
+
+        return '© '.now()->year.' '.trim(preg_replace('/^(©|\(c\))\s*/iu', '', $teks) ?? $teks);
+    }
+
     /** Tautan wa.me dengan nomor Indonesia yang sudah dinormalkan. */
     public function whatsappUrl(): ?string
     {

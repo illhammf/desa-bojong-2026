@@ -68,14 +68,19 @@ return [
                 'report' => false,
             ],
 
-        // Berkas sementara Livewire/Filament, selalu lokal (lihat config/livewire.php).
-        'livewire' => [
-            'driver' => 'local',
-            'root' => storage_path('app/private'),
-            'serve' => false,
-            'throw' => false,
-            'report' => false,
-        ],
+        // Berkas sementara Livewire/Filament (lihat config/livewire.php). Di Vercel request unggah dan request
+        // simpan bisa dilayani container berbeda, jadi berkasnya harus di penyimpanan bersama, bukan disk container.
+        // Nama driver sengaja bukan 's3' agar unggahan tetap lewat server: untuk driver 's3' Livewire menyuruh
+        // peramban mengunggah langsung ke bucket (butuh CORS). Driver didaftarkan di AppServiceProvider.
+        'livewire' => env('PRIVATE_DISK_DRIVER', 'local') === 's3'
+            ? array_merge($s3(env('AWS_BUCKET_PRIVATE')), ['driver' => 's3-sementara', 'throw' => true])
+            : [
+                'driver' => 'local',
+                'root' => storage_path('app/private'),
+                'serve' => false,
+                'throw' => false,
+                'report' => false,
+            ],
 
         's3' => [
             'driver' => 's3',

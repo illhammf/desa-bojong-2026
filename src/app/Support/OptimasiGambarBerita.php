@@ -13,7 +13,7 @@ use Throwable;
  *
  * Gambar dari kamera ponsel sering 4–8 MB dan 4000 px lebih. Menyimpannya apa
  * adanya membuat halaman lambat dan storage cepat penuh, jadi gambar diperkecil
- * ke maksimal 1600 px sambil mempertahankan rasio dan transparansi. Versi kartu
+ * ke maksimal 1600 px (sisi terpanjang, lanskap maupun potret) sambil mempertahankan rasio dan transparansi. Versi kartu
  * 720 px ikut dibuat agar halaman beranda tidak perlu mengunduh gambar penuh.
  */
 class OptimasiGambarBerita
@@ -29,17 +29,15 @@ class OptimasiGambarBerita
     public static function simpan(UploadedFile $berkas): string
     {
         $tujuan = 'berita/'.Str::uuid().'.webp';
-        $jalurAsli = $berkas->getRealPath();
 
         try {
-            $gambar = Image::make($jalurAsli)->orientate();
+            $gambar = BerkasLokal::pakai($berkas, fn (string $jalur) => Image::make($jalur)->orientate());
 
-            if ($gambar->width() > self::LEBAR_MAKSIMAL) {
-                $gambar->resize(self::LEBAR_MAKSIMAL, null, function ($batas): void {
-                    $batas->aspectRatio();
-                    $batas->upsize();
-                });
-            }
+            // Dibatasi di kedua sisi agar foto potret tidak menjadi jauh lebih besar daripada foto lanskap.
+            $gambar->resize(self::LEBAR_MAKSIMAL, self::LEBAR_MAKSIMAL, function ($batas): void {
+                $batas->aspectRatio();
+                $batas->upsize();
+            });
 
             Storage::disk('public')->put(
                 $tujuan,
@@ -49,18 +47,14 @@ class OptimasiGambarBerita
             // Thumbnail tidak boleh menggagalkan unggahan utama. Bila konversi
             // kartu bermasalah, halaman tetap memakai gambar ukuran penuh.
             try {
-                $kartu = Image::make($jalurAsli)->orientate();
-
-                if ($kartu->width() > self::LEBAR_KARTU) {
-                    $kartu->resize(self::LEBAR_KARTU, null, function ($batas): void {
-                        $batas->aspectRatio();
-                        $batas->upsize();
-                    });
-                }
+                $gambar->resize(self::LEBAR_KARTU, null, function ($batas): void {
+                    $batas->aspectRatio();
+                    $batas->upsize();
+                });
 
                 Storage::disk('public')->put(
                     self::jalurKartu($tujuan),
-                    (string) $kartu->encode('webp', self::KUALITAS_KARTU),
+                    (string) $gambar->encode('webp', self::KUALITAS_KARTU),
                 );
             } catch (Throwable $galat) {
                 report($galat);

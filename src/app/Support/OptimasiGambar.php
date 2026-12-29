@@ -20,7 +20,7 @@ class OptimasiGambar
         $tujuan = $direktori.'/'.Str::uuid().'.webp';
 
         try {
-            $gambar = Image::make($berkas->getRealPath())->orientate();
+            $gambar = BerkasLokal::pakai($berkas, fn (string $jalur) => Image::make($jalur)->orientate());
 
             if ($gambar->width() > $lebarMaksimal) {
                 $gambar->resize($lebarMaksimal, null, function ($batas): void {
@@ -46,7 +46,7 @@ class OptimasiGambar
         $tujuan = $direktori.'/'.Str::uuid().'.webp';
 
         try {
-            $gambar = Image::make($berkas->getRealPath())->orientate();
+            $gambar = BerkasLokal::pakai($berkas, fn (string $jalur) => Image::make($jalur)->orientate());
             $gambar->fit($sisi, $sisi, function ($batas): void {
                 $batas->upsize();
             });

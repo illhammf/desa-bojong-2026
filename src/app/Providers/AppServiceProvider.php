@@ -23,6 +23,7 @@ use Filament\Support\Enums\Alignment;
 use Filament\Support\Enums\VerticalAlignment;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -45,6 +46,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // S3 biasa dengan nama driver lain; alasannya ada di disk 'livewire' pada config/filesystems.php.
+        Storage::extend('s3-sementara', fn ($app, array $config) => Storage::createS3Driver(
+            array_merge($config, ['driver' => 's3']),
+        ));
+
         Gate::policy(Activity::class, LogAktivitasPolicy::class);
         // Eksplisit agar tidak tertimpa berkas UserPolicy hasil generate Shield.
         Gate::policy(User::class, AkunPolicy::class);

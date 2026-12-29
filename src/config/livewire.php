@@ -1,8 +1,8 @@
 <?php
 
 return [
-    // Unggahan sementara tetap di disk lokal walaupun penyimpanan akhirnya S3, sehingga bucket tidak perlu CORS
-    // dan OptimasiGambar tetap menerima jalur berkas lokal.
+    // Disk 'livewire' lokal saat pengembangan dan memakai bucket privat di Vercel (lihat config/filesystems.php),
+    // sehingga foto tetap terbaca walaupun request simpan dilayani container lain.
     'temporary_file_upload' => [
         'disk' => 'livewire',
         'rules' => null,

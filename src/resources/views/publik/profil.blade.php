@@ -2,12 +2,6 @@
     $namaInstansi = $tampilan->nama_instansi ?: 'Pemerintah Desa Bojong';
     $alamat = trim(($tampilan->alamat_kantor ?: 'Balai Desa Bojong, Kecamatan Cikupa, Kabupaten Tangerang') . ' ' . ($tampilan->kode_pos ?: ''));
     $tautanPeta = $tampilan->petaUrl();
-    $nomorWa = preg_replace('/\D/', '', (string) $tampilan->whatsapp);
-    if (str_starts_with($nomorWa, '0')) {
-        $nomorWa = '62' . substr($nomorWa, 1);
-    } elseif ($nomorWa !== '' && ! str_starts_with($nomorWa, '62')) {
-        $nomorWa = '62' . $nomorWa;
-    }
     $langkahProfil = $tampilan->langkah_alur ?: [
         ['judul' => 'Pilih Jenis Layanan', 'deskripsi' => 'Temukan layanan administrasi yang sesuai kebutuhan Anda.'],
         ['judul' => 'Isi Formulir & Syarat', 'deskripsi' => 'Lengkapi isian dan unggah dokumen yang diperlukan.'],
@@ -111,26 +105,7 @@
                         <p class="eyebrow">Pusat bantuan</p>
                         <h2>Hubungi atau datangi kami</h2>
                         <p>Petugas siap membantu pendaftaran akun, pengecekan persyaratan, dan pengambilan surat.</p>
-                        <div class="daftar-kontak daftar-kontak-terang">
-                            @if ($tampilan->telepon)
-                                <a class="kontak-item" href="tel:{{ preg_replace('/[^0-9+]/', '', $tampilan->telepon) }}">
-                                    <x-publik.ikon nama="telepon" :ukuran="17" />
-                                    <span><small>Telepon</small><strong>{{ $tampilan->telepon }}</strong></span>
-                                </a>
-                            @endif
-                            @if ($tampilan->whatsapp)
-                                <a class="kontak-item" href="https://wa.me/{{ $nomorWa }}" target="_blank" rel="noopener">
-                                    <x-publik.ikon nama="whatsapp" :ukuran="17" />
-                                    <span><small>WhatsApp</small><strong>{{ $tampilan->whatsapp }}</strong></span>
-                                </a>
-                            @endif
-                            @if ($tampilan->email)
-                                <a class="kontak-item" href="mailto:{{ $tampilan->email }}">
-                                    <x-publik.ikon nama="surat" :ukuran="17" />
-                                    <span><small>Email</small><strong>{{ $tampilan->email }}</strong></span>
-                                </a>
-                            @endif
-                        </div>
+                        <x-publik.daftar-kontak :situs="$tampilan" terang />
                         <p class="catatan-kontak">Belum memiliki akun? Datang ke loket pelayanan dengan membawa KTP dan KK untuk pendampingan pendaftaran.</p>
                     </div>
                 </div>
