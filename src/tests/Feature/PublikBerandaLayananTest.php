@@ -29,7 +29,9 @@ it('beranda menyediakan tautan masuk untuk ajukan sekarang bagi tamu', function 
     $this->get('/')->assertSee('Ajukan Sekarang')->assertSee('/masuk');
 });
 it('beranda menampilkan langkah pengajuan', function () {
-    $this->get('/')->assertSee('Cara Mengajukan Permohonan')->assertSee('Daftar atau Masuk')->assertSee('Pilih Layanan')->assertSee('Pantau dan Ambil');
+    $this->get('/')
+        ->assertSee('Cara Mengajukan Permohonan')
+        ->assertSeeInOrder(['Pilih Jenis Layanan', 'Isi Formulir & Syarat', 'Verifikasi Petugas', 'Pantau & Ambil Fisik']);
 });
 it('beranda menempatkan layanan populer sebelum alur pengajuan', function () {
     $this->get('/')

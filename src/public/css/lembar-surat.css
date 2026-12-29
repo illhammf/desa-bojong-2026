@@ -1,0 +1,122 @@
+/* Satu lembar surat dalam enam keadaan (x-publik.lembar-surat). Dimuat hanya oleh halaman yang memakainya. */
+.lembar-surat {
+    --ls-alas: #ece3f8;
+    --ls-kertas: #ffffff;
+    --ls-kertas-belakang: #f7f1fe;
+    --ls-tepi: #cdbde4;
+    --ls-baris: #d5c8e8;
+    --ls-kop: #5b2a86;
+    --ls-gelap: #2e1249;
+    --ls-lampu: #f5a524;
+    --ls-lampu-muda: #ffe3ab;
+    --ls-lampu-tinta: #4a2a00;
+    --ls-hijau: #1f7a4d;
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+html[data-tema="gelap"] .lembar-surat {
+    --ls-alas: #2a2158;
+    --ls-kertas: #f4eeff;
+    --ls-kertas-belakang: #b6a4e0;
+    --ls-tepi: #8f7bd0;
+    --ls-gelap: #120b2c;
+    --ls-lampu: #ffc46b;
+}
+
+.lembar-surat * {
+    transform-box: view-box;
+}
+
+.ls-alas { fill: var(--ls-alas); }
+.ls-kertas { fill: var(--ls-kertas); stroke: var(--ls-tepi); stroke-width: 1.4; }
+.ls-kertas-belakang { fill: var(--ls-kertas-belakang); }
+.ls-kop { fill: var(--ls-kop); }
+.ls-kop-garis,
+.ls-kop-batas,
+.ls-baris,
+.ls-tulis,
+.ls-centang,
+.ls-ttd,
+.ls-ttd-garis,
+.ls-kilau { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ls-kop-garis { stroke: var(--ls-kop); stroke-width: 2.8; }
+.ls-kop-batas { stroke: var(--ls-kop); stroke-width: 1.4; }
+.ls-baris { stroke: var(--ls-baris); stroke-width: 3; }
+.ls-baris-salah { stroke: #b45309; }
+
+.ls-ponsel { fill: var(--ls-gelap); stroke: var(--ls-tepi); stroke-width: 1.4; }
+.ls-ponsel-garis { stroke: var(--ls-tepi); stroke-width: 2.6; stroke-linecap: round; }
+.ls-kolom rect { fill: #f8f4fd; stroke: var(--ls-tepi); stroke-width: 1.2; }
+.ls-tulis { stroke: var(--ls-gelap); stroke-width: 3; }
+.ls-foto { fill: none; stroke: var(--ls-kop); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.ls-foto-titik { fill: var(--ls-lampu); }
+.ls-foto-tambah { fill: none; stroke: var(--ls-tepi); stroke-width: 2; stroke-linecap: round; }
+.ls-tombol { fill: var(--ls-lampu); }
+
+.ls-pilihan circle { fill: var(--ls-lampu); stroke: var(--ls-alas); stroke-width: 4; }
+.ls-pilihan path { fill: none; stroke: var(--ls-lampu-tinta); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.ls-amplop-dalam { fill: #4a2070; }
+.ls-amplop { fill: #7c4bc0; }
+.ls-amplop-lipat { fill: none; stroke: #c9aef0; stroke-width: 1.8; stroke-linecap: round; }
+
+.ls-centang { stroke: var(--ls-hijau); stroke-width: 2.4; }
+.ls-kaca-lensa { fill: rgba(255, 227, 171, .38); stroke: var(--ls-gelap); stroke-width: 5; }
+.ls-kaca-gagang { fill: none; stroke: var(--ls-lampu); stroke-width: 8; stroke-linecap: round; }
+.ls-kaca-kilau { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; }
+html[data-tema="gelap"] .ls-kaca-lensa { stroke: #ffe3ab; }
+
+.ls-sorot { fill: var(--ls-lampu-muda); }
+.ls-catatan path:first-child { fill: var(--ls-lampu); }
+.ls-catatan-lipat { fill: #c77d10; }
+.ls-catatan-seru { fill: none; stroke: var(--ls-lampu-tinta); stroke-width: 4; stroke-linecap: round; }
+
+.ls-ttd { stroke: #1d3fa8; stroke-width: 2; }
+.ls-ttd-garis { stroke: var(--ls-baris); stroke-width: 1.4; }
+.ls-stempel-gagang { fill: var(--ls-lampu); }
+.ls-stempel-alas { fill: var(--ls-gelap); }
+html[data-tema="gelap"] .ls-stempel-alas { fill: #5b3fa8; }
+
+.ls-atap { fill: #5b2a86; }
+.ls-atap-atas { fill: #3f1a63; }
+html[data-tema="gelap"] .ls-atap { fill: #6d4bc4; }
+html[data-tema="gelap"] .ls-atap-atas { fill: #533598; }
+.ls-cap { transform: rotate(-14deg); transform-origin: 66px 106px; }
+.ls-cap circle { fill: none; stroke: #7a2fb8; stroke-width: 2.4; }
+.ls-cap .ls-cap-dalam { stroke-width: 1; }
+.ls-cap-isi { fill: #7a2fb8; }
+.ls-kilau { stroke: var(--ls-lampu); stroke-width: 2.6; }
+
+/* Gerak satu kali, dimainkan saat pembungkusnya mendapat kelas "sampai" (lihat js/alur.js). Tanpa kelas "belum-sampai"
+   gambar langsung tampil dalam keadaan akhirnya, jadi tetap benar tanpa JavaScript. */
+@media (prefers-reduced-motion: no-preference) {
+    .ls-tulis,
+    .ls-centang,
+    .ls-ttd { stroke-dasharray: 1; stroke-dashoffset: 0; }
+
+    .belum-sampai .ls-tulis,
+    .belum-sampai .ls-centang,
+    .belum-sampai .ls-ttd { stroke-dashoffset: 1; opacity: 0; }
+
+    .sampai .ls-tulis,
+    .sampai .ls-centang,
+    .sampai .ls-ttd { opacity: 1; transition: stroke-dashoffset .7s ease-out .25s, opacity .01s linear .25s; }
+    .sampai .ls-tulis-2,
+    .sampai .ls-centang-2 { transition-delay: .6s; }
+    .sampai .ls-centang-3 { transition-delay: .95s; }
+
+    .belum-sampai .ls-pilihan { opacity: 0; transform: scale(.4); }
+    .sampai .ls-pilihan { opacity: 1; transform: none; transform-origin: 112px 116px; transition: transform .45s cubic-bezier(.3, 1.7, .5, 1) .3s, opacity .2s linear .3s; }
+
+    .belum-sampai.langkah-alur .ls-pilihan { transform-origin: 112px 116px; }
+    .belum-sampai .ls-kaca { transform: translate(-26px, -34px); }
+    .sampai .ls-kaca { transform: none; transition: transform 1.3s cubic-bezier(.4, 0, .2, 1) .2s; }
+
+    .belum-sampai .ls-cap { opacity: 0; transform: rotate(-14deg) scale(2.1); }
+    .sampai .ls-cap { opacity: 1; transform: rotate(-14deg); transition: transform .34s cubic-bezier(.5, 0, .9, .5) .55s, opacity .12s linear .55s; }
+    .belum-sampai .ls-kilau { opacity: 0; }
+    .sampai .ls-kilau { opacity: 1; transition: opacity .4s linear .95s; }
+}

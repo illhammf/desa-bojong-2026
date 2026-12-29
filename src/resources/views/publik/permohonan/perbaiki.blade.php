@@ -2,7 +2,7 @@
     $slugLayanan = \App\Http\Controllers\Publik\JenisLayananController::slug($layanan);
 @endphp
 
-<x-publik.kerangka :judul="'Perbaiki ' . $permohonan->nomor_permohonan" :judul-halaman="'Perbaikan Permohonan ' . $permohonan->nomor_permohonan" deskripsi-halaman="Perbaiki permohonan layanan yang diminta petugas." halaman-aktif="status">
+<x-publik.kerangka :judul="'Perbaiki ' . $permohonan->nomor_permohonan" :judul-halaman="'Perbaikan Permohonan ' . $permohonan->nomor_permohonan" deskripsi-halaman="Perbaiki permohonan layanan yang diminta petugas." :bilah-warga="false" halaman-aktif="status">
     <div class="halaman-formulir">
         <div class="wadah">
             <nav class="remah" aria-label="Breadcrumb">
@@ -55,7 +55,7 @@
 
                     <section class="bagian-form">
                         <div class="kepala-bagian-form">
-                            <span class="nomor-bagian">01</span>
+                            <span class="nomor-bagian">1</span>
                             <div>
                                 <h2>Data dan dokumen layanan</h2>
                                 <p>Isian lama sudah ditampilkan. Sesuaikan bagian yang diminta petugas.</p>
@@ -66,7 +66,7 @@
 
                     <section class="bagian-form">
                         <div class="kepala-bagian-form">
-                            <span class="nomor-bagian">02</span>
+                            <span class="nomor-bagian">2</span>
                             <div>
                                 <h2>Keterangan perbaikan</h2>
                                 <p>Beritahu petugas bagian apa yang sudah Anda perbarui.</p>

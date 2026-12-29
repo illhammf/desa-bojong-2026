@@ -2,12 +2,6 @@
     $namaInstansi = $tampilan->nama_instansi ?: 'Pemerintah Desa Bojong';
     $alamat = trim(($tampilan->alamat_kantor ?: 'Balai Desa Bojong, Kecamatan Cikupa, Kabupaten Tangerang') . ' ' . ($tampilan->kode_pos ?: ''));
     $tautanPeta = $tampilan->petaUrl();
-    $langkahProfil = $tampilan->langkah_alur ?: [
-        ['judul' => 'Pilih Jenis Layanan', 'deskripsi' => 'Temukan layanan administrasi yang sesuai kebutuhan Anda.'],
-        ['judul' => 'Isi Formulir & Syarat', 'deskripsi' => 'Lengkapi isian dan unggah dokumen yang diperlukan.'],
-        ['judul' => 'Verifikasi Petugas', 'deskripsi' => 'Petugas memeriksa data dan dokumen permohonan.'],
-        ['judul' => 'Pantau & Ambil Fisik', 'deskripsi' => 'Pantau status, lalu ambil surat di Balai Desa saat siap.'],
-    ];
 @endphp
 
 <x-publik.kerangka judul="Profil Desa" judul-halaman="Profil {{ $namaInstansi }}" deskripsi-halaman="Kenali portal pelayanan, alamat kantor, jam layanan, dan kontak {{ $namaInstansi }}." halaman-aktif="profil">
@@ -41,7 +35,7 @@
             <dl class="profil-statistik akan-muncul" aria-label="Ringkasan profil layanan">
                 <div><dt>{{ $jumlahLayanan }}</dt><dd>layanan administrasi aktif</dd></div>
                 <div><dt>{{ count($tampilan->jam()) }}</dt><dd>jadwal layanan tercatat</dd></div>
-                <div><dt>4</dt><dd>tahap pengajuan yang jelas</dd></div>
+                <div><dt>Rp0</dt><dd>biaya untuk semua layanan</dd></div>
             </dl>
 
             <section class="bagian-profil" aria-labelledby="judul-tentang">
@@ -67,24 +61,6 @@
             </section>
 
             <x-publik.struktur-pelayanan :struktur="$tampilan->struktur()" :dalam="true" />
-
-            <section class="bagian-profil" id="alur-layanan" aria-labelledby="judul-alur-profil">
-                <div class="judul-bagian akan-muncul">
-                    <p class="eyebrow">Cara menggunakan portal</p>
-                    <h2 id="judul-alur-profil">Pelayanan dalam satu alur</h2>
-                    <p>Persyaratan tersedia sebelum warga memulai permohonan, sehingga setiap langkah dapat disiapkan dengan tenang.</p>
-                </div>
-                <ol class="alur-layanan">
-                    @foreach ($langkahProfil as $indeks => $langkah)
-                        <li class="langkah-layanan akan-muncul">
-                            <span class="langkah-nomor">TAHAP {{ str_pad((string) ($indeks + 1), 2, '0', STR_PAD_LEFT) }}</span>
-                            <span class="langkah-ikon"><x-publik.ikon :nama="['layanan', 'dokumen', 'perisai', 'kotak'][$indeks] ?? 'dokumen'" :ukuran="20" /></span>
-                            <h3>{{ $langkah['judul'] ?? 'Langkah layanan' }}</h3>
-                            <p>{{ $langkah['deskripsi'] ?? '' }}</p>
-                        </li>
-                    @endforeach
-                </ol>
-            </section>
 
             <section class="bagian-profil" id="jam-layanan" aria-labelledby="judul-jam-profil">
                 <div class="grid-profil-dua">

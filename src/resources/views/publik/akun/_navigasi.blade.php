@@ -35,7 +35,7 @@
         <a class="akun-bantuan" href="{{ route('profil') }}#bantuan">
             <x-publik.ikon nama="bantuan" :ukuran="16" /> Pusat bantuan
         </a>
-        <form method="POST" action="{{ route('keluar') }}">
+        <form method="POST" action="{{ route('keluar') }}" data-form-keluar>
             @csrf
             <button type="submit" class="akun-keluar"><x-publik.ikon nama="keluar" :ukuran="16" /> Keluar akun</button>
         </form>

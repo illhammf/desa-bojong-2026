@@ -45,9 +45,12 @@
     const tombolTema = pilihSemua('[data-tema-toggle]');
     const temaAwal = akar.dataset.tema === 'gelap' ? 'gelap' : 'terang';
 
+    const warnaPeramban = pilih('meta[name="theme-color"]');
+
     const terapkanTema = (tema) => {
         const gelap = tema === 'gelap';
         akar.dataset.tema = gelap ? 'gelap' : 'terang';
+        if (warnaPeramban) warnaPeramban.content = gelap ? '#0a0719' : '#4a2070';
 
         tombolTema.forEach((tombol) => {
             tombol.setAttribute('aria-pressed', String(gelap));
@@ -58,11 +61,31 @@
 
     terapkanTema(temaAwal);
 
+    // Tema baru membuka dari tombol yang ditekan. Peramban tanpa View Transitions langsung berganti tema.
+    const gantiTemaDariTombol = (tema, tombol) => {
+        if (typeof document.startViewTransition !== 'function' || gerakDikurangi.matches) {
+            terapkanTema(tema);
+            return;
+        }
+
+        const kotak = tombol.getBoundingClientRect();
+        const x = kotak.left + (kotak.width / 2);
+        const y = kotak.top + (kotak.height / 2);
+        akar.style.setProperty('--tema-x', `${x}px`);
+        akar.style.setProperty('--tema-y', `${y}px`);
+        akar.style.setProperty('--tema-r', `${Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))}px`);
+        akar.classList.add('ganti-tema');
+
+        const transisi = document.startViewTransition(() => terapkanTema(tema));
+        transisi.ready.catch(() => {});
+        transisi.finished.catch(() => {}).finally(() => akar.classList.remove('ganti-tema'));
+    };
+
     tombolTema.forEach((tombol) => {
         tombol.addEventListener('click', () => {
             const berikutnya = akar.dataset.tema === 'gelap' ? 'terang' : 'gelap';
-            terapkanTema(berikutnya);
             try { localStorage.setItem('tema-publik', berikutnya); } catch (_) { /* abaikan */ }
+            gantiTemaDariTombol(berikutnya, tombol);
         });
     });
 

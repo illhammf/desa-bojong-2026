@@ -1,20 +1,17 @@
 @php
-    $semuaStatus = \App\Enums\StatusPermohonan::cases();
+    use App\Enums\StatusPermohonan;
+    use App\Support\KabarPermohonan;
+
     $jumlahSemua = $jumlahPerStatus->sum();
+    $disaring = filled($status) || $cari !== '';
+    $tampilkanSorotan = $sorotan && $permohonan->currentPage() === 1;
     $tautanStatus = fn ($nilai) => route('permohonan.index', array_filter(['status' => $nilai, 'q' => $cari ?: null]));
-    $kelasStatus = fn ($nilai) => match ($nilai) {
-        'siap_diambil' => 'siap',
-        'perlu_perbaikan' => 'perbaikan',
-        'diproses' => 'diproses',
-        'dalam_pemeriksaan' => 'diperiksa',
-        default => 'diajukan',
-    };
-    $tahapStatus = fn ($nilai) => match ($nilai) {
-        'dalam_pemeriksaan', 'perlu_perbaikan' => 2,
-        'diproses' => 3,
-        'siap_diambil' => 4,
-        default => 1,
-    };
+
+    // Hanya status yang ada isinya yang ditawarkan, supaya warga tidak menekan pilihan yang ternyata kosong.
+    $statusBerisi = collect(StatusPermohonan::cases())
+        ->filter(fn ($item) => (int) ($jumlahPerStatus[$item->value] ?? 0) > 0 || $status === $item->value);
+    $perbaikanLain = (int) ($jumlahPerStatus[StatusPermohonan::PerluPerbaikan->value] ?? 0)
+        - ($sorotan?->status === StatusPermohonan::PerluPerbaikan ? 1 : 0);
 @endphp
 
 <x-publik.kerangka judul="Beranda Warga" judul-halaman="Beranda Layanan Warga" deskripsi-halaman="Pantau permohonan layanan administrasi Desa Bojong." halaman-aktif="status">
@@ -22,108 +19,100 @@
         <div class="wadah">
             <section class="sambutan-warga">
                 <div>
-                    <p class="eyebrow">Ruang layanan warga</p>
                     <h1>Selamat Datang, {{ $warga->name }}</h1>
-                    <p>Semua pengajuan dan kabar terbaru dari Balai Desa ada di satu tempat. Pantau status, lengkapi perbaikan, dan siapkan pengambilan surat.</p>
+                    <p>{{ $jumlahSemua > 0 ? 'Ini kabar terbaru permohonan surat Anda.' : 'Dari sini Anda bisa mengajukan surat dan memantaunya sampai siap diambil.' }}</p>
                 </div>
-                <a class="tombol tombol-utama" href="{{ route('layanan.daftar') }}">Mulai Pengajuan <x-publik.ikon nama="panah-kanan" :ukuran="16" /></a>
-            </section>
-
-            <section class="ringkasan-status" aria-label="Ringkasan permohonan">
-                <a class="kartu-status {{ ! $status ? 'aktif' : '' }}" href="{{ route('permohonan.index', $cari ? ['q' => $cari] : []) }}">
-                    <span class="angka">{{ $jumlahSemua }}</span>
-                    <span class="label">Semua permohonan</span>
-                </a>
-                @foreach ($semuaStatus as $statusItem)
-                    <a class="kartu-status {{ $status === $statusItem->value ? 'aktif' : '' }}" href="{{ $tautanStatus($statusItem->value) }}">
-                        <span class="angka">{{ (int) ($jumlahPerStatus[$statusItem->value] ?? 0) }}</span>
-                        <span class="label">{{ $statusItem->getLabel() }}</span>
-                    </a>
-                @endforeach
+                @if ($jumlahSemua > 0)
+                    <a class="tombol tombol-utama" href="{{ route('layanan.daftar') }}"><x-publik.ikon nama="tambah" :ukuran="18" /> Ajukan surat baru</a>
+                @endif
             </section>
 
             @if (session('status'))
                 <div class="toast-sukses" role="status"><x-publik.ikon nama="cek-lingkaran" :ukuran="18" /> {{ session('status') }}</div>
             @endif
 
-            <section class="daftar-permohonan" id="permohonan" aria-labelledby="judul-permohonan">
-                <div class="toolbar-warga">
-                    <div class="judul-warga">
-                        <h2 id="judul-permohonan">Permohonan Saya</h2>
-                        <span data-jumlah-permohonan>{{ $permohonan->total() }} pengajuan</span>
-                    </div>
-                    <form class="cari-warga" method="GET" action="{{ route('permohonan.index') }}" role="search">
-                        <x-publik.ikon nama="cari" :ukuran="16" />
-                        <label class="sr-only" for="cari-permohonan">Cari nomor atau layanan</label>
-                        <input id="cari-permohonan" type="search" name="q" value="{{ $cari }}" maxlength="80" placeholder="Cari nomor atau layanan…" autocomplete="off" data-cari-permohonan>
-                        @if ($status)
-                            <input type="hidden" name="status" value="{{ $status }}">
-                        @endif
-                        <button type="submit">Cari</button>
-                    </form>
-                </div>
+            @if ($tampilkanSorotan)
+                <x-publik.kabar-surat :permohonan="$sorotan" :tampilan="$tampilan" data-kartu-permohonan="{{ mb_strtolower($sorotan->nomor_permohonan.' '.$sorotan->layanan->nama_layanan) }}" />
 
-                <div class="filter-warga" aria-label="Filter status permohonan">
-                    <a class="pil-filter {{ ! $status ? 'aktif' : '' }}" href="{{ route('permohonan.index', $cari ? ['q' => $cari] : []) }}">Semua</a>
-                    @foreach ($semuaStatus as $statusItem)
-                        <a class="pil-filter {{ $status === $statusItem->value ? 'aktif' : '' }}" href="{{ $tautanStatus($statusItem->value) }}">{{ $statusItem->getLabel() }}</a>
-                    @endforeach
-                </div>
-
-                @if ($permohonan->isNotEmpty())
-                    <div class="daftar-permohonan">
-                        @foreach ($permohonan as $item)
-                            @php
-                                $tahap = $tahapStatus($item->status->value);
-                                $kelas = $kelasStatus($item->status->value);
-                            @endphp
-                            <article class="kartu-permohonan" data-kartu-permohonan="{{ mb_strtolower($item->nomor_permohonan . ' ' . $item->layanan->nama_layanan) }}">
-                                <div class="permohonan-identitas">
-                                    <span class="permohonan-tanda"><x-publik.ikon nama="dokumen" :ukuran="20" /></span>
-                                    <div class="permohonan-teks">
-                                        <p class="permohonan-nomor">{{ $item->nomor_permohonan }}</p>
-                                        <h3><a href="{{ route('permohonan.tampil', $item) }}">{{ $item->layanan->nama_layanan }}</a></h3>
-                                        <p class="permohonan-tanggal">Diajukan {{ $item->tanggal_pengajuan->translatedFormat('d M Y · H.i') }} WIB</p>
-                                    </div>
-                                </div>
-
-                                <div class="permohonan-status">
-                                    <span class="lencana lencana-{{ $kelas }}">{{ $item->status->getLabel() }}</span>
-                                    <span class="mini-progres" aria-hidden="true">
-                                        @for ($langkah = 1; $langkah <= 4; $langkah++)
-                                            <span class="{{ $langkah < $tahap ? 'selesai' : ($langkah === $tahap ? 'aktif' : '') }}"></span>
-                                        @endfor
-                                    </span>
-                                    @if ($item->status === \App\Enums\StatusPermohonan::PerluPerbaikan)
-                                        <span class="perlu-aksi">Perlu tindakan Anda</span>
-                                    @endif
-                                </div>
-
-                                <div class="permohonan-aksi">
-                                    <a class="tautan-rincian" href="{{ route('permohonan.tampil', $item) }}">Lihat rincian <x-publik.ikon nama="panah-kanan" :ukuran="15" /></a>
-                                </div>
-                            </article>
-                        @endforeach
-                    </div>
-
-                    <p class="kosong-warga" data-kosong-cari hidden>Belum ada permohonan yang cocok dengan pencarian Anda.</p>
-
-                    @if ($permohonan->hasPages())
-                        <nav class="paginasi-warga" aria-label="Navigasi halaman">{{ $permohonan->links('vendor.pagination.simple-warga') }}</nav>
-                    @endif
-                @else
-                    <div class="kosong-warga">
-                        <span class="kosong-warga-ikon"><x-publik.ikon nama="dokumen" :ukuran="26" /></span>
-                        <h3>{{ $cari ? 'Belum ada permohonan yang cocok' : ($status ? 'Belum ada permohonan pada status ini' : 'Belum ada pengajuan') }}</h3>
-                        <p>{{ $cari ? 'Coba kata kunci lain atau hapus pencarian untuk melihat semua permohonan.' : ($status ? 'Coba pilih status lain untuk melihat pengajuan Anda.' : 'Pilih layanan yang Anda perlukan. Kami akan membantu prosesnya sampai surat siap diambil.') }}</p>
-                        <a class="tombol tombol-utama" href="{{ $cari || $status ? route('permohonan.index') : route('layanan.daftar') }}">{{ $cari || $status ? 'Lihat Semua Permohonan' : 'Jelajahi Layanan' }} <x-publik.ikon nama="panah-kanan" :ukuran="16" /></a>
-                    </div>
+                @if ($perbaikanLain > 0)
+                    <a class="kabar-lain" href="{{ $tautanStatus(StatusPermohonan::PerluPerbaikan->value) }}">
+                        <x-publik.ikon nama="peringatan" :ukuran="18" />
+                        <span>{{ $perbaikanLain }} permohonan lain juga perlu Anda perbaiki</span>
+                        <x-publik.ikon nama="panah-kanan" :ukuran="16" />
+                    </a>
                 @endif
-            </section>
+            @endif
+
+            @if ($jumlahSemua === 0)
+                <div class="kosong-warga">
+                    <x-publik.lembar-surat adegan="pilih" class="kosong-surat" />
+                    <h2>Belum ada pengajuan</h2>
+                    <p>Pilih surat yang Anda perlukan. Persyaratannya bisa dibaca dulu sebelum mengisi formulir.</p>
+                    <a class="tombol tombol-utama" href="{{ route('layanan.daftar') }}">Pilih layanan <x-publik.ikon nama="panah-kanan" :ukuran="16" /></a>
+                </div>
+            @elseif ($disaring || $permohonan->total() > 0)
+                <section class="bagian-permohonan" id="permohonan" aria-labelledby="judul-permohonan">
+                    <div class="toolbar-warga">
+                        <h2 id="judul-permohonan">{{ $sorotan ? 'Permohonan lainnya' : 'Permohonan Saya' }}</h2>
+                        @if ($jumlahSemua > 5 || $cari !== '')
+                            <form class="cari-warga" method="GET" action="{{ route('permohonan.index') }}" role="search">
+                                <x-publik.ikon nama="cari" :ukuran="18" />
+                                <label class="sr-only" for="cari-permohonan">Cari nomor atau layanan</label>
+                                <input id="cari-permohonan" type="search" name="q" value="{{ $cari }}" maxlength="80" placeholder="Cari nomor atau layanan…" autocomplete="off" data-cari-permohonan>
+                                @if ($status)
+                                    <input type="hidden" name="status" value="{{ $status }}">
+                                @endif
+                                <button type="submit">Cari</button>
+                            </form>
+                        @endif
+                    </div>
+
+                    @if ($statusBerisi->count() > 1 || $disaring)
+                        <nav class="filter-warga" aria-label="Saring menurut status">
+                            <a class="pil-filter {{ ! $status ? 'aktif' : '' }}" @if (! $status) aria-current="true" @endif href="{{ route('permohonan.index', $cari !== '' ? ['q' => $cari] : []) }}">Semua @unless ($sorotan)<span class="jumlah">{{ $jumlahSemua }}</span>@endunless</a>
+                            @foreach ($statusBerisi as $item)
+                                <a class="pil-filter {{ $status === $item->value ? 'aktif' : '' }}" @if ($status === $item->value) aria-current="true" @endif href="{{ $tautanStatus($item->value) }}">{{ $item->getLabel() }} <span class="jumlah">{{ (int) ($jumlahPerStatus[$item->value] ?? 0) }}</span></a>
+                            @endforeach
+                        </nav>
+                    @endif
+
+                    @if ($permohonan->isNotEmpty())
+                        <ul class="daftar-surat">
+                            @foreach ($permohonan as $item)
+                                @php($kabar = KabarPermohonan::untuk($item->status))
+                                <li class="surat-saya surat-{{ $kabar['kelas'] }}" data-kartu-permohonan="{{ mb_strtolower($item->nomor_permohonan.' '.$item->layanan->nama_layanan) }}">
+                                    <x-publik.lembar-surat :adegan="$kabar['adegan']" />
+                                    <div>
+                                        <h3><a href="{{ route('permohonan.tampil', $item) }}">{{ $item->layanan->nama_layanan }}</a></h3>
+                                        <p class="surat-status">{{ $item->status->getLabel() }} <span>tahap {{ $kabar['tahap'] }} dari 4</span></p>
+                                        <span class="surat-tahap" aria-hidden="true">
+                                            @for ($i = 1; $i <= 4; $i++)<i @class(['isi' => $i <= $kabar['tahap']])></i>@endfor
+                                        </span>
+                                        <p class="surat-nomor">{{ $item->nomor_permohonan }}, {{ $item->tanggal_pengajuan->translatedFormat('d M Y') }}</p>
+                                    </div>
+                                    <x-publik.ikon nama="panah-kanan" :ukuran="18" />
+                                </li>
+                            @endforeach
+                        </ul>
+
+                        <p class="kosong-cari" data-kosong-cari hidden>Belum ada yang cocok di halaman ini. Tekan Cari untuk mencari di semua permohonan.</p>
+
+                        @if ($permohonan->hasPages())
+                            <nav class="paginasi-warga" aria-label="Navigasi halaman">{{ $permohonan->links('vendor.pagination.simple-warga') }}</nav>
+                        @endif
+                    @else
+                        <div class="kosong-warga">
+                            <h3>{{ $cari !== '' ? 'Belum ada permohonan yang cocok' : 'Belum ada permohonan pada status ini' }}</h3>
+                            <p>{{ $cari !== '' ? 'Coba kata kunci lain, atau lihat semua permohonan Anda.' : 'Pilih status lain, atau lihat semua permohonan Anda.' }}</p>
+                            <a class="tombol tombol-utama" href="{{ route('permohonan.index') }}">Lihat Semua Permohonan</a>
+                        </div>
+                    @endif
+                </section>
+            @endif
 
             <aside class="pengingat-warga">
                 <x-publik.ikon nama="informasi" :ukuran="18" />
-                <p><strong>Pengambilan surat dilakukan langsung di Balai Desa.</strong> Surat resmi tidak tersedia sebagai unduhan. Bawa dokumen asli saat datang sesuai catatan petugas.</p>
+                <p><strong>Surat diambil langsung di Balai Desa.</strong> Surat resmi tidak bisa diunduh. Bawa dokumen asli saat mengambilnya.</p>
             </aside>
         </div>
     </div>

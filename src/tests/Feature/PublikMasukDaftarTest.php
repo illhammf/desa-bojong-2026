@@ -317,3 +317,18 @@ it('beranda warga menolak akun yang dinonaktifkan di tengah sesi', function () {
 
     $this->get('/beranda')->assertRedirect('/masuk');
 });
+
+it('formulir daftar terbagi tiga tahap tetapi tetap utuh tanpa JavaScript', function () {
+    aturSitusPublik();
+
+    $isi = $this->get('/daftar')
+        ->assertOk()
+        ->assertSeeInOrder(['Data diri sesuai KTP', 'name="nik"', 'Kontak yang bisa dihubungi', 'name="no_hp"', 'Kata sandi untuk masuk', 'name="pernyataan"', 'data-tombol-daftar'], false)
+        ->getContent();
+
+    // Penanda tahap dan tombol Lanjut baru dimunculkan js/daftar.js, sedangkan tombol kirim selalu ada.
+    expect(substr_count($isi, 'data-tahap>'))->toBe(3)
+        ->and($isi)->toMatch('/data-penanda-tahap[^>]*hidden/')
+        ->toMatch('/data-tahap-lanjut hidden/')
+        ->not->toMatch('/data-tombol-daftar[^>]*hidden/');
+});

@@ -1,0 +1,1029 @@
+/* Ruang warga: beranda, status, berkas, biodata, dan formulir pengajuan. Dimuat setelah publik.css, hanya saat pengguna
+   sudah masuk. Disusun dari layar HP lebih dulu karena sebagian besar warga membukanya dari sana. */
+
+/* Bilah menu bawah ---------------------------------------------------------- */
+.bilah-warga {
+    display: none;
+}
+
+@media (max-width: 899px) {
+    .ada-bilah-warga {
+        --tinggi-bilah: calc(68px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: var(--tinggi-bilah);
+    }
+
+    .bilah-warga {
+        position: fixed;
+        z-index: 95;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: grid;
+        height: var(--tinggi-bilah);
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        padding: 0 6px env(safe-area-inset-bottom, 0px);
+        border-top: 1px solid var(--garis);
+        background: var(--kertas-putih);
+        box-shadow: 0 -8px 26px rgba(43, 18, 63, .09);
+    }
+
+    .bilah-warga a {
+        position: relative;
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        color: var(--tinta-samar);
+        font-size: .72rem;
+        font-weight: 700;
+        line-height: 1.2;
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .bilah-warga a::before {
+        position: absolute;
+        top: -1px;
+        width: 34px;
+        height: 3px;
+        border-radius: 0 0 4px 4px;
+        background: var(--ungu-700);
+        content: '';
+        transform: scaleX(0);
+        transition: transform .2s ease;
+    }
+
+    .bilah-warga [aria-current="page"] {
+        color: var(--aksen-tua);
+    }
+
+    .bilah-warga [aria-current="page"]:not(.bilah-ajukan)::before {
+        transform: none;
+    }
+
+    .bilah-warga a:focus-visible {
+        outline: 2px solid var(--ungu-500);
+        outline-offset: -3px;
+        border-radius: 10px;
+    }
+
+    .bilah-ikon {
+        position: relative;
+        display: grid;
+        place-items: center;
+        transition: transform .15s ease;
+    }
+
+    .bilah-warga a:active .bilah-ikon {
+        transform: scale(.88);
+    }
+
+    .bilah-ajukan .bilah-ikon {
+        width: 52px;
+        height: 52px;
+        margin-top: -26px;
+        border: 4px solid var(--kertas-putih);
+        border-radius: 50%;
+        background: var(--ungu-700);
+        color: #fff;
+        box-shadow: 0 8px 18px -4px rgba(91, 42, 134, .55);
+    }
+
+    .bilah-warga .bilah-ajukan {
+        color: var(--aksen-tua);
+    }
+
+    html[data-tema="gelap"] .bilah-ajukan .bilah-ikon {
+        background: var(--lampu);
+        color: #241400;
+        box-shadow: 0 6px 22px -2px rgba(255, 176, 77, .45);
+    }
+
+    .bilah-tanda {
+        position: absolute;
+        top: -6px;
+        right: -11px;
+        display: grid;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 4px;
+        place-items: center;
+        border: 2px solid var(--kertas-putih);
+        border-radius: 999px;
+        background: #c2410c;
+        color: #fff;
+        font-size: .64rem;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    /* Bantuan sudah ada di bilah, jadi tombol WhatsApp melayang tidak perlu menutupi isi halaman. */
+    .ada-bilah-warga .tombol-wa-kontak {
+        display: none;
+    }
+
+    .ada-bilah-warga .tombol-kembali-atas {
+        right: 14px;
+        bottom: calc(var(--tinggi-bilah) + 22px);
+    }
+
+    /* Pintasan kategori di bawah header mengulang isi menu Ajukan. */
+    body:has(.halaman-warga, .halaman-status, .halaman-formulir, .halaman-berhasil) .nav-cepat {
+        display: none;
+    }
+}
+
+/* Beranda warga -------------------------------------------------------------- */
+.halaman-warga,
+.halaman-status {
+    padding-block: 22px 44px;
+}
+
+.sambutan-warga {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.sambutan-warga h1 {
+    margin: 0 0 4px;
+    font-size: clamp(1.5rem, 6.4vw, 2.2rem);
+    line-height: 1.16;
+    text-wrap: balance;
+}
+
+.sambutan-warga p {
+    font-size: .95rem !important;
+    line-height: 1.55 !important;
+}
+
+/* Kabar terpenting: satu panel gelap seperti panel surat di halaman masuk. ---- */
+.kabar-surat {
+    --kabar-kini: #ffc46b;
+    position: relative;
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    align-items: center;
+    gap: 14px 16px;
+    margin-block: 18px;
+    padding: 18px 16px;
+    overflow: hidden;
+    border-radius: 18px;
+    background: linear-gradient(155deg, #52257c 0%, #35155a 62%, #240e3f 100%);
+    color: rgba(255, 253, 249, .92);
+}
+
+.kabar-surat[hidden] {
+    display: none;
+}
+
+html[data-tema="gelap"] .kabar-surat {
+    border: 1px solid #4a3a8a;
+    background:
+        radial-gradient(360px 220px at 6% 0%, rgba(255, 196, 107, .17), transparent 70%),
+        linear-gradient(155deg, #2e2068 0%, #1d1547 100%);
+}
+
+.kabar-surat .lembar-surat {
+    --ls-alas: rgba(255, 255, 255, .13);
+}
+
+.kabar-surat h2 {
+    margin: 0 0 6px;
+    color: #fff;
+    font-size: clamp(1.18rem, 5.1vw, 1.65rem);
+    line-height: 1.22;
+    letter-spacing: -.025em;
+    text-wrap: balance;
+}
+
+.kabar-surat p {
+    margin: 0;
+    font-size: .92rem;
+    line-height: 1.55;
+}
+
+.kabar-isi {
+    display: contents;
+}
+
+.kabar-isi > p {
+    grid-column: 1 / -1;
+}
+
+.kabar-layanan {
+    color: #fff;
+    font-weight: 750;
+}
+
+.kabar-layanan span {
+    display: block;
+    color: rgba(255, 253, 249, .78);
+    font-size: .8rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.kabar-catatan,
+.kabar-ambil,
+.kabar-tahap,
+.kabar-aksi {
+    grid-column: 1 / -1;
+}
+
+/* Catatan petugas tampil seperti kertas tempel kuning di gambar suratnya. */
+.kabar-catatan {
+    margin: 0;
+    padding: 12px 14px 13px;
+    border-radius: 3px 3px 16px 3px;
+    background: #ffe3ab;
+    color: #3b2200;
+}
+
+.kabar-catatan strong {
+    display: block;
+    margin-bottom: 2px;
+    font-size: .8rem;
+}
+
+.kabar-catatan p {
+    font-size: .95rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.kabar-ambil {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 13px 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .1);
+}
+
+.kabar-ambil dt {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--kabar-kini);
+    font-size: .8rem;
+    font-weight: 750;
+}
+
+.kabar-ambil dd {
+    margin: 2px 0 0 23px;
+    color: #fff;
+    font-size: .9rem;
+    line-height: 1.5;
+}
+
+.kabar-ambil dd span {
+    display: block;
+}
+
+.kabar-tahap {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    margin: 2px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.kabar-tahap li {
+    padding-top: 7px;
+    border-top: 5px solid rgba(255, 255, 255, .2);
+    color: rgba(255, 253, 249, .76);
+    font-size: .76rem;
+    font-weight: 650;
+}
+
+.kabar-tahap li:first-child { border-radius: 4px 0 0 4px; }
+.kabar-tahap .selesai { border-color: #c6aaff; }
+
+.kabar-tahap .kini {
+    border-color: var(--kabar-kini);
+    color: #fff;
+    font-weight: 800;
+}
+
+.kabar-siap {
+    --kabar-kini: #7be3b0;
+}
+
+.kabar-siap .kabar-tahap .selesai {
+    border-color: var(--kabar-kini);
+}
+
+.kabar-aksi {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+}
+
+.kabar-aksi .tombol {
+    min-height: 50px;
+    flex: 1 1 220px;
+    font-size: .98rem;
+}
+
+.tombol-lampu {
+    border-color: #ffc46b;
+    background: #ffc46b;
+    color: #2b1700;
+}
+
+.tombol-lampu:hover {
+    border-color: #ffd591;
+    background: #ffd591;
+    color: #2b1700;
+}
+
+.kabar-tautan {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: #fff;
+    font-size: .9rem;
+    font-weight: 700;
+    text-underline-offset: 3px;
+}
+
+.kabar-tautan:hover {
+    color: #ffe3ab;
+}
+
+.kabar-surat :focus-visible {
+    outline: 3px solid #ffc46b;
+    outline-offset: 2px;
+}
+
+.kabar-lain {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    gap: 9px;
+    margin: -6px 0 18px;
+    padding: 9px 14px;
+    border: 1px solid var(--peringatan-garis);
+    border-radius: 12px;
+    background: var(--peringatan-latar);
+    color: var(--peringatan);
+    font-size: .88rem;
+    font-weight: 750;
+    line-height: 1.4;
+    text-decoration: none;
+}
+
+.kabar-lain span {
+    flex: 1;
+}
+
+.kabar-lain:hover {
+    color: var(--peringatan);
+    text-decoration: underline;
+}
+
+/* Daftar permohonan ----------------------------------------------------------- */
+.bagian-permohonan {
+    margin-top: 28px;
+}
+
+.toolbar-warga h2 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.cari-warga {
+    border-color: var(--garis-kendali);
+}
+
+.cari-warga input {
+    min-height: 40px;
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+.cari-warga button {
+    min-height: 40px;
+    padding-inline: 14px;
+    font-size: .84rem;
+}
+
+.filter-warga {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-inline: -16px;
+    padding: 2px 16px 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.filter-warga::-webkit-scrollbar {
+    display: none;
+}
+
+.filter-warga .pil-filter {
+    min-height: 42px;
+    flex: none;
+    padding: 8px 14px;
+    font-size: .84rem;
+    font-weight: 700;
+}
+
+.daftar-surat {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.surat-saya {
+    --warna-surat: var(--tinta-samar);
+    position: relative;
+    display: grid;
+    grid-template-columns: 68px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 12px 13px 13px;
+    border: 1px solid var(--garis);
+    border-radius: 14px;
+    background: var(--kertas-putih);
+    transition: border-color var(--transisi), box-shadow var(--transisi), transform var(--transisi);
+}
+
+.surat-saya[hidden] {
+    display: none;
+}
+
+.surat-saya:hover {
+    border-color: var(--ungu-500);
+    box-shadow: var(--bayang-sedang);
+}
+
+.surat-saya:active {
+    transform: scale(.985);
+}
+
+.surat-diperiksa { --warna-surat: var(--info); }
+.surat-perbaikan { --warna-surat: var(--peringatan); border-color: var(--peringatan-garis); }
+.surat-diproses { --warna-surat: var(--aksen); }
+.surat-siap { --warna-surat: var(--sukses); }
+
+.surat-saya > .ikon {
+    color: var(--tinta-samar);
+}
+
+.surat-saya h3 {
+    margin: 0 0 4px;
+    font-size: 1rem;
+    line-height: 1.35;
+    letter-spacing: -.01em;
+}
+
+.surat-saya h3 a {
+    color: var(--tinta);
+    text-decoration: none;
+}
+
+/* Seluruh kartu dapat ditekan. */
+.surat-saya h3 a::after {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    content: '';
+}
+
+.surat-saya h3 a:focus-visible {
+    outline: 0;
+}
+
+.surat-saya h3 a:focus-visible::after {
+    outline: 3px solid var(--ungu-500);
+    outline-offset: 2px;
+}
+
+.surat-saya p {
+    margin: 0;
+}
+
+.surat-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+    color: var(--warna-surat);
+    font-size: .88rem;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.surat-status span {
+    color: var(--tinta-samar);
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.surat-tahap {
+    display: flex;
+    max-width: 180px;
+    gap: 4px;
+    margin-block: 6px 7px;
+}
+
+.surat-tahap i {
+    height: 5px;
+    flex: 1;
+    border-radius: 3px;
+    background: var(--latar-teduh);
+}
+
+.surat-tahap .isi {
+    background: var(--warna-surat);
+}
+
+.surat-nomor {
+    color: var(--tinta-samar);
+    font-size: .78rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.45;
+}
+
+.kosong-cari {
+    margin: 14px 0 0;
+    color: var(--tinta-lembut);
+    font-size: .92rem;
+}
+
+.halaman-warga .kosong-warga {
+    margin-block: 20px;
+    padding: 26px 20px 28px;
+    border-radius: 18px;
+}
+
+.kosong-warga h2,
+.kosong-warga h3 {
+    margin: 0 0 6px;
+    font-size: 1.25rem;
+}
+
+.kosong-warga p {
+    font-size: .95rem;
+}
+
+.lembar-surat.kosong-surat {
+    width: 150px;
+    margin-bottom: 14px;
+}
+
+.pengingat-warga p {
+    font-size: .85rem;
+    line-height: 1.6;
+}
+
+/* Rincian status -------------------------------------------------------------- */
+.halaman-status .status-kepala {
+    display: block;
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.halaman-status .status-kepala h1 {
+    margin: 0 0 6px;
+    font-size: clamp(1.4rem, 5.8vw, 2rem);
+    line-height: 1.18;
+    text-wrap: balance;
+}
+
+.halaman-status .nomor-baris {
+    margin: 0;
+    color: var(--tinta-lembut);
+    font-size: .88rem;
+}
+
+.halaman-status .tombol-salin,
+.halaman-berhasil .tombol-salin {
+    min-height: 36px;
+    padding: 6px 11px;
+    border-color: var(--garis-kuat);
+    border-radius: 8px;
+    font-size: .8rem;
+}
+
+.halaman-status .panel-status {
+    border-radius: 14px;
+}
+
+.halaman-status .judul-panel h2 {
+    font-size: 1.1rem;
+}
+
+.halaman-status .judul-panel > span {
+    font-size: .78rem;
+}
+
+.halaman-status .stepper-status {
+    margin: 4px 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.halaman-status .langkah-status strong {
+    font-size: .92rem;
+}
+
+.halaman-status .langkah-status p,
+.halaman-status .riwayat-item p {
+    font-size: .84rem;
+    line-height: 1.5;
+}
+
+.halaman-status .daftar-data dt {
+    font-size: .82rem;
+}
+
+.halaman-status .daftar-data dd {
+    font-size: .92rem;
+}
+
+.halaman-status .subjudul-rincian {
+    margin: 26px 0 6px;
+}
+
+.halaman-status .riwayat-kepala strong {
+    font-size: .9rem;
+}
+
+.halaman-status .riwayat-kepala time,
+.halaman-status .riwayat-item small,
+.halaman-status .catatan-rahasia,
+.halaman-status .bawah-status {
+    font-size: .78rem;
+}
+
+.halaman-status .detail-status-grid {
+    margin-top: 16px;
+}
+
+/* Baris dokumen: di HP keterangannya turun ke baris kedua, tidak lagi berdesakan dengan nama berkas. */
+.halaman-status .daftar-dokumen li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 5px 11px;
+    padding: 11px 12px;
+    border-radius: 10px;
+}
+
+.halaman-status .daftar-dokumen .berkas-ikon {
+    grid-row: 1 / 3;
+}
+
+.halaman-status .dokumen-info strong {
+    font-size: .9rem;
+    white-space: normal;
+}
+
+.halaman-status .dokumen-info small {
+    overflow: hidden;
+    font-size: .76rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.halaman-status .status-dokumen {
+    width: fit-content;
+    grid-column: 2;
+    grid-row: 2;
+    font-size: .74rem;
+}
+
+.halaman-status .tautan-dokumen {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    grid-column: 3;
+    grid-row: 1 / 3;
+    align-items: center;
+    justify-content: center;
+    font-size: .88rem;
+}
+
+/* Permohonan terkirim: surat masuk ke amplop satu kali. ------------------------- */
+.lembar-surat.berhasil-surat {
+    width: 150px;
+    margin: 0 auto 14px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .berhasil-surat .ls-lembar {
+        animation: masuk-amplop 1s cubic-bezier(.3, .8, .3, 1) .35s backwards;
+    }
+}
+
+@keyframes masuk-amplop {
+    0% { opacity: 0; transform: translateY(-46px); }
+    35% { opacity: 1; transform: translateY(-46px); }
+}
+
+/* Berkas dan biodata ------------------------------------------------------------ */
+@media (max-width: 959px) {
+    .akun-kepala {
+        padding: 4px 0 18px;
+    }
+
+    .akun-kepala .eyebrow {
+        display: none;
+    }
+
+    .akun-kepala h1 {
+        margin: 0 0 6px;
+        font-size: 1.6rem;
+    }
+
+    .akun-kepala p:not(.eyebrow) {
+        font-size: .92rem;
+        line-height: 1.6;
+    }
+
+    .halaman-akun {
+        padding-top: 18px;
+    }
+
+    /* Identitas, bantuan, dan tombol keluar pindah ke bawah isi halaman. */
+    .akun-sisi {
+        order: 2;
+    }
+
+    .akun-sisi-kaki {
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    .akun-bantuan,
+    .akun-keluar {
+        min-height: 46px;
+        font-size: .92rem;
+    }
+
+    .akun-identitas strong {
+        font-size: .95rem;
+    }
+
+    .akun-identitas small {
+        font-size: .8rem;
+    }
+
+    .ringkasan-berkas {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .ringkasan-berkas > div {
+        display: block;
+        padding: 11px 12px;
+    }
+
+    .ringkasan-berkas span {
+        display: block;
+        font-size: .76rem;
+        line-height: 1.35;
+    }
+
+    /* Yang sudah punya dokumen lebih sering ingin melihatnya daripada menambah. */
+    .panel-daftar-berkas:has(.daftar-berkas) {
+        order: -1;
+    }
+}
+
+@media (max-width: 899px) {
+    .akun-menu,
+    .akun-kepala .tombol {
+        display: none;
+    }
+}
+
+.kosong-berkas .kosong-warga-ikon {
+    margin-inline: auto;
+}
+
+.kosong-berkas h3 {
+    font-size: 1.05rem;
+}
+
+.kosong-berkas p {
+    font-size: .88rem;
+}
+
+.halaman-akun .kotak-info {
+    margin-top: 16px;
+}
+
+.halaman-akun .petunjuk,
+.halaman-akun .berkas-teks small,
+.halaman-akun .form-foto-profil small,
+.halaman-akun .panel-akun-kepala p {
+    font-size: .82rem;
+}
+
+.halaman-akun .berkas-teks strong {
+    font-size: .95rem;
+}
+
+.halaman-akun .tombol-kecil,
+.halaman-akun .tautan-hapus {
+    min-height: 44px;
+    font-size: .86rem;
+}
+
+/* Formulir pengajuan -------------------------------------------------------------- */
+@media (max-width: 899px) {
+    /* Tautan "Butuh bantuan?" ada di bawah formulir; tombol melayang hanya menutupi isian. */
+    body:has(.halaman-formulir) .tombol-wa-kontak {
+        display: none;
+    }
+}
+
+.halaman-formulir .label-baris {
+    flex-wrap: wrap;
+    gap: 0 10px;
+}
+
+.halaman-formulir .label-baris label {
+    color: var(--tinta);
+    font-size: .95rem;
+    font-weight: 750;
+    line-height: 1.4;
+}
+
+.halaman-formulir .tipe-bidang,
+.halaman-formulir .petunjuk,
+.halaman-formulir .file-terpilih,
+.halaman-formulir .kepala-bagian-form p,
+.halaman-formulir .catatan-kirim p {
+    font-size: .82rem;
+    line-height: 1.55;
+}
+
+.halaman-formulir .petunjuk + .unggah-kotak {
+    margin-top: 8px;
+}
+
+.halaman-formulir .galat {
+    font-size: .86rem;
+}
+
+@media (max-width: 899px) {
+    .halaman-akun .kendali,
+    .halaman-formulir .kendali {
+        min-height: 48px;
+        font-size: 1rem;
+    }
+
+    .halaman-formulir .unggah-pilih {
+        min-height: 64px;
+    }
+
+    .halaman-formulir .unggah-pilih strong {
+        font-size: .92rem;
+    }
+
+    .halaman-formulir .unggah-pilih small {
+        font-size: .78rem;
+    }
+
+    /* Sisa isian selalu terlihat selama mengisi formulir panjang. */
+    .halaman-formulir .progres-form {
+        position: sticky;
+        z-index: 6;
+        top: 70px;
+        margin-inline: -15px;
+        padding: 10px 15px;
+        border-bottom: 1px solid var(--garis);
+        background: var(--kertas-putih);
+        font-size: .82rem;
+        font-weight: 700;
+    }
+
+    .halaman-formulir .progres-form-jalur {
+        height: 6px;
+    }
+
+    .halaman-formulir .aksi-form .tombol {
+        width: 100%;
+        min-height: 52px;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 899px) {
+    .sambutan-warga .tombol {
+        display: none;
+    }
+
+    /* Tombol kembali di bawahnya sudah menuju tempat yang sama. */
+    .halaman-status .remah,
+    .halaman-formulir .remah {
+        display: none;
+    }
+}
+
+@media (min-width: 700px) {
+    .kabar-surat {
+        grid-template-columns: 190px minmax(0, 1fr);
+        gap: 0 34px;
+        margin-block: 24px;
+        padding: 30px 34px;
+    }
+
+    .kabar-surat .lembar-surat {
+        grid-row: 1 / span 5;
+    }
+
+    .kabar-isi {
+        display: block;
+    }
+
+    .kabar-isi > p {
+        max-width: 60ch;
+    }
+
+    .kabar-layanan {
+        margin-bottom: 8px !important;
+        font-size: 1.02rem !important;
+    }
+
+    .kabar-catatan,
+    .kabar-ambil,
+    .kabar-tahap,
+    .kabar-aksi {
+        margin-top: 14px;
+        grid-column: 2;
+    }
+
+    .kabar-catatan {
+        max-width: 620px;
+    }
+
+    .kabar-ambil {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .kabar-aksi .tombol {
+        flex: none;
+        min-height: 46px;
+    }
+
+    .filter-warga {
+        flex-wrap: wrap;
+        margin-inline: 0;
+        padding-inline: 0;
+    }
+
+    .daftar-surat {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .surat-saya {
+        grid-template-columns: 82px minmax(0, 1fr) auto;
+        padding: 16px;
+    }
+
+    .halaman-status .daftar-dokumen li {
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+    }
+
+    .halaman-status .daftar-dokumen .berkas-ikon,
+    .halaman-status .status-dokumen,
+    .halaman-status .tautan-dokumen {
+        grid-row: 1;
+    }
+
+    .halaman-status .status-dokumen {
+        grid-column: 3;
+    }
+
+    .halaman-status .tautan-dokumen {
+        grid-column: 4;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bilah-warga *,
+    .bilah-warga a::before,
+    .surat-saya {
+        transition: none;
+    }
+
+    .surat-saya:active,
+    .bilah-warga a:active .bilah-ikon {
+        transform: none;
+    }
+}

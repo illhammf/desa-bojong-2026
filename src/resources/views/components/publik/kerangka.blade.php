@@ -106,9 +106,12 @@
     </script>
     <link rel="preload" href="{{ asset('fonts/plus-jakarta-sans/plus-jakarta-sans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('css/publik.css') }}?v={{ file_exists(public_path('css/publik.css')) ? filemtime(public_path('css/publik.css')) : 1 }}">
+    @auth
+        <link rel="stylesheet" href="{{ asset('css/warga.css') }}?v={{ file_exists(public_path('css/warga.css')) ? filemtime(public_path('css/warga.css')) : 1 }}">
+    @endauth
     @stack('styles')
 </head>
-<body>
+<body @class(['ada-bilah-warga' => $tampilBilahWarga])>
     <a class="lewati-konten" href="#konten-utama">Lewati ke konten utama</a>
     <div class="progres-halaman" aria-hidden="true"><span data-progres-gulir></span></div>
 
@@ -127,9 +130,15 @@
     <div class="bilah-atas">
         <div class="wadah bilah-atas-dalam">
             <p class="bilah-atas-kiri"><x-publik.ikon nama="perisai" :ukuran="14" /> <span>Portal resmi {{ $namaInstansi }}</span></p>
-            @guest
-                <a class="bilah-masuk" href="{{ route('login') }}">Masuk <x-publik.ikon nama="panah-kanan" :ukuran="12" /></a>
-            @endguest
+            <div class="bilah-atas-aksi">
+                <button type="button" class="bilah-tema" data-tema-toggle aria-label="Aktifkan mode gelap" aria-pressed="false" title="Ganti tema">
+                    <span class="tema-ikon-gelap"><x-publik.ikon nama="bulan" :ukuran="16" /></span>
+                    <span class="tema-ikon-terang"><x-publik.ikon nama="matahari" :ukuran="16" /></span>
+                </button>
+                @guest
+                    <a class="bilah-masuk" href="{{ route('login') }}">Masuk <x-publik.ikon nama="panah-kanan" :ukuran="12" /></a>
+                @endguest
+            </div>
             <div class="bilah-atas-kanan">
                 @if ($situs->ringkasJam())
                     <span class="bilah-info"><x-publik.ikon nama="jam" :ukuran="14" /> {{ $situs->ringkasJam() }}</span>
@@ -168,7 +177,7 @@
                     </button>
                     <div class="nav-dropdown-panel" data-dropdown-panel>
                         <a href="{{ route('berita.index') }}"><x-publik.ikon nama="informasi" :ukuran="17" /><span>Berita desa</span></a>
-                        <a href="{{ route('profil') }}#alur-layanan"><x-publik.ikon nama="daftar" :ukuran="17" /><span>Alur pelayanan</span></a>
+                        <a href="{{ route('beranda.publik') }}#alur-layanan"><x-publik.ikon nama="daftar" :ukuran="17" /><span>Alur pelayanan</span></a>
                         <a href="{{ route('profil') }}#jam-layanan"><x-publik.ikon nama="jam" :ukuran="17" /><span>Jam layanan</span></a>
                         <a href="{{ route('profil') }}#bantuan"><x-publik.ikon nama="bantuan" :ukuran="17" /><span>Pusat bantuan</span></a>
                         <a href="{{ route('profil') }}#lokasi"><x-publik.ikon nama="peta" :ukuran="17" /><span>Lokasi balai desa</span></a>
@@ -265,7 +274,7 @@
                 <ul>
                     <li><a href="{{ route('profil') }}">Profil desa</a></li>
                     <li><a href="{{ route('berita.index') }}">Berita desa</a></li>
-                    <li><a href="{{ route('profil') }}#alur-layanan">Alur pelayanan</a></li>
+                    <li><a href="{{ route('beranda.publik') }}#alur-layanan">Alur pelayanan</a></li>
                     <li><a href="{{ route('profil') }}#jam-layanan">Jam layanan</a></li>
                     <li><a href="{{ route('profil') }}#bantuan">Pusat bantuan</a></li>
                     <li><a href="{{ route('profil') }}#lokasi">Lokasi balai desa</a></li>
@@ -341,7 +350,7 @@
         </div>
         <div class="laci-bagian">
             <p class="laci-label">Informasi</p>
-            <a class="laci-tautan-kecil" href="{{ route('profil') }}#alur-layanan">Alur pelayanan</a>
+            <a class="laci-tautan-kecil" href="{{ route('beranda.publik') }}#alur-layanan">Alur pelayanan</a>
             <a class="laci-tautan-kecil" href="{{ route('profil') }}#jam-layanan">Jam layanan</a>
             <a class="laci-tautan-kecil" href="{{ route('profil') }}#bantuan">Pusat bantuan</a>
             @if (auth()->check() && auth()->user()->hasRole('masyarakat'))
@@ -389,6 +398,33 @@
             <x-publik.ikon nama="whatsapp" :ukuran="24" />
             <span class="sr-only">{{ $nomorWhatsapp !== '' ? 'WhatsApp layanan' : 'Pusat bantuan' }}</span>
         </a>
+    @endif
+
+    @if ($tampilBilahWarga)
+        {{-- Menu utama warga di HP. Di layar lebar menu yang sama ada di header, jadi bilah ini disembunyikan. --}}
+        <nav class="bilah-warga" aria-label="Menu warga">
+            <a href="{{ route('beranda') }}" @if (request()->routeIs('beranda', 'permohonan.*')) aria-current="page" @endif>
+                <span class="bilah-ikon"><x-publik.ikon nama="beranda" :ukuran="22" />@if ($jumlahPerbaikan > 0)<b class="bilah-tanda" aria-hidden="true">{{ min($jumlahPerbaikan, 9) }}</b>@endif</span>
+                Beranda
+                @if ($jumlahPerbaikan > 0)<span class="sr-only">, {{ $jumlahPerbaikan }} permohonan perlu diperbaiki</span>@endif
+            </a>
+            <a href="{{ route('berkas.index') }}" @if (request()->routeIs('berkas.*')) aria-current="page" @endif>
+                <span class="bilah-ikon"><x-publik.ikon nama="dokumen" :ukuran="22" /></span>
+                Berkas
+            </a>
+            <a class="bilah-ajukan" href="{{ route('layanan.daftar') }}" @if (request()->routeIs('layanan.*')) aria-current="page" @endif>
+                <span class="bilah-ikon"><x-publik.ikon nama="tambah" :ukuran="26" /></span>
+                Ajukan
+            </a>
+            <a href="{{ $nomorWhatsapp !== '' ? 'https://wa.me/'.$nomorWhatsapp : route('profil').'#bantuan' }}" @if ($nomorWhatsapp !== '') target="_blank" rel="noopener" @endif>
+                <span class="bilah-ikon"><x-publik.ikon :nama="$nomorWhatsapp !== '' ? 'whatsapp' : 'bantuan'" :ukuran="22" /></span>
+                Bantuan
+            </a>
+            <a href="{{ route('biodata.edit') }}" @if (request()->routeIs('biodata.*')) aria-current="page" @endif>
+                <span class="bilah-ikon"><x-publik.ikon nama="pengguna" :ukuran="22" /></span>
+                Biodata
+            </a>
+        </nav>
     @endif
 
     <script src="{{ asset('js/publik.js') }}?v={{ file_exists(public_path('js/publik.js')) ? filemtime(public_path('js/publik.js')) : 1 }}" defer></script>

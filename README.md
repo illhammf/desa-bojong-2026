@@ -81,10 +81,11 @@ Data awal memuat 20 layanan. Administrator dapat menambah, mengubah, atau menona
 
 **Untuk warga**
 
-- Pendaftaran akun dengan NIK, masuk dengan email dan kata sandi, serta pemulihan kata sandi lewat kode OTP email
+- Pendaftaran akun dengan NIK dalam tiga tahap singkat, masuk dengan email dan kata sandi, serta pemulihan kata sandi lewat kode OTP email
 - Pengajuan daring dengan unggahan PDF, JPG, atau PNG
 - "Berkas Saya" untuk menyimpan KTP, KK, dan dokumen lain agar tidak perlu diunggah berulang kali
-- Status dan riwayat permohonan, termasuk catatan perbaikan dari petugas
+- Beranda warga yang langsung menampilkan permohonan yang perlu ditindaklanjuti, lengkap dengan catatan petugas dan riwayat status
+- Menu bawah di ponsel untuk berpindah antara permohonan, berkas, pengajuan baru, bantuan, dan biodata
 - Berita desa, profil, bagan struktur organisasi, peta kantor, dan pusat bantuan
 - Tampilan yang menyesuaikan ponsel, mode gelap, dan dukungan pembaca layar serta papan ketik
 

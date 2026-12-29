@@ -7,13 +7,6 @@
     ];
     $statusUrut = ['diajukan' => 0, 'dalam_pemeriksaan' => 1, 'perlu_perbaikan' => 1, 'diproses' => 2, 'siap_diambil' => 3];
     $indeksStatus = $statusUrut[$permohonan->status->value] ?? 0;
-    $statusKelas = match ($permohonan->status->value) {
-        'siap_diambil' => 'siap',
-        'perlu_perbaikan' => 'perbaikan',
-        'diproses' => 'diproses',
-        'dalam_pemeriksaan' => 'diperiksa',
-        default => 'diajukan',
-    };
 @endphp
 
 <x-publik.kerangka :judul="$permohonan->nomor_permohonan" :judul-halaman="'Status ' . $permohonan->nomor_permohonan" deskripsi-halaman="Status dan riwayat permohonan layanan Anda." halaman-aktif="status">
@@ -33,49 +26,32 @@
                 <div class="toast-sukses" role="status"><x-publik.ikon nama="cek-lingkaran" :ukuran="18" /> {{ session('status') }}</div>
             @endif
 
-            <section class="status-kepala">
-                <div>
-                    <p class="eyebrow">Pantau permohonan</p>
-                    <div class="nomor-baris">
-                        <h1>{{ $permohonan->nomor_permohonan }}</h1>
-                        <button type="button" class="tombol-salin" data-salin="{{ $permohonan->nomor_permohonan }}" aria-label="Salin nomor pengajuan"><x-publik.ikon nama="salin" :ukuran="14" /> Salin nomor</button>
-                    </div>
-                    <p>{{ $permohonan->layanan->nama_layanan }} <span aria-hidden="true">·</span> Diajukan {{ $permohonan->tanggal_pengajuan->translatedFormat('d F Y, H.i') }} WIB</p>
-                </div>
-                <span class="lencana lencana-{{ $statusKelas }}">{{ $permohonan->status->getLabel() }}</span>
-            </section>
+            <header class="status-kepala">
+                <h1>{{ $permohonan->layanan->nama_layanan }}</h1>
+                <p class="nomor-baris">
+                    <span>Nomor <strong>{{ $permohonan->nomor_permohonan }}</strong></span>
+                    <button type="button" class="tombol-salin" data-salin="{{ $permohonan->nomor_permohonan }}" aria-label="Salin nomor pengajuan"><x-publik.ikon nama="salin" :ukuran="15" /> Salin</button>
+                </p>
+            </header>
 
-            @if ($perluPerbaikan)
-                <section class="status-perbaikan" aria-labelledby="judul-perbaikan">
-                    <x-publik.ikon nama="peringatan" :ukuran="21" />
-                    <div>
-                        <p class="eyebrow">Perlu tindakan Anda</p>
-                        <h2 id="judul-perbaikan">Ada bagian yang perlu diperbaiki</h2>
-                        <p>{{ $permohonan->catatan_petugas ?: 'Silakan periksa kembali data atau dokumen Anda.' }}</p>
-                        <a class="tombol tombol-emas" href="{{ route('permohonan.perbaiki', $permohonan) }}">Periksa dan Perbaiki <x-publik.ikon nama="panah-kanan" :ukuran="16" /></a>
-                    </div>
-                </section>
-            @endif
+            <x-publik.kabar-surat :permohonan="$permohonan" :tampilan="$tampilan" rincian />
 
             <section class="panel-status" aria-labelledby="judul-progres">
                 <div class="judul-panel">
-                    <div>
-                        <p class="eyebrow">Perkembangan</p>
-                        <h2 id="judul-progres">Perjalanan permohonan</h2>
-                    </div>
-                    <span>Diperbarui {{ ($permohonan->riwayat->last()?->waktu_perubahan ?? $permohonan->tanggal_pengajuan)->translatedFormat('d M Y · H.i') }}</span>
+                    <h2 id="judul-progres">Perjalanan permohonan</h2>
+                    <span>Diperbarui {{ ($permohonan->riwayat->last()?->waktu_perubahan ?? $permohonan->tanggal_pengajuan)->translatedFormat('d M Y, H.i') }}</span>
                 </div>
 
                 <ol class="stepper-status">
                     @foreach ($alur as $indeks => [$nilai, $judul, $deskripsi])
                         @php
-                            $selesai = $indeks < $indeksStatus;
+                            $selesai = $indeks < $indeksStatus || $permohonan->status === \App\Enums\StatusPermohonan::SiapDiambil;
                             $aktif = $indeks === $indeksStatus;
                             $kelas = $selesai ? 'selesai' : ($aktif ? ($perluPerbaikan ? 'perbaikan' : 'aktif') : '');
                         @endphp
-                        <li class="langkah-status {{ $kelas }}">
+                        <li class="langkah-status {{ $kelas }}" @if ($aktif) aria-current="step" @endif>
                             <span class="langkah-titik">
-                                @if ($selesai || ($aktif && $permohonan->status === \App\Enums\StatusPermohonan::SiapDiambil))
+                                @if ($selesai)
                                     <x-publik.ikon nama="cek" :ukuran="13" />
                                 @else
                                     {{ $indeks + 1 }}
@@ -90,35 +66,17 @@
                 </ol>
             </section>
 
-            @if ($permohonan->status === \App\Enums\StatusPermohonan::SiapDiambil)
-                <section class="info-siap">
-                    <x-publik.ikon nama="kotak" :ukuran="24" />
-                    <div>
-                        <p class="eyebrow">Langkah berikutnya</p>
-                        <h2>Surat Anda siap diambil</h2>
-                        <p>{{ $tampilan->catatan_pengambilan ?: 'Silakan datang langsung ke Balai Desa Bojong pada jam layanan dengan membawa dokumen asli.' }}</p>
-                        @if ($tampilan->alamat_kantor)
-                            <address>{{ $tampilan->alamat_kantor }}</address>
-                        @endif
-                    </div>
-                </section>
-            @endif
-
             <div class="detail-status-grid">
                 <div class="kolom-status">
                     <section class="panel-status">
                         <div class="judul-panel">
-                            <div>
-                                <p class="eyebrow">Informasi pengajuan</p>
-                                <h2>Data yang dikirim</h2>
-                            </div>
+                            <h2>Data yang dikirim</h2>
                         </div>
                         <dl class="daftar-data">
                             <div><dt>Nama pemohon</dt><dd>{{ $permohonan->pemohon->name }}</dd></div>
                             <div><dt>Alasan pengajuan</dt><dd>{{ $permohonan->alasan_pengajuan ?: '—' }}</dd></div>
                             <div><dt>Tanggal pengajuan</dt><dd>{{ $permohonan->tanggal_pengajuan->translatedFormat('d F Y, H.i') }} WIB</dd></div>
-                            <div><dt>Layanan</dt><dd>{{ $permohonan->layanan->nama_layanan }}</dd></div>
-                        </dl>
+                                                    </dl>
 
                         @if ($permohonan->isian->isNotEmpty())
                             <h3 class="subjudul-rincian">Informasi tambahan</h3>
@@ -132,10 +90,7 @@
 
                     <section class="panel-status">
                         <div class="judul-panel">
-                            <div>
-                                <p class="eyebrow">Berkas pendukung</p>
-                                <h2>Dokumen persyaratan</h2>
-                            </div>
+                            <h2>Dokumen persyaratan</h2>
                             <span>{{ $permohonan->dokumen->count() }} berkas</span>
                         </div>
 
@@ -161,10 +116,7 @@
 
                 <aside class="panel-status">
                     <div class="judul-panel">
-                        <div>
-                            <p class="eyebrow">Catatan proses</p>
                             <h2>Riwayat status</h2>
-                        </div>
                     </div>
                     <ol class="timeline">
                         @foreach ($permohonan->riwayat as $catatan)

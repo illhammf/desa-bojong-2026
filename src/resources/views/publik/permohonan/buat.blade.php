@@ -2,7 +2,7 @@
     $slugLayanan = \App\Http\Controllers\Publik\JenisLayananController::slug($layanan);
 @endphp
 
-<x-publik.kerangka :judul="$layanan->nama_layanan" :judul-halaman="'Ajukan ' . $layanan->nama_layanan" deskripsi-halaman="Formulir pengajuan layanan Desa Bojong." halaman-aktif="layanan">
+<x-publik.kerangka :judul="$layanan->nama_layanan" :judul-halaman="'Ajukan ' . $layanan->nama_layanan" deskripsi-halaman="Formulir pengajuan layanan Desa Bojong." :bilah-warga="false" halaman-aktif="layanan">
     <div class="halaman-formulir">
         <div class="wadah">
             <nav class="remah" aria-label="Breadcrumb">
@@ -53,7 +53,7 @@
 
                     <section class="bagian-form">
                         <div class="kepala-bagian-form">
-                            <span class="nomor-bagian">01</span>
+                            <span class="nomor-bagian">1</span>
                             <div>
                                 <h2>Informasi permohonan</h2>
                                 <p>Jelaskan kebutuhan Anda agar petugas memahami tujuan pengajuan.</p>
@@ -73,7 +73,7 @@
 
                     <section class="bagian-form">
                         <div class="kepala-bagian-form">
-                            <span class="nomor-bagian">02</span>
+                            <span class="nomor-bagian">2</span>
                             <div>
                                 <h2>Data dan dokumen persyaratan</h2>
                                 <p>Kolom bertanda <span class="wajib">*</span> harus dilengkapi sebelum permohonan dikirim.</p>

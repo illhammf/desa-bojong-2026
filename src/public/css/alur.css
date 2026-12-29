@@ -1,0 +1,273 @@
+/* Beranda: perjalanan selembar surat. Jalan berkelok digambar js/alur.js melewati titik tengah tiap gambar; tanpa
+   JavaScript daftar langkah tetap utuh, hanya tanpa jalannya. */
+.bagian-alur {
+    overflow: hidden;
+    border-top: 1px solid var(--garis);
+    background: var(--kertas-putih);
+}
+
+.alur-kepala {
+    display: grid;
+    gap: 4px 40px;
+    margin-bottom: 34px;
+}
+
+.alur-kepala .judul-bagian {
+    margin-bottom: 0;
+}
+
+.alur-akun {
+    max-width: 46ch;
+    margin: 0;
+    color: var(--tinta-lembut);
+    font-size: .92rem;
+    line-height: 1.65;
+}
+
+.alur-akun a {
+    font-weight: 750;
+    text-underline-offset: 3px;
+}
+
+.alur-lintasan {
+    --lebar-gambar: clamp(124px, 39vw, 176px);
+    position: relative;
+    max-width: 620px;
+    margin: 0 auto;
+}
+
+.alur-jalur {
+    position: relative;
+    display: grid;
+    gap: 34px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.langkah-alur {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: var(--lebar-gambar) minmax(0, 1fr);
+    align-items: center;
+    gap: 18px;
+}
+
+.langkah-alur:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr) var(--lebar-gambar);
+}
+
+.langkah-alur:nth-child(even) .alur-gambar {
+    order: 2;
+}
+
+.alur-gambar {
+    position: relative;
+}
+
+.alur-nomor {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border: 3px solid var(--kertas-putih);
+    border-radius: 50%;
+    background: var(--ungu-800);
+    color: #fff;
+    font-size: .95rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.langkah-alur:nth-child(even) .alur-nomor {
+    right: 2px;
+    left: auto;
+}
+
+.alur-teks h3 {
+    margin: 0 0 6px;
+    font-size: 1.12rem;
+    line-height: 1.3;
+    letter-spacing: -.02em;
+    text-wrap: balance;
+}
+
+.alur-teks p {
+    margin: 0;
+    color: var(--tinta-lembut);
+    font-size: .88rem;
+    line-height: 1.6;
+}
+
+.alur-teks .alur-pelaku {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 9px;
+    color: var(--aksen);
+    font-size: .8rem;
+    font-weight: 750;
+    line-height: 1.35;
+}
+
+.alur-pelaku .ikon {
+    flex: none;
+}
+
+/* Jalan ------------------------------------------------------------------- */
+.alur-jalan {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.alur-jalan path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.jalan-badan {
+    stroke: var(--latar-teduh);
+    stroke-width: 26;
+}
+
+.jalan-tengah {
+    stroke: var(--garis-kuat);
+    stroke-width: 2;
+    stroke-dasharray: 3 9;
+}
+
+.jalan-dilalui {
+    stroke: var(--ungu-500);
+    stroke-width: 6;
+}
+
+html[data-tema="gelap"] .jalan-dilalui {
+    stroke: var(--lampu);
+    filter: drop-shadow(0 0 7px rgba(255, 196, 107, .65));
+}
+
+.jalan-pembawa rect {
+    fill: #fff;
+    stroke: var(--ungu-700);
+    stroke-width: 2.4;
+}
+
+.jalan-pembawa path {
+    stroke: var(--ungu-700);
+    stroke-width: 2.4;
+}
+
+.jalan-pembawa circle {
+    fill: var(--kertas-putih);
+}
+
+html[data-tema="gelap"] .jalan-pembawa {
+    filter: drop-shadow(0 0 12px rgba(255, 196, 107, .8));
+}
+
+html[data-tema="gelap"] .jalan-pembawa rect {
+    fill: #ffe9c4;
+    stroke: #8a5312;
+}
+
+html[data-tema="gelap"] .jalan-pembawa path {
+    stroke: #8a5312;
+}
+
+/* Langkah yang belum dilewati surat dibuat redup, lalu menyala saat surat tiba. */
+.belum-sampai .ls-alas {
+    fill: var(--latar-lembut);
+}
+
+.langkah-alur .ls-alas {
+    transition: fill .4s ease;
+}
+
+.belum-sampai .alur-nomor {
+    background: var(--latar-teduh);
+    color: var(--tinta-lembut);
+}
+
+.alur-nomor {
+    transition: background-color .3s ease, color .3s ease;
+}
+
+.alur-ajakan {
+    display: grid;
+    gap: 10px;
+    margin-top: 38px;
+}
+
+@media (min-width: 480px) {
+    .alur-ajakan {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+
+@media (min-width: 900px) {
+    .alur-kepala {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        margin-bottom: 46px;
+    }
+
+    .alur-akun {
+        max-width: 34ch;
+        padding-bottom: 2px;
+    }
+
+    .alur-lintasan {
+        --lebar-gambar: min(100%, 178px);
+        max-width: none;
+    }
+
+    .alur-jalur {
+        grid-template-columns: repeat(var(--jumlah-langkah), minmax(0, 1fr));
+        gap: 28px;
+        padding-bottom: 46px;
+    }
+
+    .langkah-alur,
+    .langkah-alur:nth-child(even) {
+        display: block;
+    }
+
+    .langkah-alur:nth-child(even) {
+        top: 46px;
+    }
+
+    .alur-gambar {
+        width: var(--lebar-gambar);
+        margin-bottom: 20px;
+    }
+
+    .langkah-alur:nth-child(even) .alur-nomor {
+        right: auto;
+        left: 2px;
+    }
+
+    .alur-lintasan-panjang {
+        --lebar-gambar: min(100%, 138px);
+    }
+
+    .alur-lintasan-panjang .alur-jalur {
+        gap: 20px;
+    }
+
+    .alur-ajakan {
+        justify-content: flex-start;
+        margin-top: 40px;
+    }
+}

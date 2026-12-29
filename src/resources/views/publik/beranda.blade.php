@@ -1,19 +1,20 @@
 @php
     $namaInstansi = $tampilan->nama_instansi ?: 'Pemerintah Desa Bojong';
     $tautanPeta = $tampilan->petaUrl();
-    $alurTersimpan = is_array($tampilan->langkah_alur) ? $tampilan->langkah_alur : [];
-    $langkah = [
-        ['judul' => 'Daftar atau Masuk', 'deskripsi' => 'Buat akun warga atau masuk untuk memulai pengajuan secara mandiri.', 'ikon' => 'pengguna'],
-        ['judul' => 'Pilih Layanan', 'deskripsi' => $alurTersimpan[0]['deskripsi'] ?? 'Temukan layanan yang sesuai dan periksa persyaratannya.', 'ikon' => 'layanan'],
-        ['judul' => 'Verifikasi Petugas', 'deskripsi' => $alurTersimpan[2]['deskripsi'] ?? 'Petugas memeriksa kelengkapan data dan dokumen permohonan Anda.', 'ikon' => 'perisai'],
-        ['judul' => 'Pantau dan Ambil', 'deskripsi' => $alurTersimpan[3]['deskripsi'] ?? 'Pantau status, lalu ambil surat fisik di Balai Desa saat siap.', 'ikon' => 'kotak'],
-    ];
+    $langkah = \App\Support\AlurLayanan::langkah($tampilan->langkah_alur);
     $tautanAjukan = auth()->check()
         ? (auth()->user()->hasRole('masyarakat') ? route('layanan.daftar') : route('beranda'))
         : route('login');
 @endphp
 
 <x-publik.kerangka judul="Beranda" judul-halaman="Beranda" deskripsi-halaman="Temukan layanan administrasi Desa Bojong, periksa persyaratannya, dan pantau permohonan Anda." halaman-aktif="beranda">
+    @push('styles')
+        <link rel="stylesheet" href="{{ asset('css/alur.css') }}?v={{ file_exists(public_path('css/alur.css')) ? filemtime(public_path('css/alur.css')) : 1 }}">
+    @endpush
+    @push('scripts')
+        <script src="{{ asset('js/alur.js') }}?v={{ file_exists(public_path('js/alur.js')) ? filemtime(public_path('js/alur.js')) : 1 }}" defer></script>
+    @endpush
+
     <h1 class="sr-only">Portal Layanan Administrasi Desa Bojong</h1>
 
     <section class="hero-beranda" aria-labelledby="judul-hero">
@@ -146,22 +147,44 @@
         </section>
     @endif
 
-    <section class="bagian" id="alur-layanan" aria-labelledby="judul-alur">
+    <section class="bagian bagian-alur" id="alur-layanan" aria-labelledby="judul-alur">
         <div class="wadah">
-            <div class="judul-bagian akan-muncul">
-                <h2 id="judul-alur">Cara Mengajukan Permohonan</h2>
-                <p>Empat langkah yang sama untuk seluruh layanan.</p>
+            <div class="alur-kepala">
+                <div class="judul-bagian akan-muncul">
+                    <h2 id="judul-alur">Cara Mengajukan Permohonan</h2>
+                    <p>{{ \App\Support\AlurLayanan::sebutan(count($langkah)) }} langkah untuk semua layanan, dari HP sampai surat ada di tangan Anda.</p>
+                </div>
+                @guest
+                    <p class="alur-akun">Belum punya akun? <a href="{{ route('daftar') }}">Daftar sekali saja</a>, akun yang sama dipakai untuk semua surat.</p>
+                @endguest
             </div>
-            <ol class="alur-layanan">
-                @foreach ($langkah as $indeks => $item)
-                    <li class="langkah-layanan akan-muncul" style="--jeda: {{ $indeks * 80 }}ms">
-                        <span class="langkah-nomor">LANGKAH {{ str_pad((string) ($indeks + 1), 2, '0', STR_PAD_LEFT) }}</span>
-                        <span class="langkah-ikon"><x-publik.ikon :nama="$item['ikon']" :ukuran="20" /></span>
-                        <h3>{{ $item['judul'] }}</h3>
-                        <p>{{ $item['deskripsi'] }}</p>
-                    </li>
-                @endforeach
-            </ol>
+
+            <div @class(['alur-lintasan', 'alur-lintasan-panjang' => count($langkah) > 4]) data-alur style="--jumlah-langkah: {{ count($langkah) }}">
+                <ol class="alur-jalur">
+                    @foreach ($langkah as $item)
+                        <li class="langkah-alur" data-alur-langkah>
+                            <div class="alur-gambar" data-alur-titik>
+                                <x-publik.lembar-surat :adegan="$item['adegan']" />
+                                <span class="alur-nomor" aria-hidden="true">{{ $loop->iteration }}</span>
+                            </div>
+                            <div class="alur-teks">
+                                <h3>{{ $item['judul'] }}</h3>
+                                @if ($item['deskripsi'] !== '')
+                                    <p>{{ $item['deskripsi'] }}</p>
+                                @endif
+                                @if ($item['pelaku'])
+                                    <p class="alur-pelaku"><x-publik.ikon :nama="$item['pelaku']['ikon']" :ukuran="16" /> {{ $item['pelaku']['teks'] }}</p>
+                                @endif
+                            </div>
+                        </li>
+                    @endforeach
+                </ol>
+            </div>
+
+            <div class="alur-ajakan">
+                <a class="tombol tombol-utama" href="{{ $tautanAjukan }}">Mulai ajukan surat <x-publik.ikon nama="panah-kanan" :ukuran="16" /></a>
+                <a class="tombol tombol-garis" href="{{ route('status') }}">Cek status permohonan</a>
+            </div>
         </div>
     </section>
 

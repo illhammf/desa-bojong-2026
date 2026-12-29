@@ -11,6 +11,7 @@ use App\Models\Permohonan;
 use App\Models\Persyaratan;
 use App\Models\User;
 use App\Services\PengajuanService;
+use App\Support\KabarPermohonan;
 use App\Support\TampilanSitus;
 use DomainException;
 use Illuminate\Contracts\View\View;
@@ -37,7 +38,12 @@ class PermohonanWargaController extends Controller
 
         $dasar = Permohonan::milik($warga);
         $jumlahPerStatus = (clone $dasar)->selectRaw('status, count(*) as jumlah')->groupBy('status')->pluck('jumlah', 'status');
+
+        // Permohonan yang disorot tampil sebagai kartu besar di atas, jadi tidak diulang di dalam daftar.
+        $sorotan = ! $status && $cari === '' ? KabarPermohonan::sorotan($warga) : null;
+
         $permohonan = (clone $dasar)->with('layanan')
+            ->when($sorotan, fn ($q) => $q->whereKeyNot($sorotan->id))
             ->when($status, fn ($q) => $q->where('status', $status))
             ->when($cari !== '', function ($query) use ($cari) {
                 $query->where(function ($q) use ($cari) {
@@ -48,7 +54,7 @@ class PermohonanWargaController extends Controller
             ->orderByDesc('tanggal_pengajuan')->orderByDesc('id')->paginate(8)->withQueryString();
         $tampilan = TampilanSitus::saatIni();
 
-        return view('publik.permohonan.index', compact('warga', 'permohonan', 'jumlahPerStatus', 'status', 'tampilan', 'cari'));
+        return view('publik.permohonan.index', compact('warga', 'permohonan', 'jumlahPerStatus', 'status', 'tampilan', 'cari', 'sorotan'));
     }
 
     public function buat(JenisLayanan $layanan, Request $request, PengajuanService $pengajuan): View|RedirectResponse

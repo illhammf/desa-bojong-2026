@@ -118,9 +118,32 @@ Untuk peta, tempel **Kode Semat Google Maps** (Bagikan → Sematkan peta) agar p
 
 Struktur pelayanan diatur lewat repeater **Struktur Pelayanan Desa** di Pengaturan Situs. Bagan disusun bertingkat dan **hanya tampil di halaman Profil Desa** (tidak diulang di beranda): Kepala Desa di puncak; sayap kiri tiga Kepala Seksi (Pelayanan, Kesejahteraan, Pemerintahan) dengan **Staff Pelayanan** di bawah Kepala Seksi Pelayanan; sayap kanan Sekretaris Desa dengan Kaur Keuangan, Kaur Umum, dan Kaur Perencanaan; lalu baris Kepala Dusun. Nama jabatan mengikuti isian `jabatan` asli pada slot yang terisi; sebutan lama seperti `Sekretariat Desa`, `Seksi Pelayanan`, `Petugas Loket`, `Kepala Urusan (Kaur) ...`, `Kepala Seksi (Kasi) ...`, dan `Kepala Dusun I–VI` tetap dikenali lewat pemetaan alias. Jabatan lain ditampilkan sebagai unit tambahan. Sembilan slot inti yang belum diisi tampil dengan label slot dan keterangan “Data pejabat belum tersedia” tanpa nama atau foto karangan. Kepala Dusun tidak dibuatkan slot kosong: hanya dusun yang ditambahkan administrator yang tampil, sehingga bila hanya Kepala Dusun 1 dan 2 yang diisi, bagan hanya menampilkan keduanya. Di layar di bawah 1024 px, bagan tetap berupa pohon berhierarki di kanvas `min-width: 1000px` yang digulir mendatar di dalam wadah sendiri (tanpa overflow halaman), dipusatkan otomatis saat awal, dapat digeser dengan geser, tombol panah papan ketik, atau `ArrowLeft`/`ArrowRight`, dan menampilkan petunjuk geser hanya saat memang dapat digulir. Kartu Kepala Desa dibuat istimewa, kartu Kepala Dusun dibatasi `--lebar-dusun` (160–190 px), kartu lain kompak; foto yang dilampirkan tampil `object-fit: cover` dengan posisi fokus atas (media kartu pohon 4:3, puncak lebih tinggi) agar tidak terpotong atau buram.
 
-Beranda menampilkan **Layanan yang sering dibutuhkan** sebelum **Cara Mengajukan Permohonan**. Alur pengajuan disusun unik: bertumpuk dengan garis putus-putus vertikal di ponsel, grid dua kolom berselang-seling di tablet, dan empat kolom dengan konektor patah diagonal di desktop. Animasi reveal, denyut langkah, transisi laci, dan umpan balik sentuh berjalan ringan dan dimatikan saat `prefers-reduced-motion: reduce`.
+Beranda menampilkan **Layanan yang sering dibutuhkan** sebelum **Cara Mengajukan Permohonan**. Bagian alur hanya ada di beranda; halaman lain menautkannya lewat `/#alur-layanan`. Animasi dimatikan saat `prefers-reduced-motion: reduce`.
 
-Halaman `/masuk` warga dan `/admin/login` petugas memakai susunan seragam: formulir lebih dulu di ponsel (panel samping di bawahnya) dan panel samping di kiri pada desktop, label `Email`, `Kata Sandi`, `Ingat saya di perangkat ini`, tombol `Masuk ke Sistem`, serta blok **Peringatan keamanan dan privasi** yang tampil di semua ukuran layar (aktivitas dipantau administrator, data pribadi privat, jangan bagikan kata sandi). Seluruh halaman galat `errors/*` memakai kerangka bersama yang menjamin alamat memuat `Kabupaten Tangerang` (termasuk fallback `Balai Desa Bojong, Kecamatan Cikupa`).
+Isi alur diatur lewat **Langkah Alur Pelayanan** di Pengaturan Situs (1 sampai 6 langkah; bila kosong dipakai empat langkah bawaan). `App\Support\AlurLayanan` menebak gambar dan pelaku tiap langkah dari kata di **judulnya**, jadi pakai kata yang jelas:
+
+| Kata di judul | Gambar | Pelaku yang tertulis |
+|---|---|---|
+| pilih, cari, tentukan | Memilih surat | Anda, dari HP |
+| isi, formulir, unggah, lengkapi, syarat, berkas | Mengisi formulir | Anda, dari HP |
+| kirim, ajukan | Surat masuk amplop | Anda, dari HP |
+| periksa, verifikasi, tinjau | Kaca pembesar | Petugas desa |
+| proses, cetak, tanda tangan | Surat ditandatangani | Petugas desa |
+| ambil, selesai | Surat berstempel | Anda, di Balai Desa |
+
+Bila judul tidak memuat kata di atas, gambar mengikuti urutan langkah dan pelakunya tidak ditulis.
+
+**Ruang warga** (`/beranda`, `/permohonan/*`, `/berkas`, `/biodata`) dirancang dari layar ponsel lebih dulu (`public/css/warga.css`):
+
+- Kartu besar di atas menampilkan satu permohonan terpenting menurut `App\Support\KabarPermohonan`: yang perlu diperbaiki, lalu yang siap diambil (maksimal 14 hari sejak perubahan terakhir), lalu yang terbaru masih berjalan. Permohonan itu tidak diulang di daftar di bawahnya. Kalimat status untuk warga juga diatur di kelas ini.
+- Di bawah 900 px ada menu bawah (Beranda, Berkas, Ajukan, Bantuan, Biodata) khusus peran Masyarakat. Angka di Beranda adalah jumlah permohonan yang perlu diperbaiki. Menu ini disembunyikan di halaman formulir lewat `:bilah-warga="false"` pada `<x-publik.kerangka>`.
+- Gambar surat di alur beranda dan di ruang warga berasal dari komponen yang sama, `<x-publik.lembar-surat adegan="...">`.
+
+**Mode malam** disimpan di peramban (`localStorage`, kunci `tema-publik`) dan memakai token warna `html[data-tema="gelap"]` di `public/css/publik.css`. Untuk warna teks merek, pakai token `--aksen`, `--aksen-tua`, atau `--aksen-kuat`, jangan `--ungu-700`, karena hanya token aksen yang menyesuaikan kontras di mode malam.
+
+**Halaman daftar** (`/daftar`) dibagi tiga tahap oleh `public/js/daftar.js`: data diri, kontak, lalu kata sandi. Pemeriksaan di peramban hanya memberi tahu lebih awal; aturan yang menentukan tetap `RegistrasiService`, jadi bila aturan di sana berubah, sesuaikan juga `aturan` di `daftar.js`. Tanpa JavaScript semua isian tampil sekaligus dan tetap dapat dikirim.
+
+Halaman `/masuk` warga dan `/admin/login` petugas memakai susunan seragam: panel berisi surat berkop desa yang ringkas di atas formulir pada ponsel dan di kiri pada desktop, label `Email` dan `Kata Sandi`, serta blok **Peringatan keamanan dan privasi** yang tampil di semua ukuran layar (aktivitas dipantau administrator, data pribadi privat, jangan bagikan kata sandi). Seluruh halaman galat `errors/*` memakai kerangka bersama yang menjamin alamat memuat `Kabupaten Tangerang` (termasuk fallback `Balai Desa Bojong, Kecamatan Cikupa`).
 
 Pemulihan akun di `/lupa-kata-sandi` memakai kode OTP 6 digit yang dikirim ke email akun aktif (`App\Services\PemulihanAkunService`, tabel `kode_otp_kata_sandi`, notifikasi `KodeOtpKataSandiNotification`). Kode disimpan sebagai hash, berlaku 10 menit, sekali pakai, maksimal 5 percobaan salah, dan permintaan dibatasi 60 detik per email+IP. Halaman verifikasi `/lupa-kata-sandi/verifikasi` meminta kode dan kata sandi baru; setelah berhasil pengguna diarahkan ke `/masuk` dan event `PasswordReset` dipancarkan. Respons permintaan selalu seragam untuk email terdaftar maupun tidak terdaftar agar akun tidak dapat dienumerasi. Tautan reset token lama (`/reset-kata-sandi/{token}`) tetap tersedia untuk kompatibilitas.
 
@@ -137,7 +160,7 @@ Login Google (`/auth/google`, `/auth/google/callback`) memakai Laravel Socialite
 
 ## 9. Pengujian
 
-Pengujian memakai Pest dengan basis data SQLite di memori. Berkas ada di `tests/Feature`, dengan pembantu skenario di `tests/Support/Skenario.php`. Tes mencakup alur status, pengajuan dan perbaikan, hak akses per peran, panel Filament (Livewire), log aktivitas, kegagalan penyimpanan (termasuk disk publik yang melempar galat: `PenyimpananPublikTest`), kondisi startup, SEO, optimasi gambar berita, halaman galat (`HalamanGalatTest`), penyusunan bagan struktur (`BaganStrukturTest`), pemulihan akun OTP (`PemulihanAkunOtpTest`), dan login Google dengan Socialite palsu (`LoginGoogleTest`).
+Pengujian memakai Pest dengan basis data SQLite di memori. Berkas ada di `tests/Feature`, dengan pembantu skenario di `tests/Support/Skenario.php`. Tes mencakup alur status, pengajuan dan perbaikan, hak akses per peran, panel Filament (Livewire), log aktivitas, kegagalan penyimpanan (termasuk disk publik yang melempar galat: `PenyimpananPublikTest`), kondisi startup, SEO, optimasi gambar berita, halaman galat (`HalamanGalatTest`), penyusunan bagan struktur (`BaganStrukturTest`), pemulihan akun OTP (`PemulihanAkunOtpTest`), alur di beranda (`AlurLayananTest`), ruang warga dan menu bawah (`RuangWargaTest`), dan login Google dengan Socialite palsu (`LoginGoogleTest`).
 
 Uji end-to-end memakai Playwright + axe-core di folder `e2e/`. Prasyarat: `src/vendor` sudah terpasang dan PHP tersedia di `PATH`. Perintah:
 
@@ -148,7 +171,7 @@ npx playwright install chromium
 npm test
 ```
 
-Secara bawaan Playwright menjalankan `scripts/e2e-server.sh`, yang membuat basis data SQLite sementara di `/tmp/opencode` dan menyalakan `php artisan serve` di `http://127.0.0.1:8000`. Untuk menguji instance Docker yang sudah berjalan, isi `E2E_BASE_URL=https://desa-bojong.test npm test`. Uji mencakup halaman publik, overflow horizontal pada lebar 320–768 px, alur masuk warga/admin, peringatan keamanan di 320/390/1440 px, berita, tema gelap, menu seluler, metadata SEO, gulir mendatar bagan struktur dan urutan beranda, serta pemeriksaan aksesibilitas WCAG 2.1 AA (mode terang dan gelap). Iframe Google Maps dapat menggantung event `load`; tes memakai `waitUntil: 'domcontentloaded'`.
+Secara bawaan Playwright menjalankan `scripts/e2e-server.sh`, yang membuat basis data SQLite sementara di `/tmp/opencode` dan menyalakan `php artisan serve` di `http://127.0.0.1:8000`. Untuk menguji instance Docker yang sudah berjalan, isi `E2E_BASE_URL=https://desa-bojong.test npm test`. Uji mencakup halaman publik, overflow horizontal pada lebar 320–768 px, alur masuk warga/admin, peringatan keamanan di 320/390/1440 px, berita, tema gelap, menu seluler, metadata SEO, gulir mendatar bagan struktur dan urutan beranda, pendaftaran bertahap dan ruang warga di ponsel (`warga.spec.js`), serta pemeriksaan aksesibilitas WCAG 2.1 AA (mode terang dan gelap). Iframe Google Maps dapat menggantung event `load`; tes memakai `waitUntil: 'domcontentloaded'`.
 
 CI GitHub Actions (`.github/workflows/ci.yml`) menjalankan Pest, Pint, `composer audit`, build aset, lalu Playwright + axe pada setiap push ke `main` dan setiap pull request.
 

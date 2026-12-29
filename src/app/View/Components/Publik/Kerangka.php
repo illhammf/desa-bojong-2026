@@ -2,7 +2,9 @@
 
 namespace App\View\Components\Publik;
 
+use App\Enums\StatusPermohonan;
 use App\Models\JenisLayanan;
+use App\Models\Permohonan;
 use App\Support\TampilanSitus;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
@@ -15,6 +17,11 @@ class Kerangka extends Component
 
     /** @var list<string> */
     public array $kategori = [];
+
+    /** Menu bawah di HP hanya untuk warga yang sudah masuk. */
+    public bool $tampilBilahWarga = false;
+
+    public int $jumlahPerbaikan = 0;
 
     public function __construct(
         public string $judul = '',
@@ -29,6 +36,7 @@ class Kerangka extends Component
         public ?string $bagianArtikel = null,
         public array $dataTerstruktur = [],
         public bool $bantuanMelayang = true,
+        bool $bilahWarga = true,
     ) {
         $this->judulHalaman ??= $judul;
         $this->situs = TampilanSitus::saatIni();
@@ -44,6 +52,13 @@ class Kerangka extends Component
                 ->all();
         } catch (Throwable) {
             $this->kategori = [];
+        }
+
+        $pengguna = auth()->user();
+
+        if ($bilahWarga && $pengguna?->hasRole('masyarakat')) {
+            $this->tampilBilahWarga = true;
+            $this->jumlahPerbaikan = Permohonan::milik($pengguna)->where('status', StatusPermohonan::PerluPerbaikan->value)->count();
         }
     }
 

@@ -22,12 +22,7 @@
             </nav>
 
             <section class="panel-berhasil" aria-labelledby="judul-berhasil">
-                <div class="panel-berhasil-tanda" aria-hidden="true">
-                    <span class="gelombang"></span>
-                    <span class="gelombang"></span>
-                    <x-publik.ikon nama="cek" :ukuran="34" />
-                </div>
-                <p class="eyebrow">Permohonan diterima</p>
+                <x-publik.lembar-surat adegan="kirim" class="berhasil-surat" />
                 <h1 id="judul-berhasil">Pengajuan berhasil dikirim</h1>
                 <p class="panel-berhasil-deskripsi">
                     {{ $baru ? 'Terima kasih. Permohonan Anda sudah masuk ke sistem pelayanan Desa Bojong dan akan diperiksa petugas.' : 'Permohonan ini sudah tercatat di sistem pelayanan Desa Bojong.' }}
