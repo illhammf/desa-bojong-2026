@@ -131,6 +131,45 @@ test.describe('tata letak login seluler', () => {
     });
 });
 
+test.describe('surat di halaman login', () => {
+    for (const { jalur, email, sandi } of [
+        { jalur: '/masuk', email: '#email', sandi: '#password' },
+        { jalur: '/admin/login', email: '[id="data.email"]', sandi: '[id="data.password"]' },
+    ]) {
+        test(`mengikuti isian dan melepas stempel saat login gagal di ${jalur}`, async ({ page }) => {
+            const galat = await kunjungi(page, jalur);
+            const surat = page.locator('[data-surat]');
+            const tombol = page.getByRole('button', { name: /^Masuk (Warga|Petugas)/ });
+
+            await expect(surat).toHaveAttribute('data-siap', '');
+            await page.locator(email).fill('siti@contoh.test');
+            await expect(surat.locator('[data-surat-isi]')).toHaveText('siti@contoh.test');
+
+            await page.locator(sandi).fill('salah-sekali');
+            await expect(surat).toHaveCSS('--ttd', '1');
+
+            await tombol.click();
+            await expect(page.getByText(/tidak dapat ditemukan|Periksa kembali email/i).first()).toBeVisible();
+            await expect(surat).not.toHaveClass(/dicap/);
+            await expect(tombol).toBeEnabled();
+            await expect(surat.locator('[data-surat-isi]')).toHaveText('siti@contoh.test');
+            expect(galat).toEqual([]);
+        });
+    }
+
+    test('tersaji tanpa animasi saat gerak dikurangi', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+
+        for (const jalur of ['/masuk', '/admin/login']) {
+            await kunjungi(page, jalur);
+            const berjalan = await page.locator('[data-surat]').evaluate(
+                (surat) => surat.getAnimations({ subtree: true }).length,
+            );
+            expect(berjalan).toBe(0);
+        }
+    });
+});
+
 test.describe('pemulihan akun OTP', () => {
     for (const lebar of [320, 390]) {
         test(`halaman verifikasi OTP rapi dan aksesibel pada ${lebar}px`, async ({ page }) => {

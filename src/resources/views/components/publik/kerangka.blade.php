@@ -106,6 +106,7 @@
     </script>
     <link rel="preload" href="{{ asset('fonts/plus-jakarta-sans/plus-jakarta-sans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('css/publik.css') }}?v={{ file_exists(public_path('css/publik.css')) ? filemtime(public_path('css/publik.css')) : 1 }}">
+    @stack('styles')
 </head>
 <body>
     <a class="lewati-konten" href="#konten-utama">Lewati ke konten utama</a>
@@ -391,5 +392,6 @@
     @endif
 
     <script src="{{ asset('js/publik.js') }}?v={{ file_exists(public_path('js/publik.js')) ? filemtime(public_path('js/publik.js')) : 1 }}" defer></script>
+    @stack('scripts')
 </body>
 </html>

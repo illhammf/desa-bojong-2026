@@ -1,0 +1,509 @@
+/* ==========================================================================
+   Panel surat di halaman login warga (/masuk) dan petugas (/admin/login).
+   Dimuat setelah publik.css atau tema Filament; tanpa langkah build.
+   Ukuran di dalam surat memakai em, jadi cukup mengubah font-size .surat-masuk.
+   ========================================================================== */
+
+.panel-surat {
+    --surat-kertas: #fdfcff;
+    --surat-tinta: #241a33;
+    --surat-tinta-samar: #5c5170;
+    --surat-garis: #cfc5df;
+    --surat-ttd: #1f3a8a;
+    --surat-cap: #6b2fc0;
+
+    justify-content: center;
+    min-height: 132px;
+    padding: 18px 20px;
+}
+
+.panel-surat::before {
+    display: none;
+}
+
+html[data-tema="gelap"] .panel-surat {
+    --surat-kertas: #ebe5f4;
+}
+
+.panel-surat > h2 {
+    max-width: calc(100% - 168px);
+    margin: 0;
+    font-size: clamp(1rem, 4.6vw, 1.2rem);
+}
+
+.panel-surat > p {
+    display: none;
+    max-width: calc(100% - 200px);
+    margin: 6px 0 0;
+    color: rgba(255, 253, 249, .86);
+}
+
+.panel-surat > .surat-masuk {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    width: 19em;
+    font-size: 8.2px;
+    line-height: 1.45;
+}
+
+/* Di ponsel hanya sebagian surat yang terlihat; kertasnya bergeser ke bagian yang sedang diisi. */
+.surat-geser {
+    position: relative;
+    transition: transform .55s cubic-bezier(.3, .7, .2, 1);
+}
+
+.surat-masuk[data-langkah="email"] .surat-geser {
+    transform: translateY(-2.6em);
+}
+
+.surat-masuk[data-langkah="sandi"] .surat-geser,
+.surat-masuk.dicap .surat-geser {
+    transform: translateY(-6.4em);
+}
+
+.surat-petugas[data-langkah="sandi"] .surat-geser,
+.surat-petugas.dicap .surat-geser {
+    transform: translateY(-9.4em);
+}
+
+/* Kertas ------------------------------------------------------------------- */
+.surat-kertas,
+.surat-tumpukan {
+    border-radius: 2px;
+    background: var(--surat-kertas);
+    box-shadow: 0 1.4em 3em -1.2em rgba(12, 3, 24, .7);
+}
+
+.surat-kertas {
+    position: relative;
+    padding: 1.5em 1.6em 1.3em;
+    color: var(--surat-tinta);
+    font-family: 'Bookman Old Style', 'URW Bookman', Bookman, 'Times New Roman', 'Noto Serif', serif;
+    font-weight: 400;
+    transform: rotate(-2.2deg);
+    animation: surat-datang .85s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+
+.surat-tumpukan {
+    position: absolute;
+    inset: 0;
+    background: #e3daf0;
+    transform: rotate(3.4deg) translate(.6em, .3em);
+    animation: surat-datang .7s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+
+.surat-tumpukan + .surat-tumpukan {
+    background: #efe9f7;
+    transform: rotate(.8deg) translate(-.3em, .5em);
+    animation-delay: .1s;
+}
+
+.surat-petugas .surat-kertas {
+    animation-delay: .22s;
+}
+
+.surat-masuk p,
+.surat-masuk ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.surat-kop {
+    display: flex;
+    align-items: center;
+    gap: .8em;
+    padding-bottom: .7em;
+    border-bottom: .28em double var(--surat-tinta);
+}
+
+.surat-kop img {
+    width: 3em;
+    height: 3em;
+    flex: none;
+    object-fit: contain;
+}
+
+.surat-kop div {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    padding-right: 1.4em;
+    line-height: 1.25;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.surat-kop span {
+    font-size: .56em;
+}
+
+.surat-kop b {
+    font-size: 1.05em;
+    font-weight: 700;
+    letter-spacing: .04em;
+}
+
+.surat-masuk .surat-judul {
+    margin-block: .9em .7em;
+    font-size: .92em;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+.surat-masuk .surat-kalimat {
+    display: none;
+    font-size: .84em;
+}
+
+.surat-periksa li {
+    display: flex;
+    align-items: center;
+    gap: .55em;
+    font-size: .84em;
+    line-height: 1.75;
+}
+
+.surat-periksa svg {
+    width: 1.15em;
+    height: 1.15em;
+    flex: none;
+    overflow: visible;
+    border: 1px solid var(--surat-garis);
+    border-radius: 1px;
+}
+
+.surat-periksa path {
+    fill: none;
+    stroke: var(--surat-ttd);
+    stroke-dasharray: 1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.4;
+    animation: surat-gores .32s ease-out backwards;
+}
+
+.surat-periksa li:nth-child(1) path { animation-delay: 1.35s; }
+.surat-periksa li:nth-child(2) path { animation-delay: 1.65s; }
+.surat-periksa li:nth-child(3) path { animation-delay: 1.95s; }
+
+.surat-masuk .surat-baris {
+    display: flex;
+    align-items: baseline;
+    gap: .5em;
+    margin-top: .6em;
+    font-size: .84em;
+}
+
+.surat-isian {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+    border-bottom: 1px dotted var(--surat-tinta-samar);
+    color: var(--surat-ttd);
+    font-weight: 700;
+}
+
+.surat-isian > span {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.surat-kursor {
+    width: 1px;
+    height: 1.1em;
+    flex: none;
+    margin-block: .15em;
+    background: var(--surat-ttd);
+    animation: surat-kedip 1.1s steps(1) infinite;
+}
+
+/* Kaki surat: tanda tangan mengikuti --ttd (0 sampai 1), stempel menimpa sisi kirinya. */
+.surat-kaki {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    margin-top: .9em;
+}
+
+.surat-kaki::before {
+    position: absolute;
+    right: 9.3em;
+    bottom: .5em;
+    width: 5.6em;
+    height: 5.6em;
+    border: 1px dashed var(--surat-garis);
+    border-radius: 50%;
+    content: '';
+}
+
+.surat-ttd {
+    display: flex;
+    width: 11.2em;
+    flex-direction: column;
+    align-items: center;
+    font-size: .8em;
+    white-space: nowrap;
+}
+
+.surat-ttd svg {
+    width: 9em;
+    height: 3.6em;
+    margin-block: .3em .1em;
+    overflow: visible;
+}
+
+.surat-ttd path {
+    fill: none;
+    stroke: var(--surat-ttd);
+    stroke-dasharray: 1.02;
+    stroke-dashoffset: calc(1.02 * (1 - var(--ttd, 0)));
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+    transition: stroke-dashoffset .35s ease-out;
+}
+
+.surat-garis-ttd {
+    width: 100%;
+    border-top: 1px solid var(--surat-tinta-samar);
+    text-align: center;
+}
+
+.surat-cap {
+    position: absolute;
+    z-index: 1;
+    right: 7.6em;
+    bottom: -.3em;
+    width: 7.4em;
+    height: 7.4em;
+    overflow: visible;
+    fill: none;
+    mix-blend-mode: multiply;
+    opacity: 0;
+    stroke: var(--surat-cap);
+    transform: rotate(-13deg);
+    transition: opacity .3s;
+}
+
+.surat-cap text {
+    fill: var(--surat-cap);
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-weight: 800;
+    stroke: none;
+    text-anchor: middle;
+}
+
+.surat-cap-lingkar {
+    font-size: 8.4px;
+}
+
+.surat-cap-tengah {
+    font-size: 8.6px;
+}
+
+.dicap .surat-cap {
+    opacity: .88;
+    animation: surat-cap .4s cubic-bezier(.5, 0, .3, 1);
+}
+
+.dicap .surat-kertas {
+    animation: surat-tertekan .4s ease-out;
+}
+
+.dicap .surat-kursor,
+.terisi .surat-kursor {
+    visibility: hidden;
+}
+
+/* Isi surat tertulis satu per satu setelah kertasnya tiba. */
+.surat-judul,
+.surat-kalimat,
+.surat-periksa li,
+.surat-baris,
+.surat-kaki {
+    animation: surat-tulis .5s ease-out backwards;
+}
+
+.surat-judul { animation-delay: .6s; }
+.surat-kalimat { animation-delay: .8s; }
+.surat-periksa li:nth-child(1) { animation-delay: .85s; }
+.surat-periksa li:nth-child(2) { animation-delay: .98s; }
+.surat-periksa li:nth-child(3) { animation-delay: 1.11s; }
+.surat-baris { animation-delay: 1.15s; }
+.surat-kaki { animation-delay: 1.35s; }
+
+/* Setelah galat, surat langsung tersaji supaya warga bisa segera memperbaiki isian. */
+.surat-langsung *,
+.surat-langsung *::before {
+    animation-delay: 0s !important;
+    animation-duration: .01s;
+}
+
+.surat-langsung .surat-kursor {
+    animation-duration: 1.1s;
+}
+
+@keyframes surat-datang {
+    from { opacity: 0; transform: translateY(9em) rotate(5deg); }
+}
+
+@keyframes surat-tulis {
+    from { clip-path: inset(-10% 100% -10% 0); }
+    to { clip-path: inset(-10% -5% -10% 0); }
+}
+
+@keyframes surat-gores {
+    from { stroke-dashoffset: 1; }
+}
+
+@keyframes surat-kedip {
+    50% { opacity: 0; }
+}
+
+@keyframes surat-cap {
+    0% { opacity: 0; transform: rotate(4deg) scale(2.3); }
+    60% { opacity: 1; transform: rotate(-14deg) scale(.93); }
+}
+
+@keyframes surat-tertekan {
+    0%, 45% { transform: rotate(-2.2deg); }
+    62% { transform: rotate(-2.7deg) translateY(.35em) scale(.992); }
+}
+
+/* Formulir petugas: peringatan keamanan kini berada di bawah tombol masuk. */
+.panel-surat + .fi-sisi-auth-form form {
+    margin-top: 22px;
+}
+
+.panel-surat + .fi-sisi-auth-form .fi-peringatan-auth {
+    margin-block: 16px 0;
+}
+
+/* Tombol selama akun diperiksa --------------------------------------------- */
+.tombol.sedang-masuk {
+    cursor: progress;
+}
+
+.tombol.sedang-masuk::after {
+    width: 15px;
+    height: 15px;
+    border: 2px solid rgba(255, 255, 255, .35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: masuk-putar .7s linear infinite;
+    content: '';
+}
+
+.tombol.sedang-masuk .ikon {
+    display: none;
+}
+
+@keyframes masuk-putar {
+    to { transform: rotate(1turn); }
+}
+
+@media (min-width: 480px) {
+    .panel-surat > p {
+        display: block;
+    }
+
+    .panel-surat > h2 {
+        max-width: calc(100% - 200px);
+    }
+
+    .panel-surat > .surat-masuk {
+        right: 26px;
+        font-size: 8.6px;
+    }
+}
+
+@media (max-width: 359px) {
+    .panel-surat > h2 {
+        max-width: calc(100% - 138px);
+    }
+
+    .panel-surat > .surat-masuk {
+        right: 14px;
+        font-size: 7px;
+    }
+}
+
+/* Desktop: surat utuh di bawah judul, seperti tergeletak di meja pelayanan. */
+@media (min-width: 900px) {
+    .panel-surat {
+        justify-content: space-between;
+        gap: 26px;
+        padding: 38px 38px 34px;
+    }
+
+    .panel-surat > h2 {
+        max-width: 340px;
+        font-size: clamp(1.5rem, 2.5vw, 1.9rem);
+    }
+
+    .panel-surat > p {
+        max-width: 340px;
+        margin-top: -16px;
+    }
+
+    .panel-surat > .surat-masuk {
+        position: relative;
+        top: auto;
+        right: auto;
+        width: 25em;
+        max-width: 100%;
+        align-self: center;
+        margin-top: auto;
+        font-size: clamp(12px, 1.13vw, 14.4px);
+    }
+
+    .surat-masuk[data-langkah] .surat-geser,
+    .surat-masuk.dicap .surat-geser {
+        transform: none;
+    }
+
+    .surat-masuk .surat-kalimat {
+        display: block;
+    }
+
+    .surat-kertas {
+        padding: 1.7em 2em 1.6em;
+    }
+
+    .surat-kop span {
+        font-size: .68em;
+    }
+
+    .surat-kop b {
+        font-size: 1.15em;
+    }
+
+    .surat-kaki::before {
+        right: 10.6em;
+    }
+
+    .surat-cap {
+        right: 8.6em;
+    }
+
+    .surat-ttd {
+        width: 12em;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .surat-masuk,
+    .surat-masuk *,
+    .surat-masuk *::before {
+        animation: none !important;
+        transition: none !important;
+    }
+}

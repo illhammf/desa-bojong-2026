@@ -1,6 +1,5 @@
 @php
     $situs = \App\Models\PengaturanSitus::ambil();
-    $namaInstansi = $situs->nama_instansi ?: 'Pemerintah Desa Bojong';
     $emailBantuan = $situs->email ?: 'pelayanan@desabojong-tangerang.desa.id';
     $logoAdmin = $situs->logoUrl() ?: asset('img/lambang-desa.svg');
 @endphp
@@ -25,16 +24,24 @@
 
     <main class="fi-ibu-auth">
         <section class="fi-kartu-auth" aria-labelledby="fi-judul-auth">
-            <aside class="fi-sisi-auth">
-                <div class="fi-sisi-auth-pola" aria-hidden="true"></div>
-
+            <aside class="fi-sisi-auth panel-surat">
                 <h2>{{ $situs->nama_situs ?: 'Portal Desa Bojong' }}</h2>
                 <p class="fi-sisi-auth-deskripsi">{{ $situs->tagline ?: 'Layanan Mandiri Warga Desa' }}</p>
+                <x-surat-masuk :situs="$situs" jenis="petugas" id-email="data.email" id-sandi="data.password" />
             </aside>
 
             <div class="fi-sisi-auth-form">
                 <h2 id="fi-judul-auth">Masuk Petugas</h2>
                 <p class="fi-sub-judul">Gunakan akun petugas yang diberikan administrator desa.</p>
+
+                <x-filament-panels::form id="form" wire:submit="authenticate">
+                    {{ $this->form }}
+
+                    <x-filament-panels::form.actions
+                        :actions="$this->getCachedFormActions()"
+                        :full-width="$this->hasFullWidthFormActions()"
+                    />
+                </x-filament-panels::form>
 
                 <div class="fi-peringatan-auth" role="note">
                     <span class="fi-peringatan-auth-ikon" aria-hidden="true">
@@ -46,15 +53,6 @@
                     </div>
                 </div>
 
-                <x-filament-panels::form id="form" wire:submit="authenticate">
-                    {{ $this->form }}
-
-                    <x-filament-panels::form.actions
-                        :actions="$this->getCachedFormActions()"
-                        :full-width="$this->hasFullWidthFormActions()"
-                    />
-                </x-filament-panels::form>
-
                 <p class="fi-catatan-auth">
                     Akun petugas dikelola administrator desa.
                     <a href="mailto:{{ $emailBantuan }}">Hubungi admin</a> bila mengalami kendala.
@@ -64,7 +62,7 @@
     </main>
 
     <footer class="fi-auth-kaki">
-        <p>&copy; {{ date('Y') }} {{ $namaInstansi }}. Portal pelayanan administrasi warga.</p>
+        <p>{{ $situs->hakCipta() }}</p>
         <p><a href="{{ url('/') }}">Beranda publik</a> <span aria-hidden="true">&middot;</span> <a href="{{ url('/profil') }}#bantuan">Pusat bantuan</a></p>
     </footer>
 

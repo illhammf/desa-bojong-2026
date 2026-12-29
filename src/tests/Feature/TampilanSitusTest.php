@@ -67,6 +67,33 @@ it('menyamakan label dan peringatan keamanan pada login warga dan petugas', func
         ->assertSee('Kata Sandi');
 });
 
+it('menampilkan surat yang mengikuti formulir pada login warga dan petugas', function () {
+    $this->get('/masuk')
+        ->assertOk()
+        ->assertSee('data-email="email"', false)
+        ->assertSee('data-sandi="password"', false)
+        ->assertSee('Surat Permohonan Masuk')
+        ->assertSee('css/masuk.css', false)
+        ->assertSee('js/masuk.js', false);
+
+    $this->get('/admin/login')
+        ->assertOk()
+        ->assertSee('data-email="data.email"', false)
+        ->assertSee('data-sandi="data.password"', false)
+        ->assertSee('Lembar Pemeriksaan')
+        ->assertSee('css/masuk.css', false)
+        ->assertSee('js/masuk.js', false);
+});
+
+it('memakai hak cipta dari pengaturan situs di footer login petugas', function () {
+    PengaturanSitus::ambil()->update(['teks_footer' => '© 2027 Pemerintah Desa Bojong.']);
+    PengaturanSitus::lupakan();
+
+    $this->get('/admin/login')
+        ->assertOk()
+        ->assertSee('© 2027 Pemerintah Desa Bojong.');
+});
+
 it('menampilkan jam layanan dari pengaturan pada beranda dan panel admin, tanpa daftar jam di sidebar auth', function () {
     $jam = "Senin - Jumat: 07.30 - 16.00 WIB\nSabtu: 08.00 - 12.00 WIB";
     PengaturanSitus::ambil()->update(['jam_layanan' => $jam]);

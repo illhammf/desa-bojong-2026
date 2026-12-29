@@ -1501,12 +1501,12 @@ html[data-tema="gelap"] .tema-ikon-gelap {
     padding: 18px 20px 28px;
     overflow-y: auto;
     background: var(--kertas-putih);
-    box-shadow: -20px 0 60px rgba(29, 11, 45, .2);
     transform: translateX(102%);
     transition: transform 260ms cubic-bezier(.2, .7, .3, 1);
 }
 
 .laci-menu.terbuka {
+    box-shadow: -20px 0 60px rgba(29, 11, 45, .2);
     transform: translateX(0);
 }
 
