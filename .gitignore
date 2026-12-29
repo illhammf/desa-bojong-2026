@@ -1,6 +1,8 @@
 # =====================================================================
 # Repo ini PUBLIK. Jangan pernah commit rahasia, cadangan, atau data warga.
-# Aturan khusus Laravel ada di src/.gitignore, khusus Playwright di e2e/.gitignore.
+# Satu berkas ini mencakup root, src/ (Laravel), dan e2e/ (Playwright).
+# Berkas .gitignore di dalam src/storage dan src/bootstrap/cache tetap
+# diperlukan untuk menjaga folder kosongnya.
 # =====================================================================
 
 # --- Rahasia dan konfigurasi lingkungan ---
@@ -20,12 +22,10 @@ client_secret*.json
 
 # --- Data warga, basis data, dan cadangan ---
 /cadangan/
-/db/data/
 *.sql
 *.sql.gz
 *.dump
-*.sqlite
-*.sqlite-*
+*.sqlite*
 *.bak
 *.zip
 *.rar
@@ -37,29 +37,67 @@ client_secret*.json
 node_modules/
 /src/vendor/
 
-# --- Berkas yang dibuat ulang oleh aplikasi dan pengujian ---
+# --- Berkas yang dibuat ulang oleh Laravel ---
 *.log
 /src/bootstrap/cache/*.php
+/src/public/hot
+/src/public/storage
+/src/storage/pail/
 /src/storage/framework/testing/disks/
 /src/storage/framework/views/*.php
+
+# --- Hasil pengujian ---
+.phpunit.cache/
+.phpunit.result.cache
+/src/coverage/
 /e2e/playwright-report/
 /e2e/test-results/
+/e2e/blob-report/
+/e2e/playwright/.cache/
 
-# --- Dokumen internal, disimpan di komputer saja ---
+# --- Berkas internal, disimpan di komputer saja ---
 # SRS memuat nama dan NIM anggota kelompok; tangkapan layar lama memuat nama dan email pribadi.
+/.github/
+/db/
+/docs/PANDUAN.md
+/docs/PEMULIHAN.md
 /docs/PROGRESS.md
+/docs/TRACEABILITY.md
 /docs/SRS_*.pdf
 /docs/tangkapan-layar/
+/scripts/cadangkan.sh
+/scripts/gerbang-mutu.sh
+/scripts/pulihkan.sh
+/scripts/uji-pemulihan.sh
 
-# --- Alat bantu, editor, dan sistem operasi ---
+# --- Pengaturan lokal dan alat bantu ---
+docker-compose.override.yml
+Homestead.json
+Homestead.yaml
 .vercel/
 .claude/
 .opencode/
 .cursor/
+.mcp.json
+CLAUDE.md
+AGENTS.md
+
+# --- Editor ---
 .idea/
 .vscode/
+.fleet/
+.nova/
+.zed/
+.phpactor.json
+.phpstorm.meta.php
+_ide_helper.php
+_ide_helper_models.php
 *.swp
 *~
+
+# --- Sistem operasi dan berkas sementara ---
 .DS_Store
 Thumbs.db
+desktop.ini
+*.tmp
 *:Zone.Identifier
